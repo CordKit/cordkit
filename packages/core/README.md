@@ -1,7 +1,7 @@
 # @cordkit/core
 
 [![npm version](https://img.shields.io/npm/v/@cordkit/core?color=22d3ee)](https://www.npmjs.com/package/@cordkit/core)
-[![Docs](https://img.shields.io/badge/docs-cordkit.github.io-0f172a?logo=astro)](https://cordkit.github.io/cordkit/)
+[![Docs](https://img.shields.io/badge/docs-cordkit.github.io-0f172a?logo=astro)](https://cordkit.github.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
 
 **CordKit** - TypeScript toolkit for **Discord Components V2**. Build type-safe messages, containers, sections, collapsibles, overflow menus, modals, and interactive Discord UI payloads with zero runtime dependencies.

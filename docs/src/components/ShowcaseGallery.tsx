@@ -64,11 +64,11 @@ import {
 import { useEffect, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
 
-const BOT_AVATAR = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
-const USER_AVATAR = 'https://cordkit.github.io/cordkit/avatars/sam.svg';
-const DEMO_IMG_A = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
-const DEMO_IMG_B = 'https://cordkit.github.io/cordkit/avatars/taylor.svg';
-const DEMO_IMG_C = 'https://cordkit.github.io/cordkit/avatars/media-card.svg';
+const BOT_AVATAR = 'https://cordkit.github.io/avatars/relay-bot.svg';
+const USER_AVATAR = 'https://cordkit.github.io/avatars/sam.svg';
+const DEMO_IMG_A = 'https://cordkit.github.io/avatars/alex.svg';
+const DEMO_IMG_B = 'https://cordkit.github.io/avatars/taylor.svg';
+const DEMO_IMG_C = 'https://cordkit.github.io/avatars/media-card.svg';
 
 function createDemoVoiceWavUrl(): string {
 	const sampleRate = 22050;

@@ -9,7 +9,7 @@
 		"url": "git+https://github.com/CordKit/cordkit.git",
 		"directory": "packages/core"
 	},
-	"homepage": "https://cordkit.github.io/cordkit",
+	"homepage": "https://cordkit.github.io",
 	"bugs": {
 		"url": "https://github.com/CordKit/cordkit/issues"
 	},

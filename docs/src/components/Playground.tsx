@@ -43,10 +43,10 @@ import {
 import { useMemo, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
 
-const AVATAR_BOT = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
-const IMG_1 = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
-const IMG_2 = 'https://cordkit.github.io/cordkit/avatars/taylor.svg';
-const IMG_3 = 'https://cordkit.github.io/cordkit/avatars/media-card.svg';
+const AVATAR_BOT = 'https://cordkit.github.io/avatars/relay-bot.svg';
+const IMG_1 = 'https://cordkit.github.io/avatars/alex.svg';
+const IMG_2 = 'https://cordkit.github.io/avatars/taylor.svg';
+const IMG_3 = 'https://cordkit.github.io/avatars/media-card.svg';
 
 type PresetId = 'moderation' | 'ticket' | 'gallery' | 'modal';
 

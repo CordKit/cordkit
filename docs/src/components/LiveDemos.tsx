@@ -44,10 +44,10 @@ import {
 import { useEffect, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
 
-const AVATAR_A = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
-const AVATAR_B = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
-const AVATAR_C = 'https://cordkit.github.io/cordkit/avatars/taylor.svg';
-const AVATAR_D = 'https://cordkit.github.io/cordkit/avatars/sam.svg';
+const AVATAR_A = 'https://cordkit.github.io/avatars/relay-bot.svg';
+const AVATAR_B = 'https://cordkit.github.io/avatars/alex.svg';
+const AVATAR_C = 'https://cordkit.github.io/avatars/taylor.svg';
+const AVATAR_D = 'https://cordkit.github.io/avatars/sam.svg';
 
 const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 	container({

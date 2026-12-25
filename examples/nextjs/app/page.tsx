@@ -29,7 +29,7 @@ export default function Page() {
 				accessory={
 					<Thumbnail
 						description="Medium thumbnail preview"
-						media={{ url: 'https://cordkit.github.io/cordkit/avatars/media-card.svg' }}
+						media={{ url: 'https://cordkit.github.io/avatars/media-card.svg' }}
 						size={ThumbnailSize.Medium}
 					/>
 				}

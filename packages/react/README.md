@@ -1,7 +1,7 @@
 # @cordkit/react
 
 [![npm version](https://img.shields.io/npm/v/@cordkit/react?color=6366f1)](https://www.npmjs.com/package/@cordkit/react)
-[![Docs](https://img.shields.io/badge/docs-cordkit.github.io-0f172a?logo=astro)](https://cordkit.github.io/cordkit/)
+[![Docs](https://img.shields.io/badge/docs-cordkit.github.io-0f172a?logo=astro)](https://cordkit.github.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
 
 **CordKit** - React components for **Discord Components V2**. Create Discord messages with JSX, interactive previews, SSR, and React Server Components.

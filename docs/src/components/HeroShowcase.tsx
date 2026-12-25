@@ -46,7 +46,7 @@ const HERO_PAYLOAD = componentsV2Message([
 					),
 				],
 				accessory: thumbnail({
-					media: { url: 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg' },
+					media: { url: 'https://cordkit.github.io/avatars/relay-bot.svg' },
 					description: 'RelayBot avatar',
 					size: ThumbnailSize.Small,
 				}),
