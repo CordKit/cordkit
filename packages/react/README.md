@@ -9,7 +9,7 @@
 - **Plain semantic React DOM**: no Lit, custom elements, Shadow DOM, or Tailwind requirement.
 - **Next.js App Router / RSC compatible**: `renderToComponents()` and `renderToModalComponents()` run directly inside Server Components (`"use client"` is isolated strictly to `dist/client-controls.js`).
 - **Portaled overlays**: `UserPopout`, `MentionPopover`, `OverflowMenu`, and `DiscordCommand` tooltips render via `createPortal(..., document.body)` with theme inheritance and viewport collision positioning.
-- **5 Visual Refresh themes**: `dark`, `ash`, `darker`, `onyx`, and `light` via scoped `.zdc-*` classes and `--zdc-*` variables.
+- **5 Discord-inspired preview themes**: `dark`, `ash`, `darker`, `onyx`, and `light` via scoped `.zdc-*` classes and `--zdc-*` variables.
 
 > **Disclaimer:** CordKit is not affiliated with, endorsed, or sponsored by Discord Inc. Discord is a trademark of Discord Inc.
 

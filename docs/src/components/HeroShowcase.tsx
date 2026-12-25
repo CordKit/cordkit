@@ -25,6 +25,7 @@ import {
 	type DiscordUserProfile,
 } from '@cordkit/react';
 import { useState } from 'react';
+import corePkg from '../../../packages/core/package.json';
 
 const THEMES: ReadonlyArray<{ id: DiscordTheme; label: string }> = [
 	{ id: 'dark', label: 'Dark' },
@@ -193,7 +194,7 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 			<div className="ck-hero-copy">
 				<span className="ck-version-pill">
 					<span aria-hidden="true" className="ck-version-dot" />
-					<span>v0.1.0 - Discord Components V2 &amp; Modals V2</span>
+					<span>v{corePkg.version} - Discord Components V2 &amp; Modals V2</span>
 				</span>
 
 				<h1 className="ck-hero-title">Build Discord Components V2 in TypeScript &amp; React</h1>
@@ -231,7 +232,7 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 					</div>
 					<div className="ck-meta-item">
 						<strong>5 themes</strong>
-						<span>Discord Visual Refresh</span>
+						<span>Discord-inspired themes</span>
 					</div>
 					<div className="ck-meta-item">
 						<strong>RSC native</strong>

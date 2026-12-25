@@ -448,8 +448,10 @@ export function FileUploadControl({
 	const [files, setFiles] = useState<ReadonlyArray<UploadedFileItem>>([]);
 	const [dragging, setDragging] = useState(false);
 	const [lightboxFile, setLightboxFile] = useState<UploadedFileItem | null>(null);
+	const filesRef = useRef<ReadonlyArray<UploadedFileItem>>([]);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const previewUrlsRef = useRef<Set<string>>(new Set());
+	filesRef.current = files;
 
 	const limit = maxValues ?? 1;
 	const hint = limit > 1 ? `Upload up to ${limit} files under 1 GB.` : 'Upload 1 file under 1 GB.';
@@ -476,54 +478,55 @@ export function FileUploadControl({
 	const addFiles = useCallback(
 		(incoming: ReadonlyArray<File>) => {
 			if (incoming.length === 0) return;
-			setFiles((prev) => {
-				const base = limit === 1 ? [] : [...prev];
-				if (limit === 1) {
-					for (const existing of prev) {
-						if (existing.previewUrl !== undefined) {
-							URL.revokeObjectURL(existing.previewUrl);
-							previewUrlsRef.current.delete(existing.previewUrl);
-						}
+			const prev = filesRef.current;
+			const base = limit === 1 ? [] : [...prev];
+			if (limit === 1) {
+				for (const existing of prev) {
+					if (existing.previewUrl !== undefined) {
+						URL.revokeObjectURL(existing.previewUrl);
+						previewUrlsRef.current.delete(existing.previewUrl);
 					}
 				}
-				for (const file of incoming) {
-					if (base.length >= limit) break;
-					const duplicate = base.some(
-						(existing) => existing.name === file.name && existing.size === file.size,
-					);
-					if (duplicate) continue;
-					const previewUrl =
-						typeof URL !== 'undefined' &&
-						typeof URL.createObjectURL === 'function' &&
-						isPreviewableImageFile(file)
-							? URL.createObjectURL(file)
-							: undefined;
-					if (previewUrl !== undefined) {
-						previewUrlsRef.current.add(previewUrl);
-					}
-					base.push({
-						id: `${file.name}-${file.size}-${file.lastModified}-${base.length}`,
-						name: file.name,
-						size: file.size,
-						previewUrl,
-					});
+			}
+			for (const file of incoming) {
+				if (base.length >= limit) break;
+				const duplicate = base.some(
+					(existing) => existing.name === file.name && existing.size === file.size,
+				);
+				if (duplicate) continue;
+				const previewUrl =
+					typeof URL !== 'undefined' &&
+					typeof URL.createObjectURL === 'function' &&
+					isPreviewableImageFile(file)
+						? URL.createObjectURL(file)
+						: undefined;
+				if (previewUrl !== undefined) {
+					previewUrlsRef.current.add(previewUrl);
 				}
-				return base;
-			});
+				base.push({
+					id: `${file.name}-${file.size}-${file.lastModified}-${base.length}`,
+					name: file.name,
+					size: file.size,
+					previewUrl,
+				});
+			}
+			filesRef.current = base;
+			setFiles(base);
 		},
 		[limit],
 	);
 
 	const removeFile = useCallback((id: string) => {
-		setFiles((prev) => {
-			const target = prev.find((item) => item.id === id);
-			if (target?.previewUrl !== undefined) {
-				URL.revokeObjectURL(target.previewUrl);
-				previewUrlsRef.current.delete(target.previewUrl);
-			}
-			return prev.filter((item) => item.id !== id);
-		});
-		setLightboxFile((prev) => (prev?.id === id ? null : prev));
+		const prev = filesRef.current;
+		const target = prev.find((item) => item.id === id);
+		if (target?.previewUrl !== undefined) {
+			URL.revokeObjectURL(target.previewUrl);
+			previewUrlsRef.current.delete(target.previewUrl);
+		}
+		const next = prev.filter((item) => item.id !== id);
+		filesRef.current = next;
+		setFiles(next);
+		setLightboxFile((current) => (current?.id === id ? null : current));
 	}, []);
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -768,6 +771,8 @@ export function SelectMenuControl({
 	const [selectedValues, setSelectedValues] = useState<ReadonlyArray<string>>(() =>
 		options.filter((opt) => opt.defaultSelected === true).map((opt) => opt.value),
 	);
+	const selectedValuesRef = useRef<ReadonlyArray<string>>(selectedValues);
+	selectedValuesRef.current = selectedValues;
 	const [activeIndex, setActiveIndex] = useState(0);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const close = useCallback(() => setOpen(false), []);
@@ -781,24 +786,25 @@ export function SelectMenuControl({
 
 	const toggleOption = useCallback(
 		(optionValue: string) => {
-			setSelectedValues((prev) => {
-				const exists = prev.includes(optionValue);
-				let next: ReadonlyArray<string>;
-				if (!multiple) {
-					next = exists && minValues === 0 ? [] : [optionValue];
-				} else if (exists) {
-					if (prev.length <= minValues) return prev;
+			const prev = selectedValuesRef.current;
+			const exists = prev.includes(optionValue);
+			let next: ReadonlyArray<string> | undefined;
+			if (!multiple) {
+				next = exists && minValues === 0 ? [] : [optionValue];
+			} else if (exists) {
+				if (prev.length > minValues) {
 					next = prev.filter((item) => item !== optionValue);
-				} else {
-					if (prev.length >= limit) {
-						next = [...prev.slice(1), optionValue];
-					} else {
-						next = [...prev, optionValue];
-					}
 				}
+			} else if (prev.length >= limit) {
+				next = [...prev.slice(1), optionValue];
+			} else {
+				next = [...prev, optionValue];
+			}
+			if (next !== undefined) {
+				selectedValuesRef.current = next;
+				setSelectedValues(next);
 				onValueChange?.(next);
-				return next;
-			});
+			}
 			if (!multiple) {
 				setOpen(false);
 			}
@@ -806,14 +812,17 @@ export function SelectMenuControl({
 		[limit, minValues, multiple, onValueChange],
 	);
 
-	const removeSelected = (optionValue: string) => {
-		setSelectedValues((prev) => {
-			if (prev.length <= minValues) return prev;
+	const removeSelected = useCallback(
+		(optionValue: string) => {
+			const prev = selectedValuesRef.current;
+			if (prev.length <= minValues) return;
 			const next = prev.filter((item) => item !== optionValue);
+			selectedValuesRef.current = next;
+			setSelectedValues(next);
 			onValueChange?.(next);
-			return next;
-		});
-	};
+		},
+		[minValues, onValueChange],
+	);
 
 	const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
 		if (disabled) return;
@@ -1742,12 +1751,15 @@ export function VoiceMessageControl({
 	const audioRef = useRef<HTMLAudioElement>(null);
 	const waveRef = useRef<HTMLDivElement>(null);
 	const lastFrameRef = useRef<number | null>(null);
+	const currentTimeRef = useRef(0);
+	currentTimeRef.current = currentTime;
 
 	const rates = playbackRates.length > 0 ? playbackRates : DEFAULT_PLAYBACK_RATES;
 	const playbackRate = rates[rateIndex % rates.length] ?? 1;
 
 	useEffect(() => {
 		setTotalDuration(fallbackDuration);
+		currentTimeRef.current = 0;
 		setCurrentTime(0);
 		setPlaying(false);
 		setAudioError(false);
@@ -1775,6 +1787,7 @@ export function VoiceMessageControl({
 			const tick = () => {
 				const audio = audioRef.current;
 				if (audio && !audio.paused) {
+					currentTimeRef.current = audio.currentTime;
 					setCurrentTime(audio.currentTime);
 					frameId = window.requestAnimationFrame(tick);
 				}
@@ -1788,15 +1801,16 @@ export function VoiceMessageControl({
 			const previous = lastFrameRef.current ?? now;
 			lastFrameRef.current = now;
 			const deltaSeconds = ((now - previous) / 1000) * playbackRate;
-			setCurrentTime((prev) => {
-				const next = prev + deltaSeconds;
-				if (next >= totalDuration) {
-					setPlaying(false);
-					onPlayStateChange?.(false);
-					return totalDuration;
-				}
-				return next;
-			});
+			const next = currentTimeRef.current + deltaSeconds;
+			if (next >= totalDuration) {
+				currentTimeRef.current = totalDuration;
+				setCurrentTime(totalDuration);
+				setPlaying(false);
+				onPlayStateChange?.(false);
+				return;
+			}
+			currentTimeRef.current = next;
+			setCurrentTime(next);
 			frameId = window.requestAnimationFrame(tick);
 		};
 		frameId = window.requestAnimationFrame(tick);
@@ -1812,6 +1826,7 @@ export function VoiceMessageControl({
 	const seekToSeconds = useCallback(
 		(targetSeconds: number) => {
 			const clamped = clampValue(targetSeconds, 0, totalDuration);
+			currentTimeRef.current = clamped;
 			setCurrentTime(clamped);
 			const audio = audioRef.current;
 			if (audio && safeSrc !== undefined && Number.isFinite(audio.duration)) {

@@ -4,7 +4,6 @@ import {
 	button,
 	ComponentType,
 	checkbox,
-	checkboxGroup,
 	collapsible,
 	collapsibleItem,
 	colorPicker,
@@ -42,6 +41,7 @@ import {
 	type DiscordTheme,
 } from '@cordkit/react';
 import { useMemo, useState } from 'react';
+import corePkg from '../../../packages/core/package.json';
 
 const AVATAR_BOT = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
 const IMG_1 = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
@@ -184,7 +184,6 @@ const MODAL_PRESET = createModal({
 	customId: 'pg_modal',
 	title: 'Announcement Configurator',
 	components: [
-		textDisplay('Configure a Components V2 announcement panel.'),
 		label({
 			label: 'Accent color',
 			description: 'Pick a swatch, type HEX, or open presets',
@@ -195,7 +194,7 @@ const MODAL_PRESET = createModal({
 			component: textInput({
 				customId: 'pg_headline',
 				style: TextInputStyle.Short,
-				placeholder: 'Release Notes v0.1.0',
+				placeholder: `Release Notes v${corePkg.version}`,
 				required: true,
 			}),
 		}),
@@ -207,16 +206,6 @@ const MODAL_PRESET = createModal({
 				options: [
 					{ label: 'Public', value: 'public', default: true },
 					{ label: 'Ephemeral', value: 'ephemeral' },
-				],
-			}),
-		}),
-		label({
-			label: 'Options',
-			component: checkboxGroup({
-				customId: 'pg_opts',
-				options: [
-					{ label: 'Pin message', value: 'pin', default: true },
-					{ label: 'Create discussion thread', value: 'thread' },
 				],
 			}),
 		}),

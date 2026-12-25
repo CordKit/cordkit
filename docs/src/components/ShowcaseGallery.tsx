@@ -62,6 +62,7 @@ import {
 	type MentionResolver,
 } from '@cordkit/react';
 import { useEffect, useState } from 'react';
+import corePkg from '../../../packages/core/package.json';
 
 const BOT_AVATAR = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
 const USER_AVATAR = 'https://cordkit.github.io/cordkit/avatars/sam.svg';
@@ -1422,7 +1423,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								</DiscordReply>
 								<div>
 									Click the <strong>NODE</strong> or <strong>DEV</strong> server tags next to our
-									names to open the Discord Server Tag popout.
+									names to open the Server Tag preview popout.
 								</div>
 							</DiscordMessage>
 
@@ -1451,7 +1452,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 									</DiscordEmbedDescription>
 									<DiscordEmbedFields>
 										<DiscordEmbedField fieldTitle="Version" inline>
-											0.1.0 / V2
+											{corePkg.version} / V2
 										</DiscordEmbedField>
 										<DiscordEmbedField fieldTitle="Themes" inline>
 											Dark / Ash / Darker / Onyx / Light

@@ -7,7 +7,7 @@ CordKit is a two-package TypeScript & React toolkit for building, validating, an
 ## Packages
 
 - `@cordkit/core`: Zero-dependency Discord Components V2 & Modals V2 TypeScript constants, API types (aligned with `discord-api-types` v10 and `@discordjs/builders` v1.16+), JSON payload builders, and structured runtime validators.
-- `@cordkit/react`: Unbundled ESM React 18/19 package with serializable JSX primitives (`renderToComponents`, `renderToModalComponents`), runtime-validated JSON renderers (`DiscordComponents`, `DiscordModalComponents`), Discord Visual Refresh CSS (`@cordkit/react/styles.css`), 5 themes (`dark`, `ash`, `darker`, `onyx`, `light`), and an interactive Preview Shell.
+- `@cordkit/react`: Unbundled ESM React 18/19 package with serializable JSX primitives (`renderToComponents`, `renderToModalComponents`), runtime-validated JSON renderers (`DiscordComponents`, `DiscordModalComponents`), Discord-inspired preview CSS (`@cordkit/react/styles.css`), 5 themes (`dark`, `ash`, `darker`, `onyx`, `light`), and an interactive Preview Shell.
 
 ## Key APIs (`@cordkit/core`)
 

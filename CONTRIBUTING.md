@@ -94,3 +94,11 @@ Changesets are required on pull requests. The CI will check for their presence u
 ## Reporting Issues
 
 If you find a bug or have a feature request, open an issue with a clear description and reproduction steps where applicable.
+
+## License of Contributions
+
+By submitting a pull request or other contribution to CordKit, you confirm that:
+
+- You have the legal right to submit the contribution.
+- Your contribution is licensed to the project and its users under the [MIT License](./LICENSE) (inbound = outbound).
+- You have not copied code or assets from third-party sources with incompatible licenses, and any permitted third-party material is clearly disclosed in the pull request.

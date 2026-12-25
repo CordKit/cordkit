@@ -1,5 +1,8 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
+
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 ---
 
 <Default {...Astro.props}><slot /></Default>
@@ -11,16 +14,8 @@ import Default from '@astrojs/starlight/components/Footer.astro';
 		component previews on this site are simulated browser previews for developer testing.
 	</p>
 	<p>
-		<strong>Privacy:</strong> This site is statically hosted on GitHub Pages with self-hosted fonts,
-		local assets, and zero analytics, trackers, or third-party cookies. Hosting access logs are
-		governed by the
-		<a
-			href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
-			rel="noreferrer"
-			target="_blank"
-		>
-			GitHub Privacy Statement
-		</a>
-		.
+		<strong>Privacy:</strong> Statically hosted on GitHub Pages with self-hosted fonts, local
+		assets, and zero analytics or tracking cookies. Read the full
+		<a href={`${base}legal/privacy/`}>Privacy &amp; Legal Notice</a>.
 	</p>
 </aside>

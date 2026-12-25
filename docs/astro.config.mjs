@@ -80,7 +80,10 @@ export default defineConfig({
 				},
 				{
 					label: 'Reference',
-					items: [{ label: 'Changelog', slug: 'reference/changelog' }],
+					items: [
+						{ label: 'Changelog', slug: 'reference/changelog' },
+						{ label: 'Privacy & Legal', slug: 'legal/privacy' },
+					],
 				},
 			],
 		}),

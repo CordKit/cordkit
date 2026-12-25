@@ -3,7 +3,6 @@ import {
 	ButtonStyle,
 	button,
 	checkbox,
-	checkboxGroup,
 	collapsible,
 	collapsibleItem,
 	colorPicker,
@@ -43,6 +42,7 @@ import {
 	DiscordVoiceMessage,
 } from '@cordkit/react';
 import { useEffect, useState } from 'react';
+import corePkg from '../../../packages/core/package.json';
 
 const AVATAR_A = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
 const AVATAR_B = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
@@ -56,7 +56,7 @@ const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 			section({
 				components: [
 					textDisplay(
-						'## Release v0.1.0 Preview\nBuilt with `Container`, `Section`, `Thumbnail`, `Collapsible`, `MediaGallery`, `File`, and `OverflowMenu`.',
+						`## Release v${corePkg.version} Preview\nBuilt with \`Container\`, \`Section\`, \`Thumbnail\`, \`Collapsible\`, \`MediaGallery\`, \`File\`, and \`OverflowMenu\`.`,
 					),
 				],
 				accessory: thumbnail({
@@ -123,12 +123,9 @@ const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 ];
 
 const MODAL_V2_SAMPLE: ReadonlyArray<ModalComponent> = [
-	textDisplay(
-		'Try the live **ColorPicker**, **RadioGroup**, **FileUpload** image preview, and **Checkbox**.',
-	),
 	label({
 		label: 'Accent color',
-		description: 'Use the color swatch, enter HEX, or expand quick Discord presets',
+		description: 'Use the color swatch, enter HEX, or expand quick color presets',
 		component: colorPicker({
 			customId: 'docs_color',
 			default: 0x22d3ee,
@@ -152,16 +149,6 @@ const MODAL_V2_SAMPLE: ReadonlyArray<ModalComponent> = [
 			options: [
 				{ label: 'Public', value: 'public', description: 'Visible to everyone', default: true },
 				{ label: 'Ephemeral', value: 'ephemeral', description: 'Only visible to the invoker' },
-			],
-		}),
-	}),
-	label({
-		label: 'Options',
-		component: checkboxGroup({
-			customId: 'docs_options',
-			options: [
-				{ label: 'Pin message', value: 'pin', default: true },
-				{ label: 'Suppress @everyone', value: 'no_ping' },
 			],
 		}),
 	}),
@@ -321,7 +308,7 @@ export function ThemesLiveDemo() {
 	return (
 		<div className="ck-stage">
 			<div className="ck-stage-bar">
-				<span className="ck-stage-title">Discord Visual Refresh Themes</span>
+				<span className="ck-stage-title">Simulated Preview Themes</span>
 				<div className="ck-stage-controls">
 					{themes.map((item) => (
 						<button
