@@ -14,7 +14,9 @@
 			"!**/.next",
 			"!**/.astro",
 			"!**/coverage",
-			"!**/next-env.d.ts"
+			"!**/next-env.d.ts",
+			"!.changeset/*.md",
+			"!**/CHANGELOG.md"
 		]
 	},
 	"formatter": {

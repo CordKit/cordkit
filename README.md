@@ -10,6 +10,14 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@cordkit/core"><img src="https://img.shields.io/npm/v/@cordkit/core?label=%40cordkit%2Fcore&color=22d3ee" alt="@cordkit/core on npm" /></a>
+  <a href="https://www.npmjs.com/package/@cordkit/react"><img src="https://img.shields.io/npm/v/@cordkit/react?label=%40cordkit%2Freact&color=6366f1" alt="@cordkit/react on npm" /></a>
+  <a href="https://github.com/CordKit/cordkit/actions/workflows/ci.yml"><img src="https://github.com/CordKit/cordkit/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://cordkit.github.io/cordkit/"><img src="https://img.shields.io/badge/docs-cordkit.github.io-0f172a?logo=astro" alt="Documentation" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e" alt="MIT License" /></a>
+</p>
+
+<p align="center">
   <code>Discord API</code> &middot;
   <code>Components V2</code> &middot;
   <code>TypeScript</code> &middot;
