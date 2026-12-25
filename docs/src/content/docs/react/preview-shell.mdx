@@ -1,0 +1,119 @@
+---
+title: Preview Shell & Interactions
+description: Interactive Discord message preview shell with clickable Server Tags, User Popouts, playable Voice Messages, click-to-jump Replies, expandable Thread Cards, Polls, and Ephemeral messages.
+---
+
+import { PreviewShellLiveDemo } from '../../../components/LiveDemos';
+
+Beyond Components V2 blocks, `@cordkit/react` includes a complete **Discord Preview Shell** for dashboards, ticket transcripts, bot landing pages, and documentation demos. Shell components are presentation-only and are not serialized by `renderToComponents()`.
+
+## Interactive shell showcase
+
+Try clicking the **NODE** server tag (both inline and inside Taylor's User Popout), hitting **Play** on the Voice Message, expanding the **Preview Shell Feedback** thread card, voting in the poll, dismissing the ephemeral message, or clicking Alex's **reply line** to jump back up and highlight Taylor's message:
+
+<PreviewShellLiveDemo client:visible />
+
+## Clickable Server Tags (`GuildTagTrigger`)
+
+Pass a `guildTag` object to `DiscordMessage`, `DiscordSystemMessage`, `DiscordReply`, `DiscordCommand`, or `DiscordUserProfile` (or render `<GuildTagTrigger>` directly):
+
+```tsx
+import type { DiscordGuildTag } from '@cordkit/react';
+
+const nodeTag: DiscordGuildTag = {
+	icon: '🍃',
+	label: 'NODE',
+	serverName: 'Node.js',
+	verified: true,
+	onlineCount: 2244,
+	memberCount: 25018,
+	established: 'Est. Mar 2018',
+	description: 'A friendly and open community of Node.js developers.',
+	traits: [
+		{ emoji: '🧑‍💼', label: 'Professional' },
+		{ emoji: '👨‍💻', label: 'Developers' },
+		{ label: 'Node.js' },
+	],
+	ctaLabel: 'Adopt Tag',
+	ctaVariant: 'success',
+	onCtaClick: () => console.log('Adopted tag!'),
+};
+```
+
+Clicking a Server Tag opened inside a `UserPopoutTrigger` keeps the parent User Popout open cleanly via nested portal tracking.
+
+## Click-to-jump Replies & Highlights
+
+Give target messages a `messageId` (or HTML `id`), then point `<DiscordReply targetMessageId="...">` to it. `<DiscordMessage>` automatically positions direct `<DiscordReply>` and reply-style `<DiscordCommand>` children above the avatar with Discord's curved reply spine:
+
+```tsx
+<DiscordMessages theme="dark">
+	<DiscordMessage author="Taylor" messageId="msg-1" timestamp="20:10">
+		Original message content.
+	</DiscordMessage>
+
+	<DiscordMessage author="Alex" highlighted="mention" messageId="msg-2" timestamp="20:11">
+		<DiscordReply
+			author="Taylor"
+			onJumpToMessage={(id) => console.log('Jumped to', id)}
+			targetMessageId="msg-1"
+		>
+			Original message content.
+		</DiscordReply>
+		Clicking the reply above scrolls to msg-1 and plays the blurple highlight flash.
+	</DiscordMessage>
+</DiscordMessages>
+```
+
+You can also trigger programmatic jumps anywhere via `jumpToDiscordMessage('msg-1')`, render deleted references via `<DiscordReply deleted />`, or apply static highlights with `highlighted="jump"` or `highlighted="mention"`.
+
+## Playable Voice Messages (`DiscordVoiceMessage`)
+
+Pass any `https:`, `http:`, `blob:`, `data:audio/`, or relative audio URL to `src` (validated with `normalizeAudioUrl()`):
+
+```tsx
+<DiscordVoiceMessage
+	duration="0:14"
+	onPlayStateChange={(playing) => console.log(playing)}
+	playbackRates={[1, 1.5, 2]}
+	src="/audio/voice-note.ogg"
+	title="Support voice clip"
+/>
+```
+
+- Supports real HTML5 `<audio>` playback, 60fps waveform progress, click/drag & keyboard (`ArrowLeft`/`ArrowRight`) scrubbing, `1x` / `1.5x` / `2x` speed cycling, and mute toggling.
+- When `src` is omitted, CordKit falls back to smooth simulated playback so UI previews remain interactive without external media files.
+
+## Expandable Thread Cards (`DiscordThreadCard`)
+
+Pass nested `<DiscordMessage>` children to `<DiscordThreadCard>` to make the attached thread card expand inline into a Discord Thread Panel:
+
+```tsx
+<DiscordThreadCard
+	lastAuthor="RelayBot"
+	lastAuthorAvatar="/bot.png"
+	lastMessagePreview="Added support for all 5 thumbnail sizes."
+	messageCount="2 messages"
+	name="Components V2 Discussion"
+	timestamp="2m ago"
+>
+	<DiscordMessage author="Alex" timestamp="20:10">
+		Thread discussion message.
+	</DiscordMessage>
+</DiscordThreadCard>
+```
+
+## Full shell component list
+
+- `<DiscordMessages theme="...">`
+- `<DiscordDateDivider>`
+- `<DiscordSystemMessage type="join | boost | pin | thread | call">`
+- `<DiscordMessage messageId="..." highlighted="jump | mention" ephemeral ephemeralDismissLabel="Dismiss message" onDismiss={...}>`
+- `<DiscordCommand author="..." command="..." commandDetails="..." guildTag={...} usedLabel="used" />`
+- `<DiscordReply targetMessageId="..." deleted={false}>`
+- `<DiscordForwardedMessage originChannel="#announcements" timestamp="...">`
+- `<DiscordPoll question="..." answers={[...]} onVote={...} />`
+- `<DiscordThreadCard name="..." messageCount="...">`
+- `<DiscordVoiceMessage duration="0:14" src="..." />`
+- `<DiscordReactions>` & `<DiscordReaction emoji="🔥" count={12} active />`
+- `<DiscordEmbed authorName="..." authorUrl="..." embedTitle="..." url="..." color="#5865f2">`

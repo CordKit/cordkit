@@ -1,0 +1,87 @@
+---
+title: Validation & Limits
+description: Runtime validation rules, Discord Components V2 budgets, ComponentValidationError, and Component Embeds (EmbedType.Components).
+---
+
+`@cordkit/core` validates Discord API constraints locally before you send a payload, returning structured path-aware diagnostics instead of opaque HTTP 400 errors.
+
+## Validating messages & modals
+
+Use non-throwing `validate*` functions when inspecting user-edited JSON (for example in a web builder), or `assertValid*` before dispatching to Discord:
+
+```ts
+import {
+	assertValidMessageComponents,
+	ComponentValidationError,
+	validateMessageComponents,
+} from '@cordkit/core';
+
+const check = validateMessageComponents(messagePayload.components);
+if (!check.success) {
+	for (const issue of check.issues) {
+		console.warn(`[${issue.code}] ${issue.path}: ${issue.message}`);
+	}
+}
+
+try {
+	assertValidMessageComponents(messagePayload.components);
+} catch (error) {
+	if (error instanceof ComponentValidationError) {
+		console.error(error.issues);
+	}
+}
+```
+
+For modals, call `validateModalComponents()` or `assertValidModalComponents()`.
+
+## Enforced Discord API limits
+
+- **Total components per message:** maximum **40** counted recursively across `Container`, `Section`, `ActionRow`, `Collapsible`, and `OverflowMenu`.
+- **Aggregate `TextDisplay` length:** maximum **4,000 characters** across all `TextDisplay` components in a single message.
+- **`Collapsible`:** 1-10 items, 1-39 children per item, and strictly forbids nesting `Container` or `Collapsible` inside a `CollapsibleItem`.
+- **`OverflowMenu`:** 1-8 groups, at most 8 total `MenuActionItem` entries across all groups, and cannot be mixed with Select menus inside an `ActionRow`.
+- **Link URLs:** `Button` (`ButtonStyle.Link`) and `MenuActionItem` (`MenuActionItemStyle.Link`) allow `http://`, `https://`, and `discord://` protocols and reject `javascript:` or control characters.
+- **`MediaGallery`:** 1-10 items with validated `http(s)://` or `attachment://` media URLs.
+
+## Component Embeds (`EmbedType.Components`)
+
+Build and validate `EmbedType.Components` link preview embeds using `componentEmbed()`, `validateComponentEmbed()`, and `assertValidComponentEmbed()`:
+
+```ts
+import {
+	actionRow,
+	button,
+	ButtonStyle,
+	componentEmbed,
+	container,
+	textDisplay,
+	validateComponentEmbed,
+} from '@cordkit/core';
+
+const embed = componentEmbed({
+	url: 'https://example.com/release',
+	components: [
+		container({
+			accentColor: 0x57f287,
+			components: [
+				textDisplay('## Release v0.1.0'),
+				actionRow([
+					button({
+						style: ButtonStyle.Link,
+						url: 'https://example.com/release',
+						label: 'Read release notes',
+					}),
+				]),
+			],
+		}),
+	],
+});
+
+const result = validateComponentEmbed(embed);
+```
+
+Note that `ComponentEmbed` enforces link-only buttons (interactive `custom_id` buttons are rejected during validation).
+
+## Runtime-safe React rendering
+
+`<DiscordComponents>` and `<DiscordModalComponents>` run runtime validation on arbitrary JSON inputs. If a payload field is malformed (for example a `Label` longer than 45 characters or an out-of-range `ColorPicker` default), CordKit renders a visible, non-crashing fallback block (customizable via `unknownComponentFallback`) instead of crashing your React tree.

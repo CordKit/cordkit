@@ -1,0 +1,3 @@
+# Default Bun configuration for public workspace installs.
+# Workspace packages resolve locally via "workspace:*".
+# To use a private registry locally, configure your user-level ~/.bunfig.toml.

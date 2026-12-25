@@ -1,0 +1,55 @@
+---
+title: CordKit
+description: Discord Components V2 Toolkit for TypeScript & React. Build type-safe messages, Modals V2, interactive previews, and Server Component pipelines.
+template: splash
+hero:
+  tagline: The Modern Discord Components Toolkit.
+---
+
+import { HeroShowcase } from '../../components/HeroShowcase';
+import { ModalV2LiveDemo } from '../../components/LiveDemos';
+
+<HeroShowcase client:load baseUrl={import.meta.env.BASE_URL} />
+
+<div class="ck-arch-grid">
+	<div class="ck-arch-cell">
+		<span class="ck-arch-tag">@cordkit/core</span>
+		<h3>Zero-dependency API builders &amp; validators</h3>
+		<p>
+			Construct Discord Components V2 messages, Modals V2, and Component Embeds as plain JSON objects
+			aligned with discord-api-types v10. Catch 40-component and 4,000-character limits before hitting
+			Discord's API.
+		</p>
+	</div>
+	<div class="ck-arch-cell">
+		<span class="ck-arch-tag">@cordkit/react</span>
+		<h3>Discord Visual Refresh preview shell</h3>
+		<p>
+			Render live interactive previews across all 5 Discord themes (Dark, Ash, Darker, Onyx, Light)
+			with clickable Server Tags, User Popouts, playable Voice Messages, click-to-jump Replies, and
+			expandable Thread panels.
+		</p>
+	</div>
+	<div class="ck-arch-cell">
+		<span class="ck-arch-tag">Modals V2</span>
+		<h3>ColorPicker, RadioGroup &amp; FileUpload previews</h3>
+		<p>
+			Author modal forms once and preview them immediately in the browser with an interactive HEX and
+			preset ColorPicker, inline Checkbox labels, and drag-and-drop image previews with click-to-zoom.
+		</p>
+	</div>
+	<div class="ck-arch-cell">
+		<span class="ck-arch-tag">SSR &amp; RSC</span>
+		<h3>Unbundled client boundaries for Next.js</h3>
+		<p>
+			Call renderToComponents() and renderToModalComponents() directly in React Server Components,
+			Route Handlers, or Bun scripts. Only interactive client controls carry a "use client" directive.
+		</p>
+	</div>
+</div>
+
+## Live Modals V2 in the browser
+
+Drop an image into **Image attachment** or adjust the **Accent color** bar below to see `@cordkit/react` render Modals V2 directly in static HTML + hydrated islands.
+
+<ModalV2LiveDemo client:visible />

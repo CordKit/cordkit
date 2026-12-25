@@ -1,0 +1,33 @@
+# CordKit
+
+> Discord Components V2 Toolkit for TypeScript & React.
+
+CordKit is a two-package TypeScript & React toolkit for building, validating, and previewing Discord Components V2 messages, Modals V2, Component Embeds, and interactive Discord UI shells.
+
+## Packages
+
+- `@cordkit/core`: Zero-dependency Discord Components V2 & Modals V2 TypeScript constants, API types (aligned with `discord-api-types` v10 and `@discordjs/builders` v1.16+), JSON payload builders, and structured runtime validators.
+- `@cordkit/react`: Unbundled ESM React 18/19 package with serializable JSX primitives (`renderToComponents`, `renderToModalComponents`), runtime-validated JSON renderers (`DiscordComponents`, `DiscordModalComponents`), Discord Visual Refresh CSS (`@cordkit/react/styles.css`), 5 themes (`dark`, `ash`, `darker`, `onyx`, `light`), and an interactive Preview Shell.
+
+## Key APIs (`@cordkit/core`)
+
+- Message builders: `componentsV2Message`, `container`, `section`, `textDisplay`, `thumbnail` (`ThumbnailSize`), `mediaGallery`, `file`, `separator` (`SeparatorSpacing`), `collapsible`, `collapsibleItem`, `overflowMenu`, `overflowMenuGroup`, `menuActionItem` (`MenuActionItemStyle`), `actionRow`, `button` (`ButtonStyle`), `stringSelect`, `userSelect`, `roleSelect`, `mentionableSelect`, `channelSelect`.
+- Modal builders: `createModal`, `label`, `textInput` (`TextInputStyle`), `colorPicker`, `radioGroup`, `checkboxGroup`, `checkbox`, `fileUpload`.
+- Embed builders: `componentEmbed` (`EmbedType.Components`), `validateComponentEmbed`, `assertValidComponentEmbed`.
+- Validators: `validateMessageComponents`, `assertValidMessageComponents`, `validateModalComponents`, `assertValidModalComponents`, `ComponentValidationError`.
+- Enforced limits: max 40 components per message, max 4,000 aggregate `TextDisplay` characters, `Label#label` 1-45 characters, `Collapsible` 1-10 items (no nested `Container`/`Collapsible`), `OverflowMenu` max 8 items across groups.
+
+## Key APIs (`@cordkit/react`)
+
+- Serialization: `renderToComponents(jsx)`, `renderToModalComponents(jsx)`, `ComponentSerializationError`.
+- Renderers: `DiscordComponents`, `ComponentRenderer`, `DiscordModalComponents`, `ModalComponentRenderer`.
+- Preview Shell: `DiscordMessages`, `DiscordMessage` (`messageId`, `highlighted`, `reply`, `ephemeral`, `ephemeralDismissLabel`, `onDismiss`), `DiscordReply` (`targetMessageId`, `onJumpToMessage`, `deleted`), `jumpToDiscordMessage`, `DiscordCommand`, `GuildTagTrigger` (`DiscordGuildTag`, `DiscordGuildTagTrait`), `UserPopoutTrigger` (`DiscordUserProfile`), `DiscordVoiceMessage` (`src`, `duration`, `playbackRates`, `normalizeAudioUrl`), `DiscordThreadCard` (expandable inline thread panel), `DiscordModal` (`onSubmit`, `onCancel`, `onClose`), `DiscordPoll`, `DiscordForwardedMessage`, `DiscordSystemMessage`, `DiscordDateDivider`, `DiscordReactions`, `DiscordReaction`, `DiscordEmbed`.
+- RSC safety: `dist/index.js` has no `"use client"` directive; only `dist/client-controls.js` starts with `"use client";`.
+
+## Documentation Pages
+
+- Getting Started: `/getting-started/installation/`, `/getting-started/quick-start/`
+- Core: `/core/components-v2/`, `/core/modals-v2/`, `/core/validation-limits/`
+- React: `/react/overview/`, `/react/preview-shell/`, `/react/ssr-rsc/`
+- Interactive: `/playground/`, `/showcase/`
+- Reference: `/reference/changelog/`

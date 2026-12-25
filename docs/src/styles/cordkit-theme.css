@@ -1,0 +1,720 @@
+/* CordKit Custom Design System for Astro Starlight
+ * Palette derived directly from the CordKit hexagonal emblem:
+ * - Deep cosmic navy canvas (#060913)
+ * - Elevated slate-navy surfaces (#0c1121 / #131a30)
+ * - Electric cyan (#22d3ee) and cobalt blurple (#6366f1) accents
+ */
+
+:root {
+	--sl-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--sl-font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
+	--ck-font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+	--sl-content-width: 58rem;
+
+	/* Dark theme (default) */
+	--sl-color-white: #f8fafc;
+	--sl-color-gray-1: #e2e8f0;
+	--sl-color-gray-2: #cbd5e1;
+	--sl-color-gray-3: #94a3b8;
+	--sl-color-gray-4: #475569;
+	--sl-color-gray-5: #1e293b;
+	--sl-color-gray-6: #0c1121;
+	--sl-color-black: #060913;
+
+	--sl-color-bg: #060913;
+	--sl-color-bg-nav: rgba(6, 9, 19, 0.86);
+	--sl-color-bg-sidebar: #090e1c;
+	--sl-color-bg-inline-code: #121a2f;
+	--sl-color-hairline: rgba(148, 163, 184, 0.14);
+	--sl-color-hairline-light: rgba(148, 163, 184, 0.1);
+	--sl-color-hairline-shade: rgba(2, 6, 23, 0.65);
+
+	--sl-color-accent-low: #0a2433;
+	--sl-color-accent: #22d3ee;
+	--sl-color-accent-high: #a5f3fc;
+
+	--ck-surface: #0c1121;
+	--ck-surface-2: #131a30;
+	--ck-border: rgba(148, 163, 184, 0.16);
+	--ck-border-strong: rgba(34, 211, 238, 0.38);
+	--ck-cyan: #22d3ee;
+	--ck-indigo: #6366f1;
+	--ck-text: #f1f5f9;
+	--ck-muted: #94a3b8;
+	--ck-shadow: 0 22px 60px rgba(2, 6, 23, 0.55);
+}
+
+:root[data-theme="light"] {
+	--sl-color-white: #0f172a;
+	--sl-color-gray-1: #1e293b;
+	--sl-color-gray-2: #334155;
+	--sl-color-gray-3: #475569;
+	--sl-color-gray-4: #94a3b8;
+	--sl-color-gray-5: #cbd5e1;
+	--sl-color-gray-6: #eef2f7;
+	--sl-color-gray-7: #f8fafc;
+	--sl-color-black: #ffffff;
+
+	--sl-color-bg: #f7f9fc;
+	--sl-color-bg-nav: rgba(247, 249, 252, 0.9);
+	--sl-color-bg-sidebar: #ffffff;
+	--sl-color-bg-inline-code: #e8eef6;
+	--sl-color-hairline: rgba(15, 23, 42, 0.1);
+	--sl-color-hairline-light: rgba(15, 23, 42, 0.08);
+
+	--sl-color-accent-low: #e0f7fa;
+	--sl-color-accent: #0891b2;
+	--sl-color-accent-high: #164e63;
+
+	--ck-surface: #ffffff;
+	--ck-surface-2: #f1f5f9;
+	--ck-border: rgba(15, 23, 42, 0.11);
+	--ck-border-strong: rgba(8, 145, 178, 0.4);
+	--ck-cyan: #0891b2;
+	--ck-indigo: #4f46e5;
+	--ck-text: #0f172a;
+	--ck-muted: #475569;
+	--ck-shadow: 0 18px 46px rgba(15, 23, 42, 0.1);
+}
+
+/* Global typography & header polish */
+header.header {
+	backdrop-filter: blur(14px);
+	border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.site-title {
+	font-family: var(--ck-font-display);
+	font-weight: 700;
+	letter-spacing: -0.025em;
+}
+
+.site-title img {
+	border-radius: 7px;
+}
+
+/* Refined sidebar active item (replaces harsh solid neon fill) */
+.sidebar-content a[aria-current="page"] {
+	background: rgba(34, 211, 238, 0.14);
+	border: 1px solid rgba(34, 211, 238, 0.28);
+	border-radius: 7px;
+	color: #a5f3fc;
+	font-weight: 600;
+}
+
+:root[data-theme="light"] .sidebar-content a[aria-current="page"] {
+	background: rgba(8, 145, 178, 0.1);
+	border: 1px solid rgba(8, 145, 178, 0.26);
+	color: #0e7490;
+}
+
+/* Keep the splash home page clean without an "Edit page" link */
+[data-has-hero] .sl-container > footer {
+	display: none;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4,
+h1#_top {
+	font-family: var(--ck-font-display);
+	letter-spacing: -0.025em;
+}
+
+.sl-markdown-content > p,
+.sl-markdown-content > ul,
+.sl-markdown-content > ol {
+	max-width: 72ch;
+}
+
+.sl-markdown-content code:not(pre code) {
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 5px;
+	font-size: 0.875em;
+}
+
+/* ============================================================================
+ * CRITICAL ISOLATION: neutralize Starlight's `.sl-markdown-content` lobotomized
+ * owl (`* + * { margin-top: 1rem }`) and `<details>/<summary>` prose styles
+ * inside all `.not-content` / `.ck-*` / `.zdc-*` interactive regions.
+ * ============================================================================ */
+.sl-markdown-content .ck-hero *,
+.sl-markdown-content .ck-arch-grid *,
+.sl-markdown-content .ck-stage *,
+.sl-markdown-content .ck-playground *,
+.sl-markdown-content .ck-showcase *,
+.sl-markdown-content .zdc-root,
+.sl-markdown-content .zdc-root *,
+.sl-markdown-content .zdc-components,
+.sl-markdown-content .zdc-components * {
+	margin-top: 0;
+}
+
+.sl-markdown-content .zdc-root p,
+.sl-markdown-content .zdc-root ul,
+.sl-markdown-content .zdc-root ol,
+.sl-markdown-content .ck-arch-cell p,
+.sl-markdown-content .ck-hero p {
+	max-width: none;
+}
+
+.sl-markdown-content .zdc-root img {
+	display: inline-block;
+	margin: 0;
+}
+
+.sl-markdown-content .zdc-root a {
+	text-decoration: none;
+}
+
+/* Neutralize Starlight's <details> / <summary> border & left triangle inside CordKit Collapsible */
+.sl-markdown-content details.zdc-collapsible-item {
+	border-inline-start: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary {
+	display: flex;
+	list-style: none;
+	margin: 0;
+	padding: 12px 14px;
+}
+
+.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary::before,
+.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary::marker {
+	content: none;
+	display: none;
+}
+
+.sl-markdown-content
+	.zdc-container
+	> .zdc-collapsible
+	details.zdc-collapsible-item
+	> summary.zdc-collapsible-summary {
+	padding: 12px 0;
+}
+
+.sl-markdown-content .zdc-message + .zdc-message {
+	margin-top: 12px;
+}
+
+.sl-markdown-content .zdc-ephemeral-bar {
+	margin-top: 6px;
+}
+
+.sl-markdown-content .zdc-guild-popout-cta {
+	margin-top: 6px;
+}
+
+/* Splash page & wide Playground container */
+[data-has-hero] .main-pane {
+	background:
+		radial-gradient(64rem 34rem at 78% 4%, rgba(34, 211, 238, 0.1), transparent 62%),
+		radial-gradient(52rem 30rem at 14% 8%, rgba(99, 102, 241, 0.11), transparent 60%);
+}
+
+:root[data-theme="light"] [data-has-hero] .main-pane {
+	background:
+		radial-gradient(64rem 34rem at 78% 4%, rgba(8, 145, 178, 0.08), transparent 62%),
+		radial-gradient(52rem 30rem at 14% 8%, rgba(79, 70, 229, 0.07), transparent 60%);
+}
+
+[data-has-hero] .hero {
+	display: none;
+}
+
+[data-has-hero] .sl-container {
+	max-width: 78rem;
+}
+
+/* Allow the Playground & Showcase pages (tableOfContents: false) to use full desktop width */
+.main-pane:has(.ck-playground),
+.main-pane:has(.ck-showcase) {
+	--sl-content-width: 82rem;
+}
+
+/* Custom Split Hero */
+.ck-hero {
+	align-items: start;
+	display: grid;
+	gap: 2.5rem;
+	grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.24fr);
+	padding: 2rem 0 3rem;
+}
+
+@media (max-width: 1020px) {
+	.ck-hero {
+		grid-template-columns: 1fr;
+		padding: 1.25rem 0 2.25rem;
+	}
+}
+
+.ck-hero-copy {
+	display: grid;
+	gap: 1.25rem;
+	padding-top: 0.5rem;
+}
+
+.ck-version-pill {
+	align-items: center;
+	background: var(--ck-surface-2);
+	border: 1px solid var(--ck-border);
+	border-radius: 999px;
+	color: var(--ck-muted);
+	display: inline-flex;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	gap: 0.5rem;
+	padding: 0.3rem 0.85rem;
+	width: fit-content;
+}
+
+.ck-version-dot {
+	background: var(--ck-cyan);
+	border-radius: 50%;
+	box-shadow: 0 0 10px var(--ck-cyan);
+	height: 7px;
+	width: 7px;
+}
+
+.ck-hero-title {
+	color: var(--ck-text);
+	font-family: var(--ck-font-display);
+	font-size: clamp(2.25rem, 4vw, 3.3rem);
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1.08;
+	margin: 0;
+}
+
+.ck-hero-lead {
+	color: var(--ck-muted);
+	font-size: 1.05rem;
+	line-height: 1.65;
+	margin: 0;
+	max-width: 50ch;
+}
+
+.ck-install-box {
+	align-items: center;
+	background: var(--ck-surface);
+	border: 1px solid var(--ck-border);
+	border-radius: 10px;
+	display: inline-flex;
+	gap: 0.75rem;
+	justify-content: space-between;
+	max-width: 100%;
+	padding: 0.5rem 0.6rem 0.5rem 1rem;
+	width: fit-content;
+}
+
+.ck-install-code {
+	color: var(--ck-text);
+	font-family: var(--sl-font-mono);
+	font-size: 0.875rem;
+	overflow-x: auto;
+	white-space: nowrap;
+}
+
+.ck-install-prompt {
+	color: var(--ck-cyan);
+	margin-right: 0.5rem;
+	user-select: none;
+}
+
+.ck-copy-btn {
+	align-items: center;
+	background: var(--ck-surface-2);
+	border: 1px solid var(--ck-border);
+	border-radius: 7px;
+	color: var(--ck-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: var(--sl-font);
+	font-size: 0.78rem;
+	font-weight: 600;
+	height: 30px;
+	padding: 0 0.75rem;
+	transition:
+		border-color 140ms ease,
+		background-color 140ms ease;
+	white-space: nowrap;
+}
+
+.ck-copy-btn:hover {
+	border-color: var(--ck-border-strong);
+}
+
+.ck-hero-actions {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.sl-markdown-content a.ck-btn-primary,
+.sl-markdown-content a.ck-btn-secondary,
+.ck-btn-primary,
+.ck-btn-secondary {
+	align-items: center;
+	border-radius: 9px;
+	display: inline-flex;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	gap: 0.5rem;
+	height: 44px;
+	padding: 0 1.25rem;
+	text-decoration: none;
+	transition:
+		transform 120ms ease,
+		border-color 140ms ease,
+		background-color 140ms ease;
+}
+
+.sl-markdown-content a.ck-btn-primary,
+.ck-btn-primary {
+	background: linear-gradient(135deg, #22d3ee 0%, #6366f1 100%);
+	color: #040717;
+	font-weight: 700;
+}
+
+.sl-markdown-content a.ck-btn-primary:hover,
+.ck-btn-primary:hover {
+	filter: brightness(1.06);
+	transform: translateY(-1px);
+}
+
+.sl-markdown-content a.ck-btn-secondary,
+.ck-btn-secondary {
+	background: var(--ck-surface);
+	border: 1px solid var(--ck-border);
+	color: var(--ck-text);
+}
+
+.sl-markdown-content a.ck-btn-secondary:hover,
+.ck-btn-secondary:hover {
+	background: var(--ck-surface-2);
+	border-color: var(--ck-border-strong);
+}
+
+.ck-hero-meta {
+	align-items: start;
+	border-top: 1px solid var(--sl-color-hairline);
+	display: grid;
+	gap: 0.85rem;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	padding-top: 1.1rem;
+}
+
+.ck-meta-item {
+	display: grid;
+	gap: 0.2rem;
+}
+
+.ck-meta-item strong {
+	color: var(--ck-text);
+	font-family: var(--ck-font-display);
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.ck-meta-item span {
+	color: var(--ck-muted);
+	font-size: 0.8125rem;
+	line-height: 1.35;
+}
+
+/* Preview Stage Frame (used in Hero, MDX live demos, and Playground) */
+.ck-stage {
+	background: var(--ck-surface);
+	border: 1px solid var(--ck-border);
+	border-radius: 14px;
+	box-shadow: var(--ck-shadow);
+	margin: 1.25rem 0;
+	overflow: hidden;
+}
+
+.ck-hero .ck-stage {
+	margin: 0;
+}
+
+.ck-stage-bar {
+	align-items: center;
+	background: var(--ck-surface-2);
+	border-bottom: 1px solid var(--ck-border);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	justify-content: space-between;
+	padding: 0.65rem 0.9rem;
+}
+
+.ck-stage-title {
+	align-items: center;
+	color: var(--ck-text);
+	display: inline-flex;
+	font-size: 0.82rem;
+	font-weight: 600;
+	gap: 0.45rem;
+}
+
+.ck-stage-controls {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.ck-pill-btn {
+	align-items: center;
+	background: transparent;
+	border: 1px solid var(--ck-border);
+	border-radius: 7px;
+	color: var(--ck-muted);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: var(--sl-font);
+	font-size: 0.76rem;
+	font-weight: 600;
+	height: 28px;
+	line-height: 1;
+	padding: 0 0.65rem;
+	transition:
+		background-color 120ms ease,
+		color 120ms ease,
+		border-color 120ms ease;
+}
+
+.ck-pill-btn:hover {
+	border-color: var(--ck-border-strong);
+	color: var(--ck-text);
+}
+
+.ck-pill-btn-active {
+	background: var(--ck-indigo);
+	border-color: var(--ck-indigo);
+	color: #ffffff;
+}
+
+.ck-stage-body {
+	padding: 1rem;
+}
+
+.ck-stage-body-centered {
+	display: flex;
+	justify-content: center;
+	padding: 1.5rem 1rem;
+}
+
+.ck-stage-json {
+	background: #070b16;
+	color: #cbd5e1;
+	font-family: var(--sl-font-mono);
+	font-size: 0.8rem;
+	line-height: 1.55;
+	margin: 0;
+	max-height: 520px;
+	overflow: auto;
+	padding: 1rem;
+	white-space: pre;
+}
+
+.ck-stage-log {
+	align-items: center;
+	background: rgba(99, 102, 241, 0.08);
+	border-top: 1px solid var(--ck-border);
+	color: var(--ck-muted);
+	display: flex;
+	font-family: var(--sl-font-mono);
+	font-size: 0.76rem;
+	gap: 0.55rem;
+	padding: 0.55rem 0.9rem;
+}
+
+.ck-stage-log strong {
+	color: var(--ck-cyan);
+	flex-shrink: 0;
+}
+
+/* Landing page architecture matrix */
+.ck-arch-grid {
+	border: 1px solid var(--ck-border);
+	border-radius: 14px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 2rem 0 2.75rem;
+	overflow: hidden;
+}
+
+@media (max-width: 760px) {
+	.ck-arch-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.ck-arch-cell {
+	align-content: start;
+	background: var(--ck-surface);
+	border-bottom: 1px solid var(--ck-border);
+	border-right: 1px solid var(--ck-border);
+	display: grid;
+	gap: 0.5rem;
+	padding: 1.5rem;
+}
+
+.ck-arch-cell:nth-child(even) {
+	border-right: 0;
+}
+
+.ck-arch-cell:nth-last-child(-n + 2) {
+	border-bottom: 0;
+}
+
+@media (max-width: 760px) {
+	.ck-arch-cell {
+		border-right: 0;
+	}
+
+	.ck-arch-cell:nth-last-child(2) {
+		border-bottom: 1px solid var(--ck-border);
+	}
+}
+
+.ck-arch-cell h3 {
+	color: var(--ck-text);
+	font-family: var(--ck-font-display);
+	font-size: 1.1rem;
+	line-height: 1.3;
+	margin: 0;
+}
+
+.ck-arch-cell p {
+	color: var(--ck-muted);
+	font-size: 0.92rem;
+	line-height: 1.6;
+	margin: 0;
+}
+
+.ck-arch-tag {
+	color: var(--ck-cyan);
+	font-family: var(--sl-font-mono);
+	font-size: 0.78rem;
+	font-weight: 600;
+}
+
+/* Playground layout */
+.ck-playground {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1.25rem;
+}
+
+.ck-playground-toolbar {
+	align-items: center;
+	background: var(--ck-surface);
+	border: 1px solid var(--ck-border);
+	border-radius: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.25rem;
+	justify-content: space-between;
+	padding: 0.75rem 1rem;
+}
+
+.ck-playground-group {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.ck-playground-label {
+	color: var(--ck-muted);
+	font-size: 0.78rem;
+	font-weight: 600;
+	margin-right: 0.25rem;
+}
+
+.ck-playground-split {
+	align-items: start;
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+}
+
+@media (max-width: 1080px) {
+	.ck-playground-split {
+		grid-template-columns: 1fr;
+	}
+}
+
+.ck-budget-strip {
+	align-items: center;
+	background: var(--ck-surface-2);
+	border-top: 1px solid var(--ck-border);
+	color: var(--ck-muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.78rem;
+	gap: 0.75rem;
+	padding: 0.65rem 0.9rem;
+}
+
+.ck-budget-pill {
+	align-items: center;
+	display: inline-flex;
+	gap: 0.35rem;
+}
+
+.ck-budget-pill strong {
+	color: var(--ck-text);
+	font-family: var(--sl-font-mono);
+}
+
+.ck-budget-ok {
+	color: #34d399;
+	font-weight: 600;
+}
+
+/* Full Component Showcase page */
+.ck-showcase {
+	display: grid;
+	gap: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.ck-showcase-log {
+	background: rgba(99, 102, 241, 0.1);
+	border: 1px solid rgba(99, 102, 241, 0.35);
+	border-radius: 10px;
+	display: grid;
+	gap: 0.35rem;
+	padding: 0.7rem 0.95rem;
+}
+
+.ck-showcase-log strong {
+	color: var(--ck-cyan);
+	font-size: 0.78rem;
+}
+
+.ck-showcase-log pre {
+	background: transparent;
+	border: 0;
+	color: var(--ck-text);
+	font-family: var(--sl-font-mono);
+	font-size: 0.78rem;
+	margin: 0;
+	padding: 0;
+	white-space: pre-wrap;
+}
+
+.ck-showcase-modals {
+	align-items: start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.25rem;
+	justify-content: center;
+}

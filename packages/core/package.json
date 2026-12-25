@@ -1,0 +1,54 @@
+{
+	"name": "@cordkit/core",
+	"version": "0.1.0",
+	"description": "TypeScript toolkit for Discord Components V2. Build type-safe messages, containers, sections, modals and interactive Discord UI.",
+	"license": "MIT",
+	"author": "THEzombiePL",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/CordKit/cordkit.git",
+		"directory": "packages/core"
+	},
+	"homepage": "https://cordkit.github.io/cordkit",
+	"bugs": {
+		"url": "https://github.com/CordKit/cordkit/issues"
+	},
+	"engines": {
+		"node": ">=22.0.0"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"sideEffects": false,
+	"scripts": {
+		"build": "tsdown"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"keywords": [
+		"discord",
+		"discord-components",
+		"discord-components-v2",
+		"discord-api",
+		"discord-js",
+		"discordjs",
+		"components-v2",
+		"message-components",
+		"ui-builder",
+		"typescript",
+		"builders",
+		"discord-bot"
+	]
+}

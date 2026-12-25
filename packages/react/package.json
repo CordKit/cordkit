@@ -1,0 +1,67 @@
+{
+	"name": "@cordkit/react",
+	"version": "0.1.0",
+	"description": "React components for Discord Components V2. Create Discord messages with JSX, interactive previews, SSR and React Server Components.",
+	"license": "MIT",
+	"author": "THEzombiePL",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/CordKit/cordkit.git",
+		"directory": "packages/react"
+	},
+	"homepage": "https://cordkit.github.io/cordkit",
+	"bugs": {
+		"url": "https://github.com/CordKit/cordkit/issues"
+	},
+	"engines": {
+		"node": ">=22.0.0"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./styles.css": {
+			"types": "./dist/styles.css.d.ts",
+			"default": "./dist/styles.css"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"sideEffects": [
+		"./dist/styles.css"
+	],
+	"scripts": {
+		"build": "tsdown && bun ../../scripts/copy-css.ts"
+	},
+	"dependencies": {
+		"@cordkit/core": "workspace:*"
+	},
+	"peerDependencies": {
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"keywords": [
+		"discord",
+		"discord-react",
+		"discord-components",
+		"discord-components-v2",
+		"discord-api",
+		"discordjs",
+		"react",
+		"react-components",
+		"jsx",
+		"typescript",
+		"ssr",
+		"rsc"
+	]
+}

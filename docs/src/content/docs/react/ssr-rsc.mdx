@@ -1,0 +1,98 @@
+---
+title: SSR & Server Components
+description: Use @cordkit/react safely in Next.js App Router React Server Components (RSC), Astro islands, and react-dom/server without breaking "use client" boundaries.
+---
+
+CordKit is engineered from the ground up for **SSR** and **Next.js App Router React Server Components (RSC)**.
+
+## How the `"use client"` boundary works
+
+`@cordkit/react` compiles with `tsdown`'s `unbundle: true` option:
+
+- `dist/index.js`, `dist/v2.js`, `dist/renderer.js`, `dist/shell.js`, `dist/markdown.js`, `dist/serialization.js`, and `dist/safety.js` contain **no `"use client"` directive**.
+- Only `dist/client-controls.js` (interactive state for `ColorPicker`, `FileUpload`, `OverflowMenu`, `UserPopoutTrigger`, `GuildTagTrigger`, `MentionPopoverTrigger`, `CommandPillControl`, `VoiceMessageControl`, `ReplyJumpControl`, `ThreadCardControl`, `SpoilerMaskControl`, and `EphemeralDismissBoundary`) starts with `"use client";`.
+
+Because of this architecture:
+
+1. You can call `renderToComponents()` and `renderToModalComponents()` directly inside **Server Components**, Server Actions, Route Handlers, or `react-dom/server` (`renderToStaticMarkup`).
+2. You can render `<DiscordMessages>`, `<DiscordMessage>`, `<DiscordComponents>`, and `<DiscordModal>` from a Server Component while React hydrates only the interactive client control leaves.
+
+## Next.js App Router example
+
+### `app/layout.tsx` (Server Component)
+
+```tsx
+import '@cordkit/react/styles.css';
+import type { ReactNode } from 'react';
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+	return (
+		<html lang="en">
+			<body>{children}</body>
+		</html>
+	);
+}
+```
+
+### `app/page.tsx` (Server Component)
+
+```tsx
+import { ButtonStyle, ThumbnailSize } from '@cordkit/core';
+import {
+	ActionRow,
+	Button,
+	Container,
+	DiscordComponents,
+	DiscordMessage,
+	DiscordMessages,
+	renderToComponents,
+	Section,
+	TextDisplay,
+	Thumbnail,
+} from '@cordkit/react';
+
+export default function Page() {
+	// Serialize JSX to validated Discord API JSON on the server
+	const components = renderToComponents(
+		<Container accentColor={0x22d3ee}>
+			<Section
+				accessory={
+					<Thumbnail
+						media={{ url: 'https://cdn.discordapp.com/embed/avatars/0.png' }}
+						size={ThumbnailSize.Medium}
+					/>
+				}
+			>
+				<TextDisplay>## Rendered in a Server Component</TextDisplay>
+			</Section>
+			<ActionRow>
+				<Button customId="hello" style={ButtonStyle.Primary}>
+					Say Hello
+				</Button>
+			</ActionRow>
+		</Container>,
+	);
+
+	return (
+		<DiscordMessages theme="dark">
+			<DiscordMessage author="RelayBot" bot timestamp="Today at 12:00" verified>
+				<DiscordComponents components={components} theme="dark" />
+			</DiscordMessage>
+		</DiscordMessages>
+	);
+}
+```
+
+## Monorepo / local workspace tip
+
+If you consume `@cordkit/core` and `@cordkit/react` from a local workspace inside Next.js, add them to `transpilePackages` in `next.config.ts`:
+
+```ts
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+	transpilePackages: ['@cordkit/core', '@cordkit/react'],
+};
+
+export default nextConfig;
+```

@@ -1,0 +1,129 @@
+---
+title: Message Components V2
+description: Complete guide to @cordkit/core message builders including Container, Section, ThumbnailSize, MediaGallery, Collapsible, OverflowMenu, File, and Separator.
+---
+
+import { ComponentsV2LiveDemo } from '../../../components/LiveDemos';
+
+`@cordkit/core` builds plain JSON payloads matching Discord's Components V2 API (`IS_COMPONENTS_V2 = 1 << 15`, aligned with `discord-api-types` v10 and `@discordjs/builders` v1.16+) with zero runtime dependencies.
+
+## Interactive preview
+
+<ComponentsV2LiveDemo client:visible />
+
+## Supported message builders
+
+| Builder | Discord `ComponentType` | Notes |
+| --- | --- | --- |
+| `container()` | `17` (`Container`) | Optional `accentColor` (`0x000000`-`0xffffff` or `null`) and `spoiler` |
+| `section()` | `9` (`Section`) | 1-3 `TextDisplay` items + `Button`, `Thumbnail`, or `OverflowMenu` accessory |
+| `textDisplay()` | `10` (`TextDisplay`) | Extended Discord Markdown (headings, lists, subtext `-#`, spoilers, quotes, timestamps) |
+| `thumbnail()` | `11` (`Thumbnail`) | Supports all 5 `ThumbnailSize` enum values + `spoiler` + `content_scan_metadata` |
+| `mediaGallery()` | `12` (`MediaGallery`) | 1-10 images/videos with Discord-accurate mosaic geometry and per-item spoilers |
+| `file()` | `13` (`File`) | `attachment://...` file block with optional `spoiler`, `name`, and byte `size` |
+| `separator()` | `14` (`Separator`) | Optional `divider` (`true`/`false`) and `spacing` (`Small = 1`, `Large = 2`) |
+| `collapsible()` + `collapsibleItem()` | `24` (`Collapsible`) | 1-10 expandable sections (`label`, `description`, `expanded`, nested children) |
+| `overflowMenu()` + `overflowMenuGroup()` + `menuActionItem()` | `25` / `26` | Up to 8 groups and 8 total items; `Default`, `Danger`, and `Link` styles |
+| `actionRow()` | `1` (`ActionRow`) | Up to 5 buttons/overflow menus, or 1 select menu |
+| `button()` | `2` (`Button`) | `Primary`, `Secondary`, `Success`, `Danger`, `Link` (`http:`, `https:`, `discord:`), `Premium` |
+| `stringSelect()`, `userSelect()`, `roleSelect()`, `mentionableSelect()`, `channelSelect()` | `3`, `5`, `6`, `7`, `8` | Full select menu builders with `default_values`, `min_values`, `max_values` |
+
+## Full message example
+
+```ts
+import {
+	actionRow,
+	button,
+	ButtonStyle,
+	collapsible,
+	collapsibleItem,
+	componentsV2Message,
+	container,
+	mediaGallery,
+	menuActionItem,
+	MenuActionItemStyle,
+	overflowMenu,
+	overflowMenuGroup,
+	section,
+	separator,
+	SeparatorSpacing,
+	textDisplay,
+	thumbnail,
+	ThumbnailSize,
+} from '@cordkit/core';
+
+export const messagePayload = componentsV2Message([
+	container({
+		accentColor: 0x5865f2,
+		components: [
+			section({
+				components: [
+					textDisplay('## Incident Summary'),
+					textDisplay('All checks completed in `38 ms`.'),
+				],
+				accessory: thumbnail({
+					media: { url: 'https://cdn.discordapp.com/embed/avatars/0.png' },
+					description: 'Bot avatar',
+					size: ThumbnailSize.Medium,
+				}),
+			}),
+			separator({ divider: true, spacing: SeparatorSpacing.Small }),
+			collapsible({
+				items: [
+					collapsibleItem({
+						label: 'Evidence Gallery',
+						description: 'Click to expand screenshots',
+						expanded: false,
+						components: [
+							mediaGallery({
+								items: [
+									{ media: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' } },
+									{
+										media: { url: 'https://cdn.discordapp.com/embed/avatars/2.png' },
+										spoiler: true,
+									},
+								],
+							}),
+						],
+					}),
+				],
+			}),
+			actionRow([
+				button({ style: ButtonStyle.Primary, customId: 'approve', label: 'Approve' }),
+				overflowMenu({
+					groups: [
+						overflowMenuGroup({
+							label: 'Moderation',
+							components: [
+								menuActionItem({
+									style: MenuActionItemStyle.Danger,
+									customId: 'ban',
+									label: 'Ban user',
+									description: 'Permanent server ban',
+								}),
+								menuActionItem({
+									style: MenuActionItemStyle.Link,
+									url: 'discord://-/channels/100000000000000001/100000000000000010',
+									label: 'Open channel in Discord',
+								}),
+							],
+						}),
+					],
+				}),
+			]),
+		],
+	}),
+]);
+```
+
+## Thumbnail sizes (`ThumbnailSize`)
+
+Discord supports 5 explicit thumbnail size presets inside `Section#accessory`:
+
+| Enum value | Numeric ID | Rendered dimensions |
+| --- | --- | --- |
+| `ThumbnailSize.LargeResponsive` | `0` | 85x85 (scales to 60x60 on narrow viewports) |
+| `ThumbnailSize.Large` | `1` | Fixed 85x85 |
+| `ThumbnailSize.MediumResponsive` | `2` | 60x60 (scales to 40x40 on narrow viewports) |
+| `ThumbnailSize.Medium` | `3` | Fixed 60x60 |
+| `ThumbnailSize.Small` | `4` | Fixed 40x40 |

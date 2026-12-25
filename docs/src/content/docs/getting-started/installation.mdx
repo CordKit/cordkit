@@ -1,0 +1,39 @@
+---
+title: Installation
+description: Install @cordkit/core and @cordkit/react with Bun, npm, pnpm, or Yarn.
+---
+
+import { InstallTabs } from '../../../components/LiveDemos';
+
+CordKit ships as two ESM packages:
+
+| Package | Purpose | Runtime dependencies |
+| --- | --- | --- |
+| `@cordkit/core` | Builders, constants, TypeScript types, and runtime validators for Discord Components V2 and Modals V2 | Zero |
+| `@cordkit/react` | Serializable JSX primitives, runtime-validated JSON renderers, Discord Visual Refresh CSS, and interactive Preview Shell | `@cordkit/core`, peer `react >= 18` |
+
+## Install packages
+
+<InstallTabs client:load />
+
+If you only build payloads inside a Discord bot without a web preview, install `@cordkit/core` alone:
+
+```bash
+bun add @cordkit/core
+```
+
+## Import the stylesheet
+
+When using `@cordkit/react`, import the scoped stylesheet once in your root layout or entrypoint:
+
+```ts
+import '@cordkit/react/styles.css';
+```
+
+All rules are scoped under `.zdc-*` and styled through `--zdc-*` CSS custom properties, so they integrate cleanly alongside Tailwind CSS v4 (for example `@import "@cordkit/react/styles.css" layer(components);`).
+
+## Requirements
+
+- **Node.js** `>= 22.0.0` (or **Bun** `>= 1.3.0`)
+- **React** `>= 18.0.0` (React 19 supported) for `@cordkit/react`
+- **TypeScript** `>= 5.4` recommended for full discriminated-union inference

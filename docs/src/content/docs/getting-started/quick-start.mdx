@@ -1,0 +1,124 @@
+---
+title: Quick Start
+description: Build, validate, and preview your first Discord Components V2 message in three minutes.
+---
+
+This guide builds a validated **Discord Components V2** message payload with `@cordkit/core` and renders an interactive browser preview with `@cordkit/react`.
+
+## 1. Build a validated V2 payload
+
+Components V2 messages carry the `IS_COMPONENTS_V2` (`1 << 15`) flag and omit legacy top-level `content` and `embeds`. Use `componentsV2Message()` to assemble a compliant payload:
+
+```ts
+import {
+	actionRow,
+	assertValidMessageComponents,
+	ButtonStyle,
+	button,
+	collapsible,
+	collapsibleItem,
+	componentsV2Message,
+	container,
+	section,
+	ThumbnailSize,
+	textDisplay,
+	thumbnail,
+} from '@cordkit/core';
+
+export const welcomeMessage = componentsV2Message([
+	container({
+		accentColor: 0x22d3ee,
+		components: [
+			section({
+				components: [
+					textDisplay('## Welcome to the server\nUse the buttons below to get started.'),
+				],
+				accessory: thumbnail({
+					media: { url: 'https://cdn.discordapp.com/embed/avatars/0.png' },
+					description: 'Server avatar',
+					size: ThumbnailSize.Medium,
+				}),
+			}),
+			collapsible({
+				items: [
+					collapsibleItem({
+						label: 'Quick setup checklist',
+						description: 'Expand to view server channels and rules',
+						expanded: true,
+						components: [
+							textDisplay('1. Pick your roles.\n2. Read `#rules`.\n3. Say hello in `#general`.'),
+						],
+					}),
+				],
+			}),
+			actionRow([
+				button({ style: ButtonStyle.Primary, customId: 'pick_roles', label: 'Pick Roles' }),
+				button({ style: ButtonStyle.Link, url: 'https://discord.com', label: 'Open Docs' }),
+			]),
+		],
+	}),
+]);
+
+// Throws ComponentValidationError with path-aware issues if invalid
+assertValidMessageComponents(welcomeMessage.components);
+```
+
+Send `welcomeMessage` directly through `discord.js` (`channel.send(welcomeMessage)`) or Discord REST (`POST /channels/{id}/messages`).
+
+## 2. Preview it in React
+
+Pass `welcomeMessage.components` into `<DiscordComponents>` wrapped in `<DiscordMessages>` and `<DiscordMessage>`:
+
+```tsx
+import '@cordkit/react/styles.css';
+import {
+	DiscordComponents,
+	DiscordMessage,
+	DiscordMessages,
+} from '@cordkit/react';
+import { welcomeMessage } from './welcomeMessage';
+
+export function WelcomePreview() {
+	return (
+		<DiscordMessages theme="dark">
+			<DiscordMessage author="RelayBot" bot timestamp="Today at 14:30" verified>
+				<DiscordComponents
+					components={welcomeMessage.components}
+					onInteraction={(event) => {
+						console.log('Clicked:', event.component.type, event.customId);
+					}}
+					theme="dark"
+				/>
+			</DiscordMessage>
+		</DiscordMessages>
+	);
+}
+```
+
+## 3. Or author with JSX and serialize to JSON
+
+Prefer JSX? Write declarative trees and serialize them to Discord API JSON on the server or client using `renderToComponents()`:
+
+```tsx
+import { ButtonStyle } from '@cordkit/core';
+import {
+	ActionRow,
+	Button,
+	Container,
+	renderToComponents,
+	TextDisplay,
+} from '@cordkit/react';
+
+const payloadComponents = renderToComponents(
+	<Container accentColor={0x5865f2}>
+		<TextDisplay>## Authored in JSX</TextDisplay>
+		<ActionRow>
+			<Button customId="ack" style={ButtonStyle.Success}>
+				Acknowledge
+			</Button>
+		</ActionRow>
+	</Container>,
+);
+```
+
+Next, explore the full [Message Components V2](../../core/components-v2/) catalog or test payloads in the [Live Playground](../../playground/).

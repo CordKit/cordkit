@@ -1,0 +1,100 @@
+---
+title: React Overview & Themes
+description: Render Discord Components V2 with @cordkit/react across all 5 Discord Visual Refresh themes, customize --zdc-* CSS tokens, and handle mentions and interactions.
+---
+
+import { ThemesLiveDemo } from '../../../components/LiveDemos';
+
+`@cordkit/react` renders Discord Components V2 with semantic React DOM, scoped CSS (`.zdc-*`), and zero runtime CSS-in-JS overhead.
+
+## Setup
+
+Import the stylesheet once at the top level of your app:
+
+```ts
+import '@cordkit/react/styles.css';
+```
+
+## Five Discord Visual Refresh themes
+
+Pass `theme` to `<DiscordMessages>`, `<DiscordComponents>`, `<DiscordModal>`, or `<DiscordModalComponents>`:
+
+- `dark` (default Discord Visual Refresh Dark)
+- `ash`
+- `darker`
+- `onyx` (OLED near-black)
+- `light`
+
+All portaled floating overlays (`UserPopoutTrigger`, `GuildTagTrigger`, `MentionPopoverTrigger`, `OverflowMenu`, and `DiscordCommand` tooltips) automatically inherit the nearest `[data-theme]` ancestor and position themselves inside the viewport via `createPortal(..., document.body)`.
+
+<ThemesLiveDemo client:visible />
+
+## Interactive mentions & callbacks
+
+Pass `resolveMention`, `onMentionClick`, `onInteraction`, and `resolveAttachmentUrl` to `<DiscordComponents>` or `<ComponentRenderer>`:
+
+```tsx
+'use client';
+
+import {
+	type ComponentInteractionEvent,
+	DiscordComponents,
+	type MentionClickEvent,
+	type MentionResolver,
+} from '@cordkit/react';
+
+const resolveMention: MentionResolver = ({ type, id }) => {
+	if (type === 'user') {
+		return {
+			label: 'alex_dev',
+			profile: {
+				displayName: 'Alex',
+				username: 'alex_dev',
+				guildTag: { icon: '⚡', label: 'DEV', serverName: 'CordKit Developers', verified: true },
+				status: 'online',
+				roles: [{ name: 'Maintainer', color: '#ed4245' }],
+			},
+		};
+	}
+	if (type === 'channel') {
+		return { label: 'general', description: 'Main community channel' };
+	}
+	if (type === 'role') {
+		return { label: 'Moderator', color: '#5865f2', description: 'Server moderation team' };
+	}
+	return undefined;
+};
+
+export function MessagePreview({ components }) {
+	const handleInteraction = (event: ComponentInteractionEvent) => {
+		console.log(event.component.type, event.customId);
+	};
+
+	const handleMentionClick = (event: MentionClickEvent) => {
+		console.log(event.type, event.id, event.label);
+	};
+
+	return (
+		<DiscordComponents
+			components={components}
+			onInteraction={handleInteraction}
+			onMentionClick={handleMentionClick}
+			resolveAttachmentUrl={(url) => `/api/files/${url.replace('attachment://', '')}`}
+			resolveMention={resolveMention}
+			theme="dark"
+		/>
+	);
+}
+```
+
+## Customizing design tokens
+
+Override any `--zdc-*` CSS custom property on an ancestor container:
+
+```css
+.my-custom-preview {
+	--zdc-brand: #5865f2;
+	--zdc-radius: 8px;
+	--zdc-font: "Inter", system-ui, sans-serif;
+}
+```

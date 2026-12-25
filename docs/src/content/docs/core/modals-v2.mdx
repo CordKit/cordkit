@@ -1,0 +1,136 @@
+---
+title: Modals V2
+description: Build and preview Discord Modals V2 with Label, ColorPicker, RadioGroup, CheckboxGroup, Checkbox, FileUpload, and modal selects.
+---
+
+import { ModalV2LiveDemo } from '../../../components/LiveDemos';
+
+Discord Modals V2 replace legacy ActionRow-wrapped text inputs with top-level `TextDisplay` (type `10`) and `Label` (type `18`) wrappers containing rich inputs: `TextInput`, `ColorPicker` (`28`), `RadioGroup` (`21`), `CheckboxGroup` (`22`), `Checkbox` (`23`), `FileUpload` (`19`), and modal Select menus.
+
+:::caution[Discord API restriction]
+`RadioGroup`, `CheckboxGroup`, `Checkbox`, `FileUpload`, and `ColorPicker` are **modal-only** components. Send them in response to an interaction (`interaction.showModal(...)`), not directly to a channel via `channel.send(...)`.
+:::
+
+## Live interactive modal preview
+
+Test the full-width `ColorPicker` bar (swatch, HEX input, and quick Discord presets), drop or pick an image into `FileUpload` for instant thumbnail previews and click-to-zoom lightbox, or click `Submit` / `Cancel`:
+
+<ModalV2LiveDemo client:visible />
+
+## Building a validated modal payload
+
+```ts
+import {
+	assertValidModalComponents,
+	checkbox,
+	checkboxGroup,
+	colorPicker,
+	createModal,
+	fileUpload,
+	label,
+	radioGroup,
+	TextInputStyle,
+	textDisplay,
+	textInput,
+} from '@cordkit/core';
+
+export const panelModal = createModal({
+	customId: 'panel_config_modal',
+	title: 'Configure Panel',
+	components: [
+		textDisplay('Customize how your panel renders in Discord.'),
+		label({
+			label: 'Accent color',
+			description: 'Left accent stripe color',
+			component: colorPicker({
+				customId: 'accent_color',
+				default: 0x22d3ee,
+				required: false,
+			}),
+		}),
+		label({
+			label: 'Panel title',
+			component: textInput({
+				customId: 'panel_title',
+				style: TextInputStyle.Short,
+				placeholder: 'Server Rules',
+				required: true,
+			}),
+		}),
+		label({
+			label: 'Visibility',
+			description: 'Choose who can see the message',
+			component: radioGroup({
+				customId: 'visibility',
+				required: true,
+				options: [
+					{ label: 'Public', value: 'public', description: 'Visible to everyone', default: true },
+					{ label: 'Ephemeral', value: 'ephemeral', description: 'Only visible to the invoker' },
+				],
+			}),
+		}),
+		label({
+			label: 'Additional options',
+			component: checkboxGroup({
+				customId: 'flags',
+				minValues: 0,
+				maxValues: 2,
+				required: false,
+				options: [
+					{ label: 'Pin message', value: 'pin', default: true },
+					{ label: 'Suppress @everyone', value: 'no_ping' },
+				],
+			}),
+		}),
+		label({
+			label: 'Image attachment',
+			component: fileUpload({
+				customId: 'banner',
+				fileTypes: ['image', '.png', '.webp'],
+				maxValues: 2,
+				required: false,
+			}),
+		}),
+		label({
+			label: 'I confirm compliance with server rules',
+			description: 'Single confirmation checkbox',
+			component: checkbox({ customId: 'confirm', default: true }),
+		}),
+	],
+});
+
+assertValidModalComponents(panelModal.components);
+```
+
+## Rendering modals in React
+
+Use `<DiscordModal>` with `<DiscordModalComponents>` (or JSX modal children). `<DiscordModal>` supports `appIcon`, `appName`, `submissionNotice`, `showCloseButton`, `submitLabel`, `cancelLabel`, `onSubmit`, `onCancel`, and `onClose`:
+
+```tsx
+import { DiscordModal, DiscordModalComponents } from '@cordkit/react';
+
+export function PanelModalPreview() {
+	return (
+		<DiscordModal
+			appIcon="https://cdn.discordapp.com/embed/avatars/0.png"
+			appName="RelayBot"
+			cancelLabel="Cancel"
+			onCancel={() => console.log('Cancelled')}
+			onSubmit={() => console.log('Submitted')}
+			submitLabel="Submit"
+			theme="dark"
+			title={panelModal.title}
+		>
+			<DiscordModalComponents components={panelModal.components} theme="dark" />
+		</DiscordModal>
+	);
+}
+```
+
+## Enforced modal limits
+
+- `Label#label`: **1-45 characters** (`Label#description`: up to 100 characters).
+- `RadioGroup`: **2-10 options** and at most 1 option with `default: true`.
+- `CheckboxGroup`: **1-10 options** with valid `min_values` / `max_values` bounds.
+- `ColorPicker#default`: integer between `0x000000` and `0xffffff`.
+- `FileUpload`: `min_values` / `max_values` up to 10 and validated `file_types` (`image`, `video`, `audio`, or `.ext`).

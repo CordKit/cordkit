@@ -1,0 +1,14 @@
+# @cordkit/react
+
+## 0.1.0
+
+### Initial Release
+
+Initial public release of **`@cordkit/react@0.1.0`**.
+
+- Unbundled ESM React package (`dist/index.js` without `"use client"`, interactive state isolated in `dist/client-controls.js`) for 100% Next.js App Router / RSC compatibility.
+- Serializable JSX primitives (`renderToComponents`, `renderToModalComponents`) and runtime-validated JSON renderers (`DiscordComponents`, `ComponentRenderer`, `DiscordModalComponents`, `ModalComponentRenderer`) with non-crashing fallbacks.
+- Full Discord Visual Refresh parity across 5 themes (`dark` default, `ash`, `darker`, `onyx`, `light`): custom portaled Select Menus across all 5 select types, flush `Collapsible` inside `Container` vs standalone cards, exact `ThumbnailSize` scaling, 1-10 `MediaGallery` mosaic layouts, interactive `ColorPicker` bar + presets, drag-and-drop `FileUpload` dropzone with image thumbnail previews and lightbox, `RadioGroup` / `CheckboxGroup` / inline `Checkbox`, and 50/50 `DiscordModal` shell.
+- Portaled floating overlays (`createPortal(..., document.body)`) with `[data-theme]` inheritance and viewport collision positioning for `UserPopoutTrigger`, `GuildTagTrigger` (clickable Server Tag popouts), `MentionPopoverTrigger`, `OverflowMenu`, `SelectMenuControl`, and `DiscordCommand` tooltips.
+- Interactive preview shell: `DiscordMessages`, `DiscordMessage` (reply jump & highlight flash, ephemeral self-dismiss), `DiscordCommand`, `DiscordReply` (above-avatar curved spine + `deleted` state), `DiscordDateDivider`, `DiscordSystemMessage`, `DiscordForwardedMessage`, `DiscordPoll` (`onVote`), `DiscordThreadCard` (expandable inline thread panel), `DiscordVoiceMessage` (HTML5 `<audio>` playback + waveform scrubbing + speed toggle), `DiscordReactions`, `DiscordReaction`, `DiscordEmbed` (`authorUrl`), and `DiscordModal`.
+- Dependencies: `@cordkit/core@0.1.0`.

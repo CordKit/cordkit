@@ -1,0 +1,12 @@
+{
+	"name": "@cordkit/tests",
+	"private": true,
+	"version": "0.0.0",
+	"dependencies": {
+		"@cordkit/core": "workspace:*",
+		"@cordkit/react": "workspace:*"
+	},
+	"devDependencies": {
+		"discord-api-types": "^0.38.65"
+	}
+}

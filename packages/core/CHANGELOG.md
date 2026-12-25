@@ -1,0 +1,12 @@
+# @cordkit/core
+
+## 0.1.0
+
+### Initial Release
+
+Initial public release of **`@cordkit/core@0.1.0`**.
+
+- Zero-dependency Discord Components V2 TypeScript constants, exact API types (aligned with `discord-api-types` v10 and `@discordjs/builders` v1.16+), payload builders, and structured runtime validators.
+- Full Message Components V2 support: `Container`, `Section`, `TextDisplay`, `Thumbnail` (all 5 `ThumbnailSize` variants + `content_scan_metadata`), `MediaGallery`, `File`, `Separator`, `Collapsible` + `CollapsibleItem` (`24`), `ActionRow`, `Button` (including `discord://` and `Premium`), `OverflowMenu` + `OverflowMenuGroup` + `MenuActionItem` (`25`/`26`), and all 5 Select menus.
+- Full Modal Components V2 support: `createModal`, `Label`, `TextInput`, `FileUpload`, `RadioGroup`, `CheckboxGroup`, `Checkbox`, `ColorPicker` (`28`), modal selects, and `TextDisplay`.
+- `ComponentEmbed` (`EmbedType.Components`) builders and validators (`componentEmbed`, `validateComponentEmbed`, `assertValidComponentEmbed`), plus 40-component and 4,000-character aggregate `TextDisplay` validation.
