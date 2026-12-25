@@ -26,6 +26,7 @@
 		"docs:build": "bun --cwd docs run build",
 		"docs:preview": "bun --cwd docs run preview",
 		"publish:packages": "bun scripts/publish-npm.ts",
+		"release:version": "bunx changeset version && bun install",
 		"release:publish": "bun scripts/publish-npm.ts --provenance --tag",
 		"changeset": "changeset"
 	},

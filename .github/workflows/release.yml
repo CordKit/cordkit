@@ -46,7 +46,7 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          version: bunx changeset version && bun install
+          version: bun run release:version
           publish: bun run release:publish
           commit: "chore(release): version packages"
           title: "chore(release): version packages"
