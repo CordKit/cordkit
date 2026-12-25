@@ -1,4 +1,4 @@
-name: Deploy Docs to GitHub Pages
+name: Deploy CordKit Docs
 
 on:
   push:
@@ -7,21 +7,22 @@ on:
       - "docs/**"
       - "packages/**"
       - "assets/**"
+      - "package.json"
+      - "bun.lock"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: docs-deployment
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -37,27 +38,17 @@ jobs:
       - name: Build CordKit packages
         run: bun run build
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Build Astro Starlight docs
+      - name: Build Astro documentation
         env:
-          SITE_URL: ${{ vars.DOCS_SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
-          BASE_PATH: ${{ vars.DOCS_BASE_PATH || format('/{0}', github.event.repository.name) }}
+          SITE_URL: https://cordkit.github.io
+          BASE_PATH: /
         run: bun run docs:build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Deploy to cordkit.github.io
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: docs/dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          personal_token: ${{ secrets.DOCS_DEPLOY_TOKEN }}
+          external_repository: CordKit/cordkit.github.io
+          publish_branch: gh-pages
+          publish_dir: docs/dist
+          force_orphan: true
