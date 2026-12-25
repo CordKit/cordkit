@@ -20,23 +20,9 @@ export default defineConfig({
 				alt: 'CordKit logo',
 			},
 			favicon: '/favicon.png',
-			head: [
-				{
-					tag: 'link',
-					attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-				},
-				{
-					tag: 'link',
-					attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-				},
-				{
-					tag: 'link',
-					attrs: {
-						rel: 'stylesheet',
-						href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap',
-					},
-				},
-			],
+			components: {
+				Footer: './src/components/Footer.astro',
+			},
 			social: [
 				{
 					icon: 'github',
@@ -47,7 +33,20 @@ export default defineConfig({
 			editLink: {
 				baseUrl: 'https://github.com/CordKit/cordkit/edit/main/docs/',
 			},
-			customCss: ['@cordkit/react/styles.css', './src/styles/cordkit-theme.css'],
+			customCss: [
+				'@fontsource/plus-jakarta-sans/400.css',
+				'@fontsource/plus-jakarta-sans/500.css',
+				'@fontsource/plus-jakarta-sans/600.css',
+				'@fontsource/plus-jakarta-sans/700.css',
+				'@fontsource/space-grotesk/500.css',
+				'@fontsource/space-grotesk/600.css',
+				'@fontsource/space-grotesk/700.css',
+				'@fontsource/jetbrains-mono/400.css',
+				'@fontsource/jetbrains-mono/500.css',
+				'@fontsource/jetbrains-mono/600.css',
+				'@cordkit/react/styles.css',
+				'./src/styles/cordkit-theme.css',
+			],
 			sidebar: [
 				{
 					label: 'Getting Started',

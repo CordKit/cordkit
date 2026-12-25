@@ -92,7 +92,7 @@ export function ClientPreview({
 				<DiscordMessages theme={theme}>
 					<DiscordMessage
 						author="RelayBot"
-						avatar="https://cdn.discordapp.com/embed/avatars/0.png"
+						avatar="/avatar.svg"
 						bot
 						timestamp="Today at 12:00"
 						verified
@@ -106,7 +106,7 @@ export function ClientPreview({
 				</DiscordMessages>
 
 				<DiscordModal
-					appIcon="https://cdn.discordapp.com/embed/avatars/0.png"
+					appIcon="/avatar.svg"
 					appName="RelayBot"
 					onCancel={() => setLastEvent('Modal cancelled')}
 					onClose={() => setLastEvent('Modal closed')}

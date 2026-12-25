@@ -120,7 +120,7 @@ const payload = componentsV2Message([
 			section({
 				components: [textDisplay('## Welcome to RelayBot')],
 				accessory: thumbnail({
-					media: { url: 'https://cdn.discordapp.com/embed/avatars/0.png' },
+					media: { url: 'https://example.com/avatar.png' },
 					size: ThumbnailSize.Small,
 				}),
 			}),
@@ -193,7 +193,7 @@ export function buildServerPayloads() {
 			<Section
 				accessory={
 					<Thumbnail
-						media={{ url: 'https://cdn.discordapp.com/embed/avatars/2.png' }}
+						media={{ url: 'https://example.com/preview.png' }}
 						size={ThumbnailSize.Medium}
 					/>
 				}
@@ -288,7 +288,7 @@ export function Preview({ messageComponents, modalComponents }) {
 						supportsCommands: true,
 						status: 'online',
 					}}
-					avatar="https://cdn.discordapp.com/embed/avatars/0.png"
+					avatar="https://example.com/avatar.png"
 					bot
 					roleColor="#3498db"
 					timestamp="Today at 12:00"
@@ -312,7 +312,7 @@ export function Preview({ messageComponents, modalComponents }) {
 			</DiscordMessages>
 
 			<DiscordModal
-				appIcon="https://cdn.discordapp.com/embed/avatars/0.png"
+				appIcon="https://example.com/avatar.png"
 				appName="RelayBot"
 				theme="darker"
 				title="Edit Panel"

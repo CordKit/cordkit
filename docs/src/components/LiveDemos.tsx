@@ -44,10 +44,10 @@ import {
 } from '@cordkit/react';
 import { useEffect, useState } from 'react';
 
-const AVATAR_A = 'https://cdn.discordapp.com/embed/avatars/0.png';
-const AVATAR_B = 'https://cdn.discordapp.com/embed/avatars/1.png';
-const AVATAR_C = 'https://cdn.discordapp.com/embed/avatars/2.png';
-const AVATAR_D = 'https://cdn.discordapp.com/embed/avatars/3.png';
+const AVATAR_A = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
+const AVATAR_B = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
+const AVATAR_C = 'https://cordkit.github.io/cordkit/avatars/taylor.svg';
+const AVATAR_D = 'https://cordkit.github.io/cordkit/avatars/sam.svg';
 
 const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 	container({

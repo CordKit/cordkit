@@ -1,0 +1,26 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default {...Astro.props}><slot /></Default>
+
+<aside aria-label="Legal disclaimer and privacy notice" class="ck-legal-footer">
+	<p>
+		<strong>Disclaimer:</strong> CordKit is an independent open-source project and is not affiliated
+		with, endorsed, or sponsored by Discord Inc. Discord is a trademark of Discord Inc. Interactive
+		component previews on this site are simulated browser previews for developer testing.
+	</p>
+	<p>
+		<strong>Privacy:</strong> This site is statically hosted on GitHub Pages with self-hosted fonts,
+		local assets, and zero analytics, trackers, or third-party cookies. Hosting access logs are
+		governed by the
+		<a
+			href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+			rel="noreferrer"
+			target="_blank"
+		>
+			GitHub Privacy Statement
+		</a>
+		.
+	</p>
+</aside>

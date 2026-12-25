@@ -718,3 +718,29 @@ h1#_top {
 	gap: 1.25rem;
 	justify-content: center;
 }
+
+.ck-legal-footer {
+	border-top: 1px solid var(--ck-border);
+	color: var(--ck-muted);
+	display: grid;
+	font-size: 0.8rem;
+	gap: 0.45rem;
+	line-height: 1.55;
+	margin-top: 2rem;
+	padding-top: 1.15rem;
+}
+
+.ck-legal-footer p {
+	margin: 0;
+}
+
+.ck-legal-footer strong {
+	color: var(--ck-text);
+	font-weight: 600;
+}
+
+.ck-legal-footer a {
+	color: var(--ck-cyan);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}

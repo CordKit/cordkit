@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <title>RelayBot avatar</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#g)" />
+  <polygon points="64,22 100,43 100,85 64,106 28,85 28,43" fill="rgba(6,9,19,0.28)" stroke="#e0f2fe" stroke-width="5" />
+  <circle cx="64" cy="64" r="14" fill="#e0f2fe" />
+</svg>

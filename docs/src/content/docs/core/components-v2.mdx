@@ -62,7 +62,7 @@ export const messagePayload = componentsV2Message([
 					textDisplay('All checks completed in `38 ms`.'),
 				],
 				accessory: thumbnail({
-					media: { url: 'https://cdn.discordapp.com/embed/avatars/0.png' },
+					media: { url: 'https://example.com/avatar.png' },
 					description: 'Bot avatar',
 					size: ThumbnailSize.Medium,
 				}),
@@ -77,9 +77,9 @@ export const messagePayload = componentsV2Message([
 						components: [
 							mediaGallery({
 								items: [
-									{ media: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' } },
+									{ media: { url: 'https://example.com/image-1.png' } },
 									{
-										media: { url: 'https://cdn.discordapp.com/embed/avatars/2.png' },
+										media: { url: 'https://example.com/image-2.png' },
 										spoiler: true,
 									},
 								],

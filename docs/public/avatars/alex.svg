@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <title>Alex avatar</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#g)" />
+  <circle cx="64" cy="52" r="22" fill="rgba(255,255,255,0.9)" />
+  <path d="M28 106c4-20 18-30 36-30s32 10 36 30" fill="rgba(255,255,255,0.82)" />
+</svg>

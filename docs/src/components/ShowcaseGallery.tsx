@@ -63,11 +63,11 @@ import {
 } from '@cordkit/react';
 import { useEffect, useState } from 'react';
 
-const BOT_AVATAR = 'https://cdn.discordapp.com/embed/avatars/0.png';
-const USER_AVATAR = 'https://cdn.discordapp.com/embed/avatars/3.png';
-const DEMO_IMG_A = 'https://cdn.discordapp.com/embed/avatars/1.png';
-const DEMO_IMG_B = 'https://cdn.discordapp.com/embed/avatars/2.png';
-const DEMO_IMG_C = 'https://cdn.discordapp.com/embed/avatars/4.png';
+const BOT_AVATAR = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
+const USER_AVATAR = 'https://cordkit.github.io/cordkit/avatars/sam.svg';
+const DEMO_IMG_A = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
+const DEMO_IMG_B = 'https://cordkit.github.io/cordkit/avatars/taylor.svg';
+const DEMO_IMG_C = 'https://cordkit.github.io/cordkit/avatars/media-card.svg';
 
 function createDemoVoiceWavUrl(): string {
 	const sampleRate = 22050;

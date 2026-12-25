@@ -43,10 +43,10 @@ import {
 } from '@cordkit/react';
 import { useMemo, useState } from 'react';
 
-const AVATAR_BOT = 'https://cdn.discordapp.com/embed/avatars/0.png';
-const IMG_1 = 'https://cdn.discordapp.com/embed/avatars/1.png';
-const IMG_2 = 'https://cdn.discordapp.com/embed/avatars/2.png';
-const IMG_3 = 'https://cdn.discordapp.com/embed/avatars/4.png';
+const AVATAR_BOT = 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg';
+const IMG_1 = 'https://cordkit.github.io/cordkit/avatars/alex.svg';
+const IMG_2 = 'https://cordkit.github.io/cordkit/avatars/taylor.svg';
+const IMG_3 = 'https://cordkit.github.io/cordkit/avatars/media-card.svg';
 
 type PresetId = 'moderation' | 'ticket' | 'gallery' | 'modal';
 

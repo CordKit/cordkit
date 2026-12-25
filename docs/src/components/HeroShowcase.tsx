@@ -45,7 +45,7 @@ const HERO_PAYLOAD = componentsV2Message([
 					),
 				],
 				accessory: thumbnail({
-					media: { url: 'https://cdn.discordapp.com/embed/avatars/0.png' },
+					media: { url: 'https://cordkit.github.io/cordkit/avatars/relay-bot.svg' },
 					description: 'RelayBot avatar',
 					size: ThumbnailSize.Small,
 				}),
@@ -242,7 +242,7 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 
 			<div className="ck-stage">
 				<div className="ck-stage-bar">
-					<span className="ck-stage-title">Live @cordkit/react Preview</span>
+					<span className="ck-stage-title">Simulated @cordkit/react Preview</span>
 					<div className="ck-stage-controls">
 						{THEMES.map((item) => (
 							<button
