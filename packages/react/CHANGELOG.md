@@ -1,5 +1,13 @@
 # @cordkit/react
 
+## 0.1.2
+
+### Patch Changes
+
+- 811e4e0: Fix React 19 state updater side effects in `SelectMenuControl`, `VoiceMessageControl`, and `FileUploadControl` (`onValueChange`, `onPlayStateChange`, and object URL management are now invoked outside `setState` updaters), and unify the MIT copyright header across package `LICENSE` files.
+- Updated dependencies [811e4e0]
+  - @cordkit/core@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
