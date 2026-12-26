@@ -168,7 +168,10 @@
 .zdc-components {
 	display: grid;
 	gap: var(--zdc-space);
+	grid-template-columns: minmax(0, 1fr);
 	max-width: min(600px, 100%);
+	min-width: 0;
+	width: 100%;
 }
 
 .zdc-container {
@@ -178,9 +181,12 @@
 	border-radius: 8px;
 	display: grid;
 	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
 	max-width: min(600px, 100%);
+	min-width: 0;
 	overflow: visible;
 	padding: 16px;
+	width: 100%;
 }
 
 .zdc-container-accented {
@@ -192,6 +198,7 @@
 	color: var(--zdc-text);
 	font-size: 14px;
 	line-height: 1.375;
+	min-width: 0;
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
 }
@@ -240,6 +247,8 @@
 	font-size: 0.875em;
 	line-height: 1.45;
 	margin: 0;
+	max-width: 100%;
+	min-width: 0;
 	overflow-x: auto;
 	padding: 10px 12px;
 	white-space: pre-wrap;
@@ -303,11 +312,14 @@
 	display: grid;
 	gap: 12px;
 	grid-template-columns: minmax(0, 1fr) auto;
+	min-width: 0;
+	width: 100%;
 }
 
 .zdc-section-content {
 	display: grid;
 	gap: 4px;
+	grid-template-columns: minmax(0, 1fr);
 	min-width: 0;
 }
 
@@ -358,9 +370,12 @@
 	border: 1px solid var(--zdc-border-subtle);
 	border-radius: 8px;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	max-width: min(600px, 100%);
+	min-width: 0;
 	overflow: visible;
 	padding: 16px;
+	width: 100%;
 }
 
 .zdc-container .zdc-collapsible {
@@ -379,6 +394,7 @@
 
 .zdc-collapsible-item {
 	border-top: 1px solid var(--zdc-border-subtle);
+	min-width: 0;
 	padding: 10px 0;
 }
 
@@ -457,6 +473,8 @@
 .zdc-collapsible-body {
 	display: grid;
 	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	padding-top: 8px;
 }
 
@@ -776,6 +794,7 @@
 	display: flex;
 	gap: 12px;
 	max-width: 100%;
+	min-width: 0;
 	padding: 16px;
 	width: 100%;
 }
@@ -876,6 +895,8 @@ hr.zdc-separator {
 	flex-wrap: wrap;
 	gap: 8px;
 	max-width: 100%;
+	min-width: 0;
+	width: 100%;
 }
 
 /* Exact live Discord Buttons (height 32px, radius 8px, font 14px/500) */
@@ -899,6 +920,7 @@ hr.zdc-separator {
 	height: 32px;
 	justify-content: center;
 	line-height: 18px;
+	max-width: 100%;
 	min-width: 0;
 	padding: 3px 12px;
 	text-decoration: none;
@@ -1023,6 +1045,7 @@ hr.zdc-separator {
 /* Inputs & Custom Discord Select Menu */
 .zdc-select-wrap {
 	max-width: 100%;
+	min-width: 0;
 	position: relative;
 	width: 100%;
 }
@@ -1037,6 +1060,7 @@ hr.zdc-separator {
 	font: inherit;
 	max-width: 100%;
 	min-height: 40px;
+	min-width: 0;
 	padding: 8px 12px;
 	transition:
 		border-color 120ms ease,
@@ -1471,7 +1495,9 @@ hr.zdc-separator {
 .zdc-color-picker {
 	display: grid;
 	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
 	max-width: 100%;
+	min-width: 0;
 	width: 100%;
 }
 
@@ -1480,10 +1506,12 @@ hr.zdc-separator {
 	background: var(--zdc-input-bg);
 	border: 1px solid var(--zdc-border);
 	border-radius: 8px;
+	box-sizing: border-box;
 	display: flex;
 	gap: 10px;
 	max-width: 100%;
 	min-height: 44px;
+	min-width: 0;
 	padding: 6px 10px 6px 12px;
 	transition: border-color 120ms ease;
 	width: 100%;
@@ -1621,9 +1649,12 @@ hr.zdc-separator {
 	background: var(--zdc-surface-floating);
 	border: 1px solid var(--zdc-border);
 	border-radius: 12px;
+	box-sizing: border-box;
 	box-shadow: var(--zdc-shadow);
 	display: grid;
-	max-width: 460px;
+	grid-template-columns: minmax(0, 1fr);
+	max-width: min(460px, 100%);
+	min-width: 0;
 	overflow: hidden;
 	width: 100%;
 }
@@ -1710,6 +1741,8 @@ hr.zdc-separator {
 .zdc-modal-body {
 	display: grid;
 	gap: 18px;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	padding: 10px 20px 20px;
 }
 
@@ -1730,13 +1763,20 @@ hr.zdc-separator {
 .zdc-label {
 	display: grid;
 	gap: 6px;
+	grid-template-columns: minmax(0, 1fr);
 	max-width: 100%;
+	min-width: 0;
 }
 
 .zdc-label-inline-checkbox {
 	align-items: flex-start;
 	display: flex;
 	gap: 10px;
+	min-width: 0;
+}
+
+.zdc-label-inline-checkbox > * {
+	min-width: 0;
 }
 
 .zdc-label-inline-checkbox .zdc-checkbox {
@@ -2511,6 +2551,8 @@ hr.zdc-separator {
 .zdc-message-content {
 	display: grid;
 	gap: 6px;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	overflow-wrap: anywhere;
 }
 
@@ -2571,8 +2613,11 @@ hr.zdc-separator {
 	border-left: 4px solid var(--zdc-border-strong);
 	display: grid;
 	gap: 6px;
+	grid-template-columns: minmax(0, 1fr);
 	max-width: min(600px, 100%);
+	min-width: 0;
 	padding: 2px 0 2px 12px;
+	width: 100%;
 }
 
 .zdc-forwarded-header {
@@ -2596,8 +2641,11 @@ hr.zdc-separator {
 	border-radius: 8px;
 	display: grid;
 	gap: 10px;
-	max-width: 440px;
+	grid-template-columns: minmax(0, 1fr);
+	max-width: min(440px, 100%);
+	min-width: 0;
 	padding: 16px;
+	width: 100%;
 }
 
 .zdc-poll-question {
@@ -2615,6 +2663,8 @@ hr.zdc-separator {
 .zdc-poll-answers {
 	display: grid;
 	gap: 6px;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 }
 
 .zdc-poll-answer {
@@ -2690,7 +2740,9 @@ hr.zdc-separator {
 .zdc-thread-wrap {
 	display: grid;
 	gap: 8px;
-	max-width: 480px;
+	grid-template-columns: minmax(0, 1fr);
+	max-width: min(480px, 100%);
+	min-width: 0;
 	width: 100%;
 }
 
@@ -2702,6 +2754,8 @@ hr.zdc-separator {
 	display: grid;
 	font: inherit;
 	gap: 4px;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	padding: 10px 12px;
 	text-align: left;
 	transition:
@@ -2793,6 +2847,8 @@ hr.zdc-separator {
 	border-left: 3px solid var(--zdc-brand);
 	border-radius: 8px;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	overflow: hidden;
 }
 
@@ -2846,6 +2902,8 @@ hr.zdc-separator {
 
 .zdc-thread-panel-messages {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	padding: 10px 0;
 }
 
@@ -2857,7 +2915,8 @@ hr.zdc-separator {
 	border-radius: 12px;
 	display: inline-flex;
 	gap: 10px;
-	max-width: 400px;
+	max-width: min(400px, 100%);
+	min-width: 0;
 	padding: 10px 12px;
 	transition: border-color 140ms ease;
 	width: 100%;
@@ -3550,9 +3609,11 @@ hr.zdc-separator {
 	gap: 16px;
 	grid-template-columns: minmax(0, 1fr) auto;
 	margin-top: 2px;
-	max-width: 520px;
+	max-width: min(520px, 100%);
+	min-width: 0;
 	overflow: visible;
 	padding: 8px 16px 16px 12px;
+	width: 100%;
 }
 
 .zdc-root[data-theme="light"] .zdc-embed {
@@ -3562,6 +3623,7 @@ hr.zdc-separator {
 .zdc-embed-main {
 	display: grid;
 	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
 	min-width: 0;
 }
 
@@ -3767,7 +3829,7 @@ hr.zdc-separator {
 
 @container (max-width: 520px) {
 	.zdc-message {
-		gap: 10px;
+		gap: 4px 10px;
 		grid-template-columns: 32px minmax(0, 1fr);
 		padding-inline: 10px;
 	}
@@ -3789,6 +3851,36 @@ hr.zdc-separator {
 	.zdc-container,
 	.zdc-embed {
 		max-width: 100%;
+	}
+
+	.zdc-container {
+		padding: 12px;
+	}
+
+	.zdc-container-accented {
+		padding-left: 10px;
+	}
+
+	.zdc-section {
+		gap: 10px;
+	}
+
+	.zdc-file {
+		gap: 10px;
+		padding: 12px;
+	}
+
+	.zdc-poll {
+		padding: 12px;
+	}
+
+	.zdc-voice-message {
+		gap: 8px;
+		padding: 8px 10px;
+	}
+
+	.zdc-voice-wave {
+		min-width: 40px;
 	}
 
 	.zdc-thumbnail-size-0 {
@@ -3814,9 +3906,100 @@ hr.zdc-separator {
 	}
 }
 
+@container (max-width: 400px) {
+	.zdc-message {
+		align-items: center;
+		gap: 6px 8px;
+		grid-template-columns: 28px minmax(0, 1fr);
+		padding-inline: 10px;
+	}
+
+	.zdc-avatar {
+		height: 28px;
+		width: 28px;
+	}
+
+	.zdc-message-body {
+		display: contents;
+	}
+
+	.zdc-message-header {
+		grid-column: 2;
+		margin-bottom: 0;
+	}
+
+	.zdc-message-content,
+	.zdc-ephemeral-bar {
+		grid-column: 1 / -1;
+	}
+
+	.zdc-message-reply-slot .zdc-reply {
+		flex-wrap: wrap;
+		padding-left: 28px;
+	}
+
+	.zdc-message-reply-slot .zdc-reply-line {
+		left: 13px;
+		width: 11px;
+	}
+
+	.zdc-reply-snippet {
+		flex-wrap: wrap;
+		white-space: normal;
+	}
+
+	.zdc-system-message {
+		align-items: start;
+		display: grid;
+		gap: 4px 8px;
+		grid-template-columns: 20px minmax(0, 1fr);
+		padding: 4px 10px;
+	}
+
+	.zdc-system-icon {
+		width: 20px;
+	}
+
+	.zdc-system-time {
+		grid-column: 2;
+	}
+
+	.zdc-section:has(> .zdc-section-accessory > .zdc-button) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.zdc-section:has(> .zdc-section-accessory > .zdc-button) > .zdc-section-accessory {
+		justify-self: start;
+	}
+
+	.zdc-voice-message {
+		gap: 6px;
+		padding: 8px;
+	}
+
+	.zdc-voice-play {
+		height: 28px;
+		width: 28px;
+	}
+
+	.zdc-voice-wave {
+		min-width: 28px;
+	}
+
+	.zdc-voice-speed {
+		min-width: 28px;
+		padding: 0 5px;
+	}
+
+	.zdc-voice-mute {
+		height: 22px;
+		width: 22px;
+	}
+}
+
 @media (max-width: 520px) {
 	.zdc-message {
-		gap: 10px;
+		gap: 4px 10px;
 		grid-template-columns: 32px minmax(0, 1fr);
 		padding-inline: 10px;
 	}
@@ -3840,6 +4023,41 @@ hr.zdc-separator {
 		max-width: 100%;
 	}
 
+	.zdc-container {
+		padding: 12px;
+	}
+
+	.zdc-container-accented {
+		padding-left: 10px;
+	}
+
+	.zdc-section {
+		gap: 10px;
+	}
+
+	.zdc-file {
+		gap: 10px;
+		padding: 12px;
+	}
+
+	.zdc-poll {
+		padding: 12px;
+	}
+
+	.zdc-voice-message {
+		gap: 8px;
+		padding: 8px 10px;
+	}
+
+	.zdc-voice-wave {
+		min-width: 40px;
+	}
+
+	.zdc-user-popout,
+	.zdc-guild-popout {
+		max-width: calc(100vw - 24px);
+	}
+
 	.zdc-thumbnail-size-0 {
 		height: 60px;
 		width: 60px;
@@ -3860,5 +4078,96 @@ hr.zdc-separator {
 
 	.zdc-embed-field-inline {
 		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 420px) {
+	.zdc-message {
+		align-items: center;
+		gap: 6px 8px;
+		grid-template-columns: 28px minmax(0, 1fr);
+		padding-inline: 10px;
+	}
+
+	.zdc-avatar {
+		height: 28px;
+		width: 28px;
+	}
+
+	.zdc-message-body {
+		display: contents;
+	}
+
+	.zdc-message-header {
+		grid-column: 2;
+		margin-bottom: 0;
+	}
+
+	.zdc-message-content,
+	.zdc-ephemeral-bar {
+		grid-column: 1 / -1;
+	}
+
+	.zdc-message-reply-slot .zdc-reply {
+		flex-wrap: wrap;
+		padding-left: 28px;
+	}
+
+	.zdc-message-reply-slot .zdc-reply-line {
+		left: 13px;
+		width: 11px;
+	}
+
+	.zdc-reply-snippet {
+		flex-wrap: wrap;
+		white-space: normal;
+	}
+
+	.zdc-system-message {
+		align-items: start;
+		display: grid;
+		gap: 4px 8px;
+		grid-template-columns: 20px minmax(0, 1fr);
+		padding: 4px 10px;
+	}
+
+	.zdc-system-icon {
+		width: 20px;
+	}
+
+	.zdc-system-time {
+		grid-column: 2;
+	}
+
+	.zdc-section:has(> .zdc-section-accessory > .zdc-button) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.zdc-section:has(> .zdc-section-accessory > .zdc-button) > .zdc-section-accessory {
+		justify-self: start;
+	}
+
+	.zdc-voice-message {
+		gap: 6px;
+		padding: 8px;
+	}
+
+	.zdc-voice-play {
+		height: 28px;
+		width: 28px;
+	}
+
+	.zdc-voice-wave {
+		min-width: 28px;
+	}
+
+	.zdc-voice-speed {
+		min-width: 28px;
+		padding: 0 5px;
+	}
+
+	.zdc-voice-mute {
+		height: 22px;
+		width: 22px;
 	}
 }

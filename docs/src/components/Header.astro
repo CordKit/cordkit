@@ -1,0 +1,418 @@
+---
+import config from 'virtual:starlight/user-config';
+
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+
+const shouldRenderSearch =
+	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+	{
+		label: 'Docs',
+		href: `${baseUrl}getting-started/quick-start/`,
+		active:
+			currentPath.includes('/getting-started/') ||
+			currentPath.includes('/core/') ||
+			currentPath.includes('/react/'),
+	},
+	{
+		label: 'Playground',
+		href: `${baseUrl}playground/`,
+		active: currentPath.includes('/playground'),
+	},
+	{
+		label: 'Showcase',
+		href: `${baseUrl}showcase/`,
+		active: currentPath.includes('/showcase'),
+	},
+	{
+		label: 'Changelog',
+		href: `${baseUrl}reference/changelog/`,
+		active: currentPath.includes('/reference/'),
+	},
+];
+
+const mobileMenuSections = [
+	{
+		title: 'Getting Started',
+		items: [
+			{ label: 'Installation', href: `${baseUrl}getting-started/installation/` },
+			{ label: 'Quick Start', href: `${baseUrl}getting-started/quick-start/` },
+		],
+	},
+	{
+		title: 'Core (@cordkit/core)',
+		items: [
+			{ label: 'Message Components V2', href: `${baseUrl}core/components-v2/` },
+			{ label: 'Modals V2', href: `${baseUrl}core/modals-v2/` },
+			{ label: 'Validation & Limits', href: `${baseUrl}core/validation-limits/` },
+		],
+	},
+	{
+		title: 'React (@cordkit/react)',
+		items: [
+			{ label: 'Overview & Themes', href: `${baseUrl}react/overview/` },
+			{ label: 'Preview Shell & Interactions', href: `${baseUrl}react/preview-shell/` },
+			{ label: 'SSR & Server Components', href: `${baseUrl}react/ssr-rsc/` },
+		],
+	},
+	{
+		title: 'Interactive & Reference',
+		items: [
+			{ label: 'Live Playground', href: `${baseUrl}playground/` },
+			{ label: 'Component Showcase', href: `${baseUrl}showcase/` },
+			{ label: 'Changelog', href: `${baseUrl}reference/changelog/` },
+		],
+	},
+];
+---
+
+<div class="header ck-header">
+	<div class="title-wrapper sl-flex">
+		<SiteTitle />
+		<nav aria-label="Primary navigation" class="ck-top-nav print:hidden">
+			{navLinks.map((item) => (
+				<a
+					aria-current={item.active ? 'page' : undefined}
+					class:list={['ck-top-nav-link', { 'ck-top-nav-link-active': item.active }]}
+					href={item.href}
+				>
+					{item.label}
+				</a>
+			))}
+		</nav>
+	</div>
+
+	<div class="sl-flex print:hidden ck-header-actions">
+		{shouldRenderSearch && <Search />}
+		{!hasSidebar && (
+			<button
+				aria-controls="ck-splash-nav-drawer"
+				aria-expanded="false"
+				aria-label="Open navigation menu"
+				class="ck-mobile-nav-btn"
+				id="ck-splash-nav-toggle"
+				popovertarget="ck-splash-nav-drawer"
+				type="button"
+			>
+				<svg
+					aria-hidden="true"
+					class="ck-icon-menu"
+					fill="none"
+					height="17"
+					stroke="currentColor"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					viewBox="0 0 24 24"
+					width="17"
+				>
+					<line x1="4" x2="20" y1="6" y2="6" />
+					<line x1="4" x2="20" y1="12" y2="12" />
+					<line x1="4" x2="20" y1="18" y2="18" />
+				</svg>
+				<svg
+					aria-hidden="true"
+					class="ck-icon-close"
+					fill="none"
+					height="17"
+					stroke="currentColor"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					viewBox="0 0 24 24"
+					width="17"
+				>
+					<line x1="18" x2="6" y1="6" y2="18" />
+					<line x1="6" x2="18" y1="6" y2="18" />
+				</svg>
+			</button>
+		)}
+	</div>
+
+	<div class="sl-hidden md:sl-flex print:hidden right-group">
+		<div class="sl-flex social-icons"><SocialIcons /></div>
+		<ThemeSelect />
+		<LanguageSelect />
+	</div>
+</div>
+
+{!hasSidebar && (
+	<div class="ck-mobile-drawer print:hidden" id="ck-splash-nav-drawer" popover="auto">
+		<div class="ck-mobile-drawer-inner">
+			{mobileMenuSections.map((section) => (
+				<div class="ck-mobile-drawer-group">
+					<p class="ck-mobile-drawer-heading">{section.title}</p>
+					<ul class="ck-mobile-drawer-list">
+						{section.items.map((item) => (
+							<li>
+								<a class="ck-mobile-drawer-link" href={item.href}>
+									{item.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+			<div class="ck-mobile-drawer-footer">
+				<div class="ck-mobile-drawer-social">
+					<SocialIcons />
+					<a class="ck-mobile-drawer-gh" href="https://github.com/CordKit/cordkit" rel="noreferrer" target="_blank">
+						GitHub
+					</a>
+				</div>
+				<ThemeSelect />
+			</div>
+		</div>
+	</div>
+)}
+
+{!hasSidebar && (
+	<script>
+		const drawer = document.getElementById('ck-splash-nav-drawer');
+		const toggle = document.getElementById('ck-splash-nav-toggle');
+		if (drawer && toggle) {
+			drawer.addEventListener('toggle', (event) => {
+				const isOpen = (event as ToggleEvent).newState === 'open';
+				toggle.setAttribute('aria-expanded', String(isOpen));
+			});
+		}
+	</script>
+)}
+
+<style>
+	@layer starlight.core {
+		.header {
+			align-items: center;
+			display: flex;
+			gap: var(--sl-nav-gap);
+			height: 100%;
+			justify-content: space-between;
+		}
+
+		.title-wrapper {
+			align-items: center;
+			gap: 1.35rem;
+			margin: -0.25rem;
+			min-width: 0;
+			overflow: clip;
+			padding: 0.25rem;
+		}
+
+		.ck-header-actions {
+			align-items: center;
+			gap: 0.55rem;
+		}
+
+		.right-group,
+		.social-icons {
+			align-items: center;
+			gap: 1rem;
+		}
+
+		.social-icons::after {
+			border-inline-end: 1px solid var(--sl-color-gray-5);
+			content: '';
+			height: 2rem;
+		}
+
+		@media (min-width: 50rem) {
+			:global(:root[data-has-sidebar]) {
+				--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+			}
+			:global(:root:not([data-has-toc])) {
+				--__toc-width: 0rem;
+			}
+			.header {
+				align-content: center;
+				display: grid;
+				grid-template-columns: auto 1fr auto;
+			}
+			.ck-header-actions {
+				justify-content: flex-end;
+			}
+		}
+	}
+
+	.ck-top-nav {
+		align-items: center;
+		display: none;
+		gap: 0.25rem;
+	}
+
+	@media (min-width: 50rem) {
+		.ck-top-nav {
+			display: inline-flex;
+		}
+	}
+
+	.ck-top-nav-link {
+		border: 1px solid transparent;
+		border-radius: 7px;
+		color: var(--ck-muted);
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1;
+		padding: 0.45rem 0.7rem;
+		text-decoration: none;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease,
+			border-color 140ms ease;
+		white-space: nowrap;
+	}
+
+	.ck-top-nav-link:hover {
+		background: var(--ck-surface-2);
+		color: var(--ck-text);
+	}
+
+	.ck-top-nav-link-active {
+		background: rgba(34, 211, 238, 0.12);
+		border-color: rgba(34, 211, 238, 0.28);
+		color: #a5f3fc;
+		font-weight: 600;
+	}
+
+	:global(:root[data-theme='light']) .ck-top-nav-link-active {
+		background: rgba(8, 145, 178, 0.1);
+		border-color: rgba(8, 145, 178, 0.26);
+		color: #0e7490;
+	}
+
+	.ck-mobile-nav-btn {
+		align-items: center;
+		background: var(--ck-surface-2);
+		border: 1px solid var(--ck-border);
+		border-radius: 999px;
+		color: var(--ck-text);
+		cursor: pointer;
+		display: inline-flex;
+		flex-shrink: 0;
+		height: 2rem;
+		justify-content: center;
+		padding: 0;
+		transition:
+			border-color 140ms ease,
+			background-color 140ms ease;
+		width: 2rem;
+	}
+
+	.ck-mobile-nav-btn:hover {
+		border-color: var(--ck-border-strong);
+	}
+
+	.ck-mobile-nav-btn .ck-icon-close {
+		display: none;
+	}
+
+	.ck-mobile-nav-btn[aria-expanded='true'] .ck-icon-menu {
+		display: none;
+	}
+
+	.ck-mobile-nav-btn[aria-expanded='true'] .ck-icon-close {
+		display: block;
+	}
+
+	@media (min-width: 50rem) {
+		.ck-mobile-nav-btn,
+		.ck-mobile-drawer {
+			display: none;
+		}
+	}
+
+	.ck-mobile-drawer {
+		background: var(--sl-color-bg-sidebar);
+		border: 0;
+		border-top: 1px solid var(--sl-color-hairline);
+		color: var(--ck-text);
+		inset: var(--sl-nav-height) 0 0 0;
+		margin: 0;
+		max-height: calc(100dvh - var(--sl-nav-height));
+		max-width: none;
+		overflow-y: auto;
+		padding: 0;
+		position: fixed;
+		width: 100%;
+		z-index: calc(var(--sl-z-index-navbar) - 1);
+	}
+
+	.ck-mobile-drawer::backdrop {
+		background: transparent;
+	}
+
+	.ck-mobile-drawer-inner {
+		display: grid;
+		gap: 1.25rem;
+		padding: 1.15rem 1.25rem 2rem;
+	}
+
+	.ck-mobile-drawer-group {
+		display: grid;
+		gap: 0.45rem;
+	}
+
+	.ck-mobile-drawer-heading {
+		color: var(--ck-cyan);
+		font-family: var(--sl-font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		margin: 0;
+		text-transform: uppercase;
+	}
+
+	.ck-mobile-drawer-list {
+		display: grid;
+		gap: 0.2rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.ck-mobile-drawer-link {
+		border-radius: 8px;
+		color: var(--ck-text);
+		display: block;
+		font-size: 0.94rem;
+		font-weight: 500;
+		padding: 0.5rem 0.7rem;
+		text-decoration: none;
+		transition: background-color 120ms ease;
+	}
+
+	.ck-mobile-drawer-link:hover {
+		background: var(--ck-surface-2);
+	}
+
+	.ck-mobile-drawer-footer {
+		align-items: center;
+		border-top: 1px solid var(--sl-color-hairline);
+		display: flex;
+		justify-content: space-between;
+		padding-top: 1rem;
+	}
+
+	.ck-mobile-drawer-social {
+		align-items: center;
+		display: inline-flex;
+		gap: 0.5rem;
+	}
+
+	.ck-mobile-drawer-gh {
+		color: var(--ck-muted);
+		font-size: 0.85rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+</style>

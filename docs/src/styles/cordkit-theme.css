@@ -93,6 +93,23 @@ header.header {
 	border-radius: 7px;
 }
 
+/* Match Starlight's mobile sidebar button with CordKit's header design */
+button.sl-menu-button,
+:root[data-theme="light"] button.sl-menu-button {
+	background-color: var(--ck-surface-2);
+	border: 1px solid var(--ck-border);
+	box-shadow: none;
+	color: var(--ck-text);
+}
+
+button.sl-menu-button:hover,
+button.sl-menu-button:has(~ :popover-open),
+:root[data-theme="light"] button.sl-menu-button:has(~ :popover-open) {
+	background-color: var(--ck-surface-2);
+	border-color: var(--ck-border-strong);
+	box-shadow: none;
+}
+
 /* Refined sidebar active item (replaces harsh solid neon fill) */
 .sidebar-content a[aria-current="page"] {
 	background: rgba(34, 211, 238, 0.14);
@@ -128,10 +145,25 @@ h1#_top {
 	max-width: 72ch;
 }
 
+.sl-markdown-content table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
 .sl-markdown-content code:not(pre code) {
 	border: 1px solid var(--sl-color-hairline);
 	border-radius: 5px;
 	font-size: 0.875em;
+}
+
+.sl-markdown-content code.ck-install-code {
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	font-size: 0.875rem;
+	padding: 0;
 }
 
 /* ============================================================================
@@ -241,12 +273,14 @@ h1#_top {
 	display: grid;
 	gap: 2.5rem;
 	grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.24fr);
+	max-width: 100%;
 	padding: 2rem 0 3rem;
 }
 
 @media (max-width: 1020px) {
 	.ck-hero {
-		grid-template-columns: 1fr;
+		gap: 1.75rem;
+		grid-template-columns: minmax(0, 1fr);
 		padding: 1.25rem 0 2.25rem;
 	}
 }
@@ -254,6 +288,8 @@ h1#_top {
 .ck-hero-copy {
 	display: grid;
 	gap: 1.25rem;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	padding-top: 0.5rem;
 }
 
@@ -275,6 +311,7 @@ h1#_top {
 	background: var(--ck-cyan);
 	border-radius: 50%;
 	box-shadow: 0 0 10px var(--ck-cyan);
+	flex-shrink: 0;
 	height: 7px;
 	width: 7px;
 }
@@ -302,19 +339,24 @@ h1#_top {
 	background: var(--ck-surface);
 	border: 1px solid var(--ck-border);
 	border-radius: 10px;
+	box-sizing: border-box;
 	display: inline-flex;
 	gap: 0.75rem;
 	justify-content: space-between;
 	max-width: 100%;
+	min-width: 0;
 	padding: 0.5rem 0.6rem 0.5rem 1rem;
 	width: fit-content;
 }
 
 .ck-install-code {
 	color: var(--ck-text);
+	flex: 1 1 auto;
 	font-family: var(--sl-font-mono);
 	font-size: 0.875rem;
+	min-width: 0;
 	overflow-x: auto;
+	scrollbar-width: none;
 	white-space: nowrap;
 }
 
@@ -434,7 +476,10 @@ h1#_top {
 	border-radius: 14px;
 	box-shadow: var(--ck-shadow);
 	margin: 1.25rem 0;
+	max-width: 100%;
+	min-width: 0;
 	overflow: hidden;
+	width: 100%;
 }
 
 .ck-hero .ck-stage {
@@ -500,13 +545,23 @@ h1#_top {
 }
 
 .ck-stage-body {
+	min-width: 0;
 	padding: 1rem;
 }
 
 .ck-stage-body-centered {
 	display: flex;
 	justify-content: center;
+	min-width: 0;
 	padding: 1.5rem 1rem;
+}
+
+.ck-stage-body-centered > .zdc-root,
+.ck-stage-body-centered > * {
+	margin-inline: auto;
+	max-width: 460px;
+	min-width: 0;
+	width: 100%;
 }
 
 .ck-stage-json {
@@ -551,7 +606,7 @@ h1#_top {
 
 @media (max-width: 760px) {
 	.ck-arch-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -647,7 +702,7 @@ h1#_top {
 
 @media (max-width: 1080px) {
 	.ck-playground-split {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -743,4 +798,203 @@ h1#_top {
 	color: var(--ck-cyan);
 	text-decoration: underline;
 	text-underline-offset: 2px;
+}
+
+/* Mobile responsiveness (zero horizontal overflow on 360px-640px screens) */
+@media (max-width: 640px) {
+	.ck-hero {
+		gap: 1.25rem;
+		padding: 0.35rem 0 1.75rem;
+	}
+
+	.ck-hero-copy {
+		gap: 0.9rem;
+		padding-top: 0;
+	}
+
+	.ck-version-pill {
+		font-size: 0.72rem;
+		gap: 0.42rem;
+		line-height: 1.2;
+		max-width: 100%;
+		padding: 0.28rem 0.68rem;
+	}
+
+	.ck-hero-title {
+		font-size: clamp(1.85rem, 8.2vw, 2.35rem);
+		line-height: 1.08;
+	}
+
+	.ck-hero-lead {
+		font-size: 0.93rem;
+		line-height: 1.58;
+	}
+
+	.ck-install-box {
+		display: flex;
+		gap: 0.45rem;
+		padding: 0.45rem 0.5rem 0.45rem 0.75rem;
+		width: 100%;
+	}
+
+	.sl-markdown-content code.ck-install-code,
+	.ck-install-code {
+		font-size: 0.7rem;
+	}
+
+	.ck-install-prompt {
+		margin-right: 0.35rem;
+	}
+
+	.ck-copy-btn {
+		flex-shrink: 0;
+		font-size: 0.72rem;
+		height: 28px;
+		padding: 0 0.58rem;
+	}
+
+	.ck-hero-actions {
+		display: grid;
+		gap: 0.55rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.sl-markdown-content a.ck-btn-primary,
+	.sl-markdown-content a.ck-btn-secondary,
+	.ck-btn-primary,
+	.ck-btn-secondary {
+		font-size: 0.84rem;
+		height: 42px;
+		justify-content: center;
+		padding: 0 0.7rem;
+		white-space: nowrap;
+		width: 100%;
+	}
+
+	.ck-hero-meta {
+		background: var(--ck-surface);
+		border: 1px solid var(--ck-border);
+		border-radius: 12px;
+		gap: 0.5rem;
+		padding: 0.75rem 0.8rem;
+	}
+
+	.ck-meta-item {
+		gap: 0.15rem;
+	}
+
+	.ck-meta-item strong {
+		font-size: 0.88rem;
+	}
+
+	.ck-meta-item span {
+		font-size: 0.7rem;
+		line-height: 1.3;
+	}
+
+	.ck-stage {
+		border-radius: 12px;
+	}
+
+	.ck-stage-bar {
+		gap: 0.45rem;
+		padding: 0.55rem 0.7rem;
+	}
+
+	.ck-stage-title {
+		font-size: 0.78rem;
+	}
+
+	.ck-stage-controls {
+		gap: 0.25rem;
+		width: 100%;
+	}
+
+	.ck-pill-btn {
+		font-size: 0.7rem;
+		height: 26px;
+		padding: 0 0.44rem;
+	}
+
+	.ck-stage-body {
+		padding: 0.5rem;
+	}
+
+	.ck-stage-body-centered {
+		padding: 0.75rem 0.5rem;
+	}
+
+	.ck-stage-body-centered .zdc-modal-header {
+		padding: 14px 14px 8px;
+	}
+
+	.ck-stage-body-centered .zdc-modal-body {
+		gap: 14px;
+		padding: 8px 14px 14px;
+	}
+
+	.ck-stage-body-centered .zdc-modal-footer {
+		gap: 8px;
+		padding: 12px 14px;
+	}
+
+	.ck-stage-json {
+		font-size: 0.72rem;
+		max-height: 360px;
+		padding: 0.75rem;
+	}
+
+	.ck-stage-log {
+		align-items: flex-start;
+		flex-wrap: wrap;
+		font-size: 0.72rem;
+		padding: 0.5rem 0.7rem;
+		word-break: break-word;
+	}
+
+	.ck-budget-strip {
+		font-size: 0.72rem;
+		gap: 0.45rem 0.75rem;
+		padding: 0.55rem 0.7rem;
+	}
+
+	.ck-arch-cell {
+		padding: 1.1rem;
+	}
+
+	.ck-playground-toolbar {
+		gap: 0.6rem;
+		padding: 0.65rem 0.7rem;
+	}
+
+	.ck-playground-group {
+		gap: 0.35rem;
+	}
+
+	.ck-playground-label {
+		font-size: 0.72rem;
+		width: 100%;
+	}
+
+	.ck-showcase-modals > * {
+		max-width: 100%;
+		min-width: 0;
+		width: 100%;
+	}
+}
+
+@media (max-width: 420px) {
+	.ck-stage-body {
+		padding: 0.35rem;
+	}
+
+	.ck-stage-body-centered {
+		padding: 0.5rem 0.35rem;
+	}
+}
+
+@media (max-width: 350px) {
+	.ck-hero-actions {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
