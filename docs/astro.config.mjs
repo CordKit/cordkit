@@ -20,6 +20,13 @@ export default defineConfig({
 				alt: 'CordKit logo',
 			},
 			favicon: '/favicon.png',
+			head: [
+				{
+					tag: 'script',
+					content:
+						"if(location.pathname==='/cordkit'||location.pathname.startsWith('/cordkit/')){location.replace((location.pathname.replace(/^\\/cordkit(?=\\/|$)/,'')||'/')+location.search+location.hash);}",
+				},
+			],
 			components: {
 				Footer: './src/components/Footer.astro',
 			},

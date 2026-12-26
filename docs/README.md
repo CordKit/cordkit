@@ -20,12 +20,12 @@ bun run docs:build
 bun run docs:preview
 ```
 
-## GitHub Pages subpath configuration
+## GitHub Pages deployment
 
-By default, local builds serve at `/`. For GitHub Pages project repositories, set `SITE_URL` and `BASE_PATH`:
+The documentation is built at root `/` (`SITE_URL=https://cordkit.github.io`, `BASE_PATH=/`) and deployed automatically to `CordKit/cordkit.github.io` via `.github/workflows/docs.yml`.
 
 ```bash
-SITE_URL=https://cordkit.github.io BASE_PATH=/cordkit bun run docs:build
+SITE_URL=https://cordkit.github.io BASE_PATH=/ bun run docs:build
 ```
 
-The GitHub Actions workflow in `.github/workflows/docs.yml` sets these automatically from the repository owner and name (and supports optional `DOCS_SITE_URL` / `DOCS_BASE_PATH` repository variables when switching to a custom domain).
+Legacy `/cordkit/*` URLs redirect automatically to the matching path at `https://cordkit.github.io/`.
