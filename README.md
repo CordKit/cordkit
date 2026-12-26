@@ -31,8 +31,8 @@
 Build modern **Discord Components V2** interfaces with type-safe builders, React components, interactive previews, and server-side rendering.
 
 - **Zero runtime dependencies** in `@cordkit/core` (runs in Node.js, Bun, Deno, Cloudflare Workers, and browsers).
-- **100% SSR & React Server Components (RSC) safe**: main entry exports have no `"use client"` directive, so `renderToComponents()` and `renderToModalComponents()` execute directly inside Next.js App Router Server Components.
-- **Plain semantic React DOM**: no Lit, no Web Components, no Shadow DOM, no Tailwind requirement, and no `dangerouslySetInnerHTML`.
+- **100% SSR & React Server Components (RSC) safe**: main entry exports in `@cordkit/react` have no `"use client"` directive, so `renderToComponents()` and `renderToModalComponents()` execute directly inside Next.js App Router Server Components.
+- **Plain semantic React DOM**: `@cordkit/react` renders pure semantic React DOM with no Lit, Shadow DOM, or Tailwind requirement, and no `dangerouslySetInnerHTML`.
 - **5 Discord-inspired preview themes**: `dark`, `ash`, `darker`, `onyx`, and `light` with portaled overlays (`UserPopout`, `MentionPopover`, `OverflowMenu`, `DiscordCommand` tooltips) that never clip inside `overflow: hidden` containers.
 - **Strict Zero-Any TypeScript**: aligned with `discord-api-types` v10 and `@discordjs/builders` v1.16+.
 
@@ -42,27 +42,27 @@ Build modern **Discord Components V2** interfaces with type-safe builders, React
 
 ## Packages
 
-| Package                              | Status    | Purpose                                                                                                              |
-| ------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`@cordkit/core`](./packages/core)   | Available | Zero-dependency Discord Components V2 types, payload builders, and structured runtime validators                     |
-| [`@cordkit/react`](./packages/react) | Available | React JSX primitives, JSON renderers, JSX-to-JSON serializers, interactive controls, and message/modal preview shell |
-| `@cordkit/preview`                   | Planned   | Dedicated standalone interactive preview package extracted from `@cordkit/react`                                     |
-| `@cordkit/themes`                    | Planned   | Standalone Discord-inspired CSS theme tokens & stylesheets                                                           |
+| Package                              | Status           | Purpose                                                                                                                      |
+| ------------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [`@cordkit/core`](./packages/core)   | Published on npm | Zero-dependency Discord Components V2 types, payload builders, Link Component Embeds, and structured runtime validators      |
+| [`@cordkit/react`](./packages/react) | Published on npm | React JSX primitives, JSON renderers, JSX-to-JSON serializers, interactive controls, and 5-theme message/modal preview shell |
 
 ---
 
 ## Documentation
 
-CordKit ships with a full **Astro Starlight** documentation portal (with live `@cordkit/react` previews, interactive Playground, Pagefind search, `llms.txt`, and automated GitHub Pages deployment via `.github/workflows/docs.yml`):
+Full interactive documentation is hosted at **[cordkit.github.io](https://cordkit.github.io/)** (live `@cordkit/react` previews, interactive Playground, Pagefind search, and `llms.txt`):
 
-- [**Documentation Portal Setup**](./docs/README.md) - run locally with `bun run docs:dev` or build with `bun run docs:build`
-- [**Message Components V2**](./docs/src/content/docs/core/components-v2.mdx) - builders, ThumbnailSize, MediaGallery, Collapsible, and OverflowMenu
-- [**Modals V2**](./docs/src/content/docs/core/modals-v2.mdx) - `Label`, `ColorPicker`, `RadioGroup`, `CheckboxGroup`, `Checkbox`, and `FileUpload`
-- [**React & Preview Shell**](./docs/src/content/docs/react/preview-shell.mdx) - 5 preview themes, Server Tag previews, Voice Messages, Reply Jump, and Thread Cards
-- [**SSR & Server Components**](./docs/src/content/docs/react/ssr-rsc.mdx) - Next.js App Router integration and unbundled `"use client"` boundaries
-- [**Live Playground**](./docs/src/content/docs/playground.mdx) - interactive preset switcher and validated Discord JSON inspector
-- [**Component Showcase**](./docs/src/content/docs/showcase.mdx) - full interactive gallery of every Components V2 block, Preview Shell, and Modals V2
-- [**Next.js RSC Starter**](./examples/nextjs/README.md) - minimal Next.js App Router Server Component reference app
+- [**Installation**](https://cordkit.github.io/getting-started/installation/) & [**Quick Start**](https://cordkit.github.io/getting-started/quick-start/) - setup for Bun, npm, pnpm, and Discord.js
+- [**Message Components V2**](https://cordkit.github.io/core/components-v2/) - builders, `ThumbnailSize`, `MediaGallery`, `Collapsible`, and `OverflowMenu`
+- [**Modals V2**](https://cordkit.github.io/core/modals-v2/) - `Label`, `ColorPicker`, `RadioGroup`, `CheckboxGroup`, `Checkbox`, and `FileUpload`
+- [**Validation & Limits**](https://cordkit.github.io/core/validation-limits/) - 40-component budget, 4,000-character limit, and 3,000-byte Link Component Embeds
+- [**React & Preview Shell**](https://cordkit.github.io/react/preview-shell/) - 5 preview themes, Server Tag previews, Voice Messages, Reply Jump, and Thread Cards
+- [**SSR & Server Components**](https://cordkit.github.io/react/ssr-rsc/) - Next.js App Router integration and unbundled `"use client"` boundaries
+- [**Live Playground**](https://cordkit.github.io/playground/) - interactive preset switcher and validated Discord JSON inspector
+- [**Component Showcase**](https://cordkit.github.io/showcase/) - full interactive gallery of every Components V2 block, Preview Shell, and Modals V2
+- [**Changelog**](https://cordkit.github.io/reference/changelog/) - release history for `@cordkit/core` and `@cordkit/react`
+- [**Next.js RSC Starter**](./examples/nextjs/README.md) & [**Docs Local Setup**](./docs/README.md) - repository examples and local Starlight commands (`bun run docs:dev`)
 
 ---
 
