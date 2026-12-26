@@ -9,7 +9,6 @@ import {
 	colorPicker,
 	componentsV2Message,
 	container,
-	createModal,
 	file,
 	fileUpload,
 	label,
@@ -18,6 +17,7 @@ import {
 	type ModalComponent,
 	mediaGallery,
 	menuActionItem,
+	modal,
 	overflowMenu,
 	overflowMenuGroup,
 	radioGroup,
@@ -42,6 +42,8 @@ import {
 } from '@cordkit/react';
 import { useMemo, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
+import { PreviewToolbar } from './PreviewToolbar';
+import { useInteractionToast } from './useInteractionToast';
 
 const AVATAR_BOT = 'https://cordkit.github.io/avatars/relay-bot.svg';
 const IMG_1 = 'https://cordkit.github.io/avatars/alex.svg';
@@ -180,7 +182,7 @@ const GALLERY_PRESET: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const MODAL_PRESET = createModal({
+const MODAL_PRESET = modal({
 	customId: 'pg_modal',
 	title: 'Announcement Configurator',
 	components: [
@@ -256,19 +258,17 @@ function countMessageMetrics(components: ReadonlyArray<MessageComponent>): {
 }
 
 const PRESETS: ReadonlyArray<{ id: PresetId; label: string }> = [
-	{ id: 'moderation', label: 'Moderation Alert' },
-	{ id: 'ticket', label: 'Ticket Panel' },
-	{ id: 'gallery', label: 'Gallery & Spoiler' },
-	{ id: 'modal', label: 'Modal V2 Form' },
+	{ id: 'moderation', label: 'Moderation' },
+	{ id: 'ticket', label: 'Ticket panel' },
+	{ id: 'gallery', label: 'Gallery' },
+	{ id: 'modal', label: 'Modal form' },
 ];
-
-const THEMES: ReadonlyArray<DiscordTheme> = ['dark', 'ash', 'darker', 'onyx', 'light'];
 
 export function Playground() {
 	const [preset, setPreset] = useState<PresetId>('moderation');
 	const [theme, setTheme] = useState<DiscordTheme>('dark');
 	const [copied, setCopied] = useState(false);
-	const [log, setLog] = useState<string>('Ready. Interact with components on the left.');
+	const { notify, toast } = useInteractionToast();
 
 	const activeMessage = useMemo<ReadonlyArray<MessageComponent> | null>(() => {
 		if (preset === 'moderation') return MODERATION_PRESET;
@@ -317,34 +317,14 @@ export function Playground() {
 
 	return (
 		<div className="ck-playground">
-			<div className="ck-playground-toolbar">
-				<div className="ck-playground-group">
-					<span className="ck-playground-label">Preset</span>
-					{PRESETS.map((item) => (
-						<button
-							className={preset === item.id ? 'ck-pill-btn ck-pill-btn-active' : 'ck-pill-btn'}
-							key={item.id}
-							onClick={() => setPreset(item.id)}
-							type="button"
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-				<div className="ck-playground-group">
-					<span className="ck-playground-label">Theme</span>
-					{THEMES.map((item) => (
-						<button
-							className={theme === item ? 'ck-pill-btn ck-pill-btn-active' : 'ck-pill-btn'}
-							key={item}
-							onClick={() => setTheme(item)}
-							type="button"
-						>
-							{item}
-						</button>
-					))}
-				</div>
-			</div>
+			<PreviewToolbar
+				label="Preset"
+				onChange={setPreset}
+				onThemeChange={setTheme}
+				options={PRESETS}
+				theme={theme}
+				value={preset}
+			/>
 
 			<div className="ck-playground-split">
 				<div className="ck-stage" style={{ margin: 0 }}>
@@ -364,7 +344,7 @@ export function Playground() {
 									<DiscordComponents
 										components={activeMessage}
 										onInteraction={(event) =>
-											setLog(
+											notify(
 												event.customId
 													? `Interaction: type=${event.component.type} custom_id="${event.customId}"`
 													: `Interaction: type=${event.component.type}`,
@@ -390,9 +370,9 @@ export function Playground() {
 									appIcon={AVATAR_BOT}
 									appName="CordKit Bot"
 									cancelLabel="Cancel"
-									onCancel={() => setLog('Modal cancelled')}
-									onClose={() => setLog('Modal closed')}
-									onSubmit={() => setLog('Modal submitted')}
+									onCancel={() => notify('Modal cancelled')}
+									onClose={() => notify('Modal closed')}
+									onSubmit={() => notify('Modal submitted')}
 									submitLabel="Submit"
 									theme={theme}
 									title={MODAL_PRESET.title}
@@ -402,15 +382,12 @@ export function Playground() {
 							</div>
 						) : null}
 					</div>
-					<div className="ck-stage-log">
-						<strong>Event</strong>
-						<span>{log}</span>
-					</div>
+					{toast}
 				</div>
 
 				<div className="ck-stage" style={{ margin: 0 }}>
 					<div className="ck-stage-bar">
-						<span className="ck-stage-title">Validated Discord API Payload</span>
+						<span className="ck-stage-title">Discord API payload</span>
 						<button className="ck-copy-btn" onClick={handleCopyJson} type="button">
 							{copied ? 'Copied JSON' : 'Copy JSON'}
 						</button>

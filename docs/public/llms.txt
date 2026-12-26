@@ -12,7 +12,7 @@ CordKit is a two-package TypeScript & React toolkit for building, validating, an
 ## Key APIs (`@cordkit/core`)
 
 - Message builders: `componentsV2Message`, `container`, `section`, `textDisplay`, `thumbnail` (`ThumbnailSize`), `mediaGallery`, `file`, `separator` (`SeparatorSpacing`), `collapsible`, `collapsibleItem`, `overflowMenu`, `overflowMenuGroup`, `menuActionItem` (`MenuActionItemStyle`), `actionRow`, `button` (`ButtonStyle`), `stringSelect`, `userSelect`, `roleSelect`, `mentionableSelect`, `channelSelect`.
-- Modal builders: `createModal`, `label`, `textInput` (`TextInputStyle`), `colorPicker`, `radioGroup`, `checkboxGroup`, `checkbox`, `fileUpload`.
+- Modal builders: `modal`, `label`, `textInput` (`TextInputStyle`), `colorPicker`, `radioGroup`, `checkboxGroup`, `checkbox`, `fileUpload`.
 - Embed builders: `componentEmbed` (`EmbedType.Components`), `validateComponentEmbed`, `assertValidComponentEmbed`.
 - Validators: `validateMessageComponents`, `assertValidMessageComponents`, `validateModalComponents`, `assertValidModalComponents`, `ComponentValidationError`.
 - Enforced limits: max 40 components per message, max 4,000 aggregate `TextDisplay` characters, `Label#label` 1-45 characters, `Collapsible` 1-10 items (no nested `Container`/`Collapsible`), `OverflowMenu` max 8 items across groups.
@@ -27,7 +27,7 @@ CordKit is a two-package TypeScript & React toolkit for building, validating, an
 ## Documentation Pages
 
 - Getting Started: `/getting-started/installation/`, `/getting-started/quick-start/`
-- Core: `/core/components-v2/`, `/core/modals-v2/`, `/core/validation-limits/`
+- Core: `/core/components-v2/`, `/core/controls/`, `/core/media/`, `/core/modals-v2/`, `/core/validation-limits/`
 - React: `/react/overview/`, `/react/preview-shell/`, `/react/ssr-rsc/`
 - Interactive: `/playground/`, `/showcase/`
 - Reference: `/reference/changelog/`

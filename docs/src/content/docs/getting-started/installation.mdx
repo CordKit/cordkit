@@ -5,12 +5,10 @@ description: Install @cordkit/core and @cordkit/react with Bun, npm, pnpm, or Ya
 
 import { InstallTabs } from '../../../components/LiveDemos';
 
-CordKit ships as two ESM packages:
+Choose the packages your project needs.
 
-| Package | Purpose | Runtime dependencies |
-| --- | --- | --- |
-| `@cordkit/core` | Builders, constants, TypeScript types, and runtime validators for Discord Components V2 and Modals V2 | Zero |
-| `@cordkit/react` | Serializable JSX primitives, runtime-validated JSON renderers, Discord-inspired preview CSS, and interactive Preview Shell | `@cordkit/core`, peer `react >= 18` |
+- **`@cordkit/core`** builds and validates Discord messages and modals. It has zero runtime dependencies.
+- **`@cordkit/react`** adds JSX serialization, interactive previews and styles. It uses `@cordkit/core` and requires React 18 or later.
 
 ## Install packages
 

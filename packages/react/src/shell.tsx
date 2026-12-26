@@ -3,6 +3,7 @@ import {
 	Children,
 	type CSSProperties,
 	type HTMLAttributes,
+	type ImgHTMLAttributes,
 	isValidElement,
 	type ReactNode,
 } from 'react';
@@ -76,6 +77,7 @@ export function DiscordMessages({ children, className, theme, ...props }: Discor
 export interface DiscordModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
 	title: ReactNode;
 	appIcon?: string;
+	appIconLoading?: ImgHTMLAttributes<HTMLImageElement>['loading'];
 	appName?: ReactNode;
 	submissionNotice?: ReactNode;
 	showCloseButton?: boolean;
@@ -91,6 +93,7 @@ export interface DiscordModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 export function DiscordModal({
 	title,
 	appIcon,
+	appIconLoading,
 	appName,
 	submissionNotice,
 	showCloseButton = true,
@@ -126,7 +129,14 @@ export function DiscordModal({
 			<header className="zdc-modal-header">
 				<div className="zdc-modal-header-title">
 					{iconUrl !== undefined && !iconUrl.startsWith('attachment://') && (
-						<img alt="" className="zdc-modal-app-icon" src={iconUrl} />
+						<img
+							alt=""
+							className="zdc-modal-app-icon"
+							height={24}
+							loading={appIconLoading}
+							src={iconUrl}
+							width={24}
+						/>
 					)}
 					<h2 className="zdc-modal-title">{title}</h2>
 				</div>

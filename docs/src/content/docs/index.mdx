@@ -13,43 +13,40 @@ import { ModalV2LiveDemo } from '../../components/LiveDemos';
 
 <div class="ck-arch-grid">
 	<div class="ck-arch-cell">
-		<span class="ck-arch-tag">@cordkit/core</span>
-		<h3>Zero-dependency API builders &amp; validators</h3>
-		<p>
-			Construct Discord Components V2 messages, Modals V2, and Component Embeds as plain JSON objects
-			aligned with discord-api-types v10. Catch 40-component and 4,000-character limits before hitting
-			Discord's API.
-		</p>
+		<h2>Build a message</h2>
+		<p>Combine text, actions and attachments with the zero-dependency builders in <code>@cordkit/core</code>.</p>
+		<div class="ck-arch-links">
+			<a href="./core/controls/">Buttons &amp; menus</a>
+			<a href="./core/media/">Media &amp; files</a>
+		</div>
 	</div>
 	<div class="ck-arch-cell">
-		<span class="ck-arch-tag">@cordkit/react</span>
-		<h3>Discord-inspired preview shell</h3>
-		<p>
-			Render live interactive previews across all 5 Discord themes (Dark, Ash, Darker, Onyx, Light)
-			with clickable Server Tags, User Popouts, playable Voice Messages, click-to-jump Replies, and
-			expandable Thread panels.
-		</p>
+		<h2>Preview a conversation</h2>
+		<p>Render a thread with replies, reactions and polls in <code>@cordkit/react</code>.</p>
+		<div class="ck-arch-links">
+			<a href="./react/preview-shell/">Preview shell</a>
+			<a href="./showcase/?section=shell">Try the chat demo</a>
+		</div>
 	</div>
 	<div class="ck-arch-cell">
-		<span class="ck-arch-tag">Modals V2</span>
-		<h3>ColorPicker, RadioGroup &amp; FileUpload previews</h3>
-		<p>
-			Author modal forms once and preview them immediately in the browser with an interactive HEX and
-			preset ColorPicker, inline Checkbox labels, and drag-and-drop image previews with click-to-zoom.
-		</p>
+		<h2>Design a modal</h2>
+		<p>Collect a channel, an accent color or an image. Check field limits before opening the form.</p>
+		<div class="ck-arch-links">
+			<a href="./core/modals-v2/">Modals V2</a>
+			<a href="./core/validation-limits/">Validation &amp; limits</a>
+		</div>
 	</div>
 	<div class="ck-arch-cell">
-		<span class="ck-arch-tag">SSR &amp; RSC</span>
-		<h3>Unbundled client boundaries for Next.js</h3>
-		<p>
-			Call renderToComponents() and renderToModalComponents() directly in React Server Components,
-			Route Handlers, or Bun scripts. Only interactive client controls carry a "use client" directive.
-		</p>
+		<h2>Render on the server</h2>
+		<p>Turn JSX into a Discord payload in a React Server Component and hydrate interactive controls in the browser.</p>
+		<div class="ck-arch-links">
+			<a href="./react/ssr-rsc/">SSR &amp; Server Components</a>
+		</div>
 	</div>
 </div>
 
-## Live Modals V2 in the browser
+## Try a modal
 
-Drop an image into **Image attachment** or adjust the **Accent color** bar below to see `@cordkit/react` render Modals V2 directly in static HTML + hydrated islands.
+Pick an accent color, enter a title or attach an image to preview the form in your browser.
 
-<ModalV2LiveDemo client:visible />
+<ModalV2LiveDemo client:visible lazyIcon />

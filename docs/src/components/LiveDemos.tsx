@@ -257,7 +257,7 @@ export function ComponentsV2LiveDemo() {
 	);
 }
 
-export function ModalV2LiveDemo() {
+export function ModalV2LiveDemo({ lazyIcon = false }: { lazyIcon?: boolean }) {
 	const [theme, setTheme] = useState<DiscordTheme>('dark');
 	const [status, setStatus] = useState('Interact with ColorPicker, FileUpload, or click Submit.');
 
@@ -281,6 +281,7 @@ export function ModalV2LiveDemo() {
 			<div className="ck-stage-body" style={{ display: 'flex', justifyContent: 'center' }}>
 				<DiscordModal
 					appIcon={AVATAR_A}
+					appIconLoading={lazyIcon ? 'lazy' : 'eager'}
 					appName="CordKit Bot"
 					cancelLabel="Cancel"
 					onCancel={() => setStatus('Modal cancelled')}

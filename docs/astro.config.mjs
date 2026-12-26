@@ -68,6 +68,8 @@ export default defineConfig({
 					label: 'Core (@cordkit/core)',
 					items: [
 						{ label: 'Message Components V2', slug: 'core/components-v2' },
+						{ label: 'Buttons & Menus', slug: 'core/controls' },
+						{ label: 'Media & Files', slug: 'core/media' },
 						{ label: 'Modals V2', slug: 'core/modals-v2' },
 						{ label: 'Validation & Limits', slug: 'core/validation-limits' },
 					],

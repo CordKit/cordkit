@@ -22,23 +22,20 @@ Test the full-width `ColorPicker` bar (swatch, HEX input, and quick Discord pres
 ```ts
 import {
 	assertValidModalComponents,
-	checkbox,
 	checkboxGroup,
 	colorPicker,
-	createModal,
+	modal,
 	fileUpload,
 	label,
 	radioGroup,
 	TextInputStyle,
-	textDisplay,
 	textInput,
 } from '@cordkit/core';
 
-export const panelModal = createModal({
+export const panelModal = modal({
 	customId: 'panel_config_modal',
 	title: 'Configure Panel',
 	components: [
-		textDisplay('Customize how your panel renders in Discord.'),
 		label({
 			label: 'Accent color',
 			description: 'Left accent stripe color',
@@ -91,11 +88,6 @@ export const panelModal = createModal({
 				required: false,
 			}),
 		}),
-		label({
-			label: 'I confirm compliance with server rules',
-			description: 'Single confirmation checkbox',
-			component: checkbox({ customId: 'confirm', default: true }),
-		}),
 	],
 });
 
@@ -127,8 +119,31 @@ export function PanelModalPreview() {
 }
 ```
 
+For a preview farther down the page, set `appIconLoading="lazy"` on `DiscordModal` to defer the icon request until the form approaches the viewport.
+
+## Add a select menu
+
+To collect a destination instead of a banner, replace the image field with this label. A select inside a modal takes `required`. Set it to `false` when `minValues` is zero.
+
+```ts
+import { channelSelect, label } from '@cordkit/core';
+
+const destination = label({
+	label: 'Send to',
+	component: channelSelect({
+		customId: 'target_channel',
+		placeholder: 'Choose a channel',
+		minValues: 0,
+		required: false,
+	}),
+});
+```
+
+[Try the channel picker in the contrast preview](../../showcase/?section=modals) or [compare the five select builders](../controls/).
+
 ## Enforced modal limits
 
+- Each modal accepts **1-5** top-level components. Both `label()` and `textDisplay()` use one slot.
 - `Label#label`: **1-45 characters** (`Label#description`: up to 100 characters).
 - `RadioGroup`: **2-10 options** and at most 1 option with `default: true`.
 - `CheckboxGroup`: **1-10 options** with valid `min_values` / `max_values` bounds.

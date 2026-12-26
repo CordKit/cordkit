@@ -1,0 +1,78 @@
+---
+title: Buttons & Menus
+description: Build Discord action rows, select notification topics, choose members or channels, and group secondary actions in an overflow menu.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { ExamplePreview } from '../../../components/ExamplePreview';
+import { notifications } from '../../../examples/notifications';
+import source from '../../../examples/notifications.ts?raw';
+
+Use buttons for actions and a select menu for choices. Pick a few topics below, then press **Save**. The preview reports the control's `custom_id` so you can see which handler your bot would run.
+
+<ExamplePreview client:visible components={notifications.components} />
+
+## Build the notification panel
+
+Give the select its own row. The next row can hold up to five buttons or overflow menus. Here `minValues: 0` lets someone unsubscribe from every topic, and `default: true` preselects Releases.
+
+<Code code={source} lang="ts" title="notifications.ts" />
+
+Use the option's `value` as the stored identifier. That way, changing the display label from “Releases” to “Product updates” keeps existing subscriptions valid. Your bot handles persistence and reset logic.
+
+## Choose a select menu
+
+- **`stringSelect()`** shows the options you supply, such as notification topics.
+- **`userSelect()`** picks a member, for example a ticket owner.
+- **`roleSelect()`** picks roles, such as groups exempt from an alert.
+- **`mentionableSelect()`** lets the same field accept users and roles.
+- **`channelSelect()`** picks a destination. Narrow the list with `channelTypes`.
+
+For entity selects, pass `defaultValues` with the matching kind and a Discord ID. This example starts with one role selected and permits up to three recipients.
+
+```ts
+import { actionRow, mentionableSelect } from '@cordkit/core';
+
+const recipients = actionRow([
+	mentionableSelect({
+		customId: 'notify',
+		placeholder: 'Choose people or roles',
+		defaultValues: [{ type: 'role', id: '100000000000000042' }],
+		maxValues: 3,
+	}),
+]);
+```
+
+Message selects accept `disabled`. In a [modal](../modals-v2/), put the select in a `label()` and set `required` to control submission.
+
+## Group secondary actions
+
+Keep frequent actions visible. Move less common actions into `overflowMenu()`, with up to eight items across all groups. Use `customId` for a bot action and `url` for a link.
+
+```ts
+import {
+	actionRow, button, ButtonStyle, menuActionItem,
+	MenuActionItemStyle, overflowMenu, overflowMenuGroup,
+} from '@cordkit/core';
+
+const ticketActions = actionRow([
+	button({ style: ButtonStyle.Success, customId: 'claim', label: 'Claim' }),
+	overflowMenu({
+		groups: [
+			overflowMenuGroup({
+				label: 'Ticket',
+				components: [
+					menuActionItem({ customId: 'export', label: 'Export transcript' }),
+					menuActionItem({
+						style: MenuActionItemStyle.Danger,
+						customId: 'close',
+						label: 'Close ticket',
+					}),
+				],
+			}),
+		],
+	}),
+]);
+```
+
+[Try the menus in the showcase](../../showcase/?section=controls) or [connect React interaction callbacks](../../react/overview/#interactive-mentions--callbacks).

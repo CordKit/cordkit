@@ -1,0 +1,62 @@
+---
+title: Media & Files
+description: Add an image gallery, reveal individual spoilers, and resolve attachment URLs in a CordKit React preview.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { ExamplePreview } from '../../../components/ExamplePreview';
+import { artwork } from '../../../examples/media';
+import source from '../../../examples/media.ts?raw';
+
+Use a thumbnail beside a short description, a gallery to compare images, and a file when someone needs the original asset. Reveal the second avatar below or open the first one as a file.
+
+<ExamplePreview client:visible components={artwork.components} attachments={{ 'attachment://alex.svg': 'https://cordkit.github.io/avatars/alex.svg' }} />
+
+## Build a gallery with a file
+
+A gallery accepts 1 to 10 items. Give each image a description and set `spoiler: true` on the item you want to hide. To conceal the entire group, wrap it in a `container()` with `spoiler: true`.
+
+<Code code={source} lang="ts" title="media.ts" />
+
+When sending this message, upload the file as `alex.svg` in the same request. The `attachment://alex.svg` reference must match the uploaded filename. The optional `size` property describes the file in bytes.
+
+## Resolve attachments in React
+
+Your browser preview needs a URL for each attachment. Map the full reference to a hosted asset with `resolveAttachmentUrl`. A missing entry returns `undefined`, so the file still shows its name without a download link.
+
+```tsx
+import { DiscordComponents } from '@cordkit/react';
+import { artwork } from './media';
+
+const assets = new Map([
+	['attachment://alex.svg', 'https://cordkit.github.io/avatars/alex.svg'],
+]);
+
+export function ArtworkPreview() {
+	return (
+		<DiscordComponents
+			components={artwork.components}
+			resolveAttachmentUrl={(url) => assets.get(url)}
+		/>
+	);
+}
+```
+
+## Fit a thumbnail beside text
+
+Set a thumbnail as the accessory of a `section()`. For a narrow preview, `MediumResponsive` shrinks from 60 to 40 pixels, leaving extra room for the title.
+
+```ts
+import { section, textDisplay, thumbnail, ThumbnailSize } from '@cordkit/core';
+
+const artist = section({
+	components: [textDisplay('**Alex**\nAvatar designer')],
+	accessory: thumbnail({
+		media: { url: 'https://cordkit.github.io/avatars/alex.svg' },
+		description: 'Alex’s avatar',
+		size: ThumbnailSize.MediumResponsive,
+	}),
+});
+```
+
+[Compare all five thumbnail sizes and gallery layouts](../../showcase/?section=media) or [collect uploads in a modal](../modals-v2/).

@@ -26,14 +26,13 @@ import {
 } from '@cordkit/react';
 import { useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
+import { PreviewToolbar } from './PreviewToolbar';
+import { useInteractionToast } from './useInteractionToast';
 
-const THEMES: ReadonlyArray<{ id: DiscordTheme; label: string }> = [
-	{ id: 'dark', label: 'Dark' },
-	{ id: 'ash', label: 'Ash' },
-	{ id: 'darker', label: 'Darker' },
-	{ id: 'onyx', label: 'Onyx' },
-	{ id: 'light', label: 'Light' },
-];
+const VIEWS = [
+	{ id: 'preview', label: 'Preview' },
+	{ id: 'json', label: 'JSON' },
+] as const;
 
 const HERO_PAYLOAD = componentsV2Message([
 	container({
@@ -42,7 +41,7 @@ const HERO_PAYLOAD = componentsV2Message([
 			section({
 				components: [
 					textDisplay(
-						'## SafetyGuard: Phishing Link Blocked\n**User:** <@100000000000000042> in <#100000000000000010>\n**Action:** Removed message + 1h timeout (`38 ms`)',
+						'## Phishing link blocked\n**User:** <@100000000000000042> in <#100000000000000010>\n**Action:** Removed message + 1h timeout (`38 ms`)',
 					),
 				],
 				accessory: thumbnail({
@@ -55,8 +54,7 @@ const HERO_PAYLOAD = componentsV2Message([
 				items: [
 					collapsibleItem({
 						label: 'Incident diagnostics',
-						description: 'Matched domain, OCR layer, and defanged excerpt',
-						expanded: true,
+						description: 'Domain, image scan and blocked link',
 						components: [
 							textDisplay(
 								'- **Domain:** `free-gift-example[.]invalid`\n- **Pipeline:** URL filter + OCR image scan\n```\nhxxps://free-gift-example[.]invalid/claim\n```',
@@ -78,12 +76,12 @@ const HERO_PAYLOAD = componentsV2Message([
 				button({
 					style: ButtonStyle.Primary,
 					customId: 'hero_false_positive',
-					label: 'Report False Positive',
+					label: 'Report mistake',
 				}),
 				button({
 					style: ButtonStyle.Secondary,
 					customId: 'hero_undo',
-					label: 'Undo Timeout',
+					label: 'Undo timeout',
 				}),
 				overflowMenu({
 					groups: [
@@ -120,11 +118,8 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 	const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 	const [theme, setTheme] = useState<DiscordTheme>('dark');
 	const [viewMode, setViewMode] = useState<'preview' | 'json'>('preview');
-	const [copied, setCopied] = useState(false);
+	const { notify, toast } = useInteractionToast();
 	const [tagAdopted, setTagAdopted] = useState(false);
-	const [lastEvent, setLastEvent] = useState<string>(
-		'Click any button, OverflowMenu, Collapsible, or the DEV tag.',
-	);
 
 	const cordkitTag: DiscordGuildTag = {
 		icon: '⚡',
@@ -146,7 +141,7 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 		ctaVariant: tagAdopted ? 'secondary' : 'success',
 		onCtaClick: () => {
 			setTagAdopted((prev) => !prev);
-			setLastEvent('Toggled CordKit Developers server tag (DEV)');
+			notify('Toggled CordKit Developers server tag (DEV)');
 		},
 	};
 
@@ -173,16 +168,17 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 		],
 	};
 
-	const handleCopyInstall = () => {
-		if (typeof navigator !== 'undefined' && navigator.clipboard) {
-			void navigator.clipboard.writeText(INSTALL_CMD);
-			setCopied(true);
-			window.setTimeout(() => setCopied(false), 1800);
+	const handleCopyInstall = async () => {
+		try {
+			await navigator.clipboard.writeText(INSTALL_CMD);
+			notify('Install command copied');
+		} catch {
+			notify('Copy failed. Select the command to copy it manually.');
 		}
 	};
 
 	const handleInteraction = (event: ComponentInteractionEvent) => {
-		setLastEvent(
+		notify(
 			event.customId !== undefined
 				? `Interaction: type=${event.component.type} custom_id="${event.customId}"`
 				: `Interaction: type=${event.component.type}`,
@@ -192,16 +188,16 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 	return (
 		<section className="ck-hero">
 			<div className="ck-hero-copy">
-				<span className="ck-version-pill">
+				<a className="ck-version-pill" href={`${normalizedBase}reference/changelog/`}>
 					<span aria-hidden="true" className="ck-version-dot" />
-					<span>v{corePkg.version} - Discord Components V2 &amp; Modals V2</span>
-				</span>
+					<span>v{corePkg.version} · Changelog</span>
+				</a>
 
-				<h1 className="ck-hero-title">Build Discord Components V2 in TypeScript &amp; React</h1>
+				<h1 className="ck-hero-title">Discord Components V2 for TypeScript &amp; React</h1>
 
 				<p className="ck-hero-lead">
-					CordKit pairs zero-dependency Discord Components V2 builders and runtime validators with
-					an interactive React preview shell, Modals V2, and Next.js Server Component support.
+					Build and validate messages and modals, then preview them in React before sending them to
+					Discord.
 				</p>
 
 				<div className="ck-install-box">
@@ -212,16 +208,16 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 						{INSTALL_CMD}
 					</code>
 					<button className="ck-copy-btn" onClick={handleCopyInstall} type="button">
-						{copied ? 'Copied' : 'Copy'}
+						Copy
 					</button>
 				</div>
 
 				<div className="ck-hero-actions">
 					<a className="ck-btn-primary" href={`${normalizedBase}getting-started/quick-start/`}>
-						Read the Docs
+						Quick start
 					</a>
 					<a className="ck-btn-secondary" href={`${normalizedBase}playground/`}>
-						Open Playground
+						Playground
 					</a>
 				</div>
 
@@ -242,28 +238,17 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 			</div>
 
 			<div className="ck-stage">
-				<div className="ck-stage-bar">
-					<span className="ck-stage-title">Simulated @cordkit/react Preview</span>
-					<div className="ck-stage-controls">
-						{THEMES.map((item) => (
-							<button
-								className={theme === item.id ? 'ck-pill-btn ck-pill-btn-active' : 'ck-pill-btn'}
-								key={item.id}
-								onClick={() => setTheme(item.id)}
-								type="button"
-							>
-								{item.label}
-							</button>
-						))}
-						<button
-							className={viewMode === 'json' ? 'ck-pill-btn ck-pill-btn-active' : 'ck-pill-btn'}
-							onClick={() => setViewMode((prev) => (prev === 'preview' ? 'json' : 'preview'))}
-							type="button"
-						>
-							{viewMode === 'json' ? 'Preview' : 'JSON'}
-						</button>
-					</div>
-				</div>
+				<PreviewToolbar
+					label="View"
+					onChange={setViewMode}
+					onThemeChange={(next) => {
+						setTheme(next);
+						setViewMode('preview');
+					}}
+					options={VIEWS}
+					theme={theme}
+					value={viewMode}
+				/>
 
 				{viewMode === 'preview' ? (
 					<div className="ck-stage-body">
@@ -283,7 +268,7 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 									components={HERO_PAYLOAD.components}
 									onInteraction={handleInteraction}
 									onMentionClick={(event) =>
-										setLastEvent(`Mention clicked: ${event.label} (${event.type})`)
+										notify(`Mention clicked: ${event.label} (${event.type})`)
 									}
 									resolveMention={({ type, id }) => {
 										if (type === 'user' && id === '100000000000000042') {
@@ -312,10 +297,10 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 					<pre className="ck-stage-json">{JSON.stringify(HERO_PAYLOAD, null, 2)}</pre>
 				)}
 
-				<div className="ck-stage-log">
-					<strong>Event</strong>
-					<span>{lastEvent}</span>
-				</div>
+				<a className="ck-all-examples" href={`${normalizedBase}showcase/`}>
+					Explore all examples
+				</a>
+				{toast}
 			</div>
 		</section>
 	);

@@ -61,8 +61,11 @@ import {
 	type MentionClickEvent,
 	type MentionResolver,
 } from '@cordkit/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
+import { notifications } from '../examples/notifications';
+import { PreviewToolbar } from './PreviewToolbar';
+import { useInteractionToast } from './useInteractionToast';
 
 const BOT_AVATAR = 'https://cordkit.github.io/avatars/relay-bot.svg';
 const USER_AVATAR = 'https://cordkit.github.io/avatars/sam.svg';
@@ -184,19 +187,18 @@ const EPHEMERAL_GIVEAWAY_NOTICE: ReadonlyArray<MessageComponent> = [
 	),
 ];
 
-const EXAMPLE_1_MODERATION_ALERT: ReadonlyArray<MessageComponent> = [
+const MODERATION_ALERT: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0xed4245,
 		components: [
 			textDisplay(
-				'## [Example 1] SafetyGuard: Phishing Link Blocked\n**User:** <@100000000000000042> (ID: `100000000000000042`)\n**Channel:** <#100000000000000010> | **Action:** Message removed + 1h timeout',
+				'## Phishing link blocked\n**User:** <@100000000000000042>\n**Channel:** <#100000000000000010>\n**Action:** Message removed + 1h timeout',
 			),
 			collapsible({
 				items: [
 					collapsibleItem({
-						label: 'Technical analysis details',
-						description: 'Matched domain, OCR scan, and metadata',
-						expanded: true,
+						label: 'Technical analysis',
+						description: 'Domain, OCR scan and metadata',
 						components: [
 							textDisplay(
 								'- **Detected URL:** `free-gift-example[.]invalid/claim`\n- **Detection layer:** Domain filter + image analysis (OCR)\n- **Scan time:** `38 ms`\n- **Incident ID:** `SG-2026-0042`',
@@ -205,8 +207,7 @@ const EXAMPLE_1_MODERATION_ALERT: ReadonlyArray<MessageComponent> = [
 					}),
 					collapsibleItem({
 						label: 'Blocked message excerpt',
-						description: 'Defanged message preview without active links',
-						expanded: true,
+						description: 'Preview with links disabled',
 						components: [
 							textDisplay(
 								'```\nClaim a free gift here: hxxps://free-gift-example[.]invalid/claim\n```',
@@ -216,11 +217,11 @@ const EXAMPLE_1_MODERATION_ALERT: ReadonlyArray<MessageComponent> = [
 				],
 			}),
 			actionRow([
-				button({ style: ButtonStyle.Secondary, customId: 'undo_timeout', label: 'Remove Timeout' }),
+				button({ style: ButtonStyle.Secondary, customId: 'undo_timeout', label: 'Undo timeout' }),
 				button({
 					style: ButtonStyle.Primary,
 					customId: 'report_fp',
-					label: 'Report False Positive',
+					label: 'Report mistake',
 				}),
 				overflowMenu({
 					groups: [
@@ -263,13 +264,11 @@ const EXAMPLE_1_MODERATION_ALERT: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_2_HELP_CENTER: ReadonlyArray<MessageComponent> = [
+const HELP_CENTER: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0x00b0f4,
 		components: [
-			textDisplay(
-				'## [Example 2] RelayBot Help Center\nClick any header below to expand instructions. Each user keeps an independent expanded state.',
-			),
+			textDisplay('## RelayBot Help Center\nExpand a question to see the answer.'),
 			collapsible({
 				items: [
 					collapsibleItem({
@@ -303,7 +302,7 @@ const EXAMPLE_2_HELP_CENTER: ReadonlyArray<MessageComponent> = [
 						description: 'Help improve detection accuracy',
 						components: [
 							textDisplay(
-								'If SafetyGuard removed a safe message, click **Report False Positive** under the alert in your log channel.',
+								'If SafetyGuard removed a safe message, click **Report mistake** under the alert in your log channel.',
 							),
 							separator(),
 							textDisplay('-# Reports go straight to the moderation review queue.'),
@@ -315,14 +314,14 @@ const EXAMPLE_2_HELP_CENTER: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_3_TICKET: ReadonlyArray<MessageComponent> = [
+const TICKET: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0x5865f2,
 		components: [
 			section({
 				components: [
 					textDisplay(
-						'## [Example 3] Ticket #0142 - Configuration Help\n**Author:** <@100000000000000099> | **Status:** Open | **Assignee:** Unassigned',
+						'## Ticket #0142 - Configuration Help\n**Author:** <@100000000000000099> | **Status:** Open | **Assignee:** Unassigned',
 					),
 				],
 				accessory: overflowMenu({
@@ -379,11 +378,11 @@ const EXAMPLE_3_TICKET: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_4_THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
+const THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0x00d166,
 		components: [
-			textDisplay('## [Example 4] All 5 Thumbnail Sizes (`ThumbnailSize`)'),
+			textDisplay('## Thumbnail sizes'),
 			section({
 				components: [
 					textDisplay(
@@ -453,11 +452,11 @@ const EXAMPLE_4_THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_5_STANDALONE_COLLAPSIBLE: ReadonlyArray<MessageComponent> = [
+const STANDALONE_COLLAPSIBLE: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0x00b0f4,
 		components: [
-			textDisplay('## [Example 5] Flush Container vs Standalone Collapsible'),
+			textDisplay('## Collapsible layouts'),
 			section({
 				components: [
 					textDisplay(
@@ -502,14 +501,14 @@ const EXAMPLE_5_STANDALONE_COLLAPSIBLE: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_6_FULL_SHOWCASE: ReadonlyArray<MessageComponent> = [
+const INCIDENT_REVIEW: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0x00bcd4,
 		components: [
 			section({
 				components: [
 					textDisplay(
-						'## [Example 6] Complete Components V2 Showcase\nEvery key block in one card: `Container`, `Section`, `Thumbnail`, `MediaGallery` (with spoiler), `Collapsible`, `File`, `OverflowMenu` (with emoji & `disabled`), and custom Discord `SelectMenu`.',
+						'## Incident review\nInspect the evidence, download the report or adjust the protection settings.',
 					),
 				],
 				accessory: thumbnail({
@@ -645,15 +644,13 @@ const EXAMPLE_6_FULL_SHOWCASE: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_8_SELECTS_AND_SPOILER_FILE: ReadonlyArray<MessageComponent> = [
+const SELECTS_AND_SPOILER_FILE: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0xfee75c,
 		components: [
 			section({
 				components: [
-					textDisplay(
-						'## [Example 7] All Native Select Menus & Spoiler File\n`UserSelect`, `ChannelSelect`, `MentionableSelect` + `Button` accessory + spoiler `File` + spacing-only `Separator` (`divider: false`).',
-					),
+					textDisplay('## Ticket routing\nPick a user, log channel and roles to notify.'),
 				],
 				accessory: button({
 					style: ButtonStyle.Secondary,
@@ -663,19 +660,17 @@ const EXAMPLE_8_SELECTS_AND_SPOILER_FILE: ReadonlyArray<MessageComponent> = [
 				}),
 			}),
 			separator(),
-			actionRow([
-				userSelect({ customId: 'cfg_user', placeholder: 'Select a user (UserSelect)...' }),
-			]),
+			actionRow([userSelect({ customId: 'cfg_user', placeholder: 'Choose a user' })]),
 			actionRow([
 				channelSelect({
 					customId: 'cfg_channel',
-					placeholder: 'Select a log channel (ChannelSelect)...',
+					placeholder: 'Choose a log channel',
 				}),
 			]),
 			actionRow([
 				mentionableSelect({
 					customId: 'cfg_mentionable',
-					placeholder: 'Select roles or members (MentionableSelect)...',
+					placeholder: 'Choose roles or members',
 					maxValues: 3,
 				}),
 			]),
@@ -701,9 +696,9 @@ const EXAMPLE_8_SELECTS_AND_SPOILER_FILE: ReadonlyArray<MessageComponent> = [
 	}),
 ];
 
-const EXAMPLE_9_CONTAINER_VARIANTS: ReadonlyArray<MessageComponent> = [
+const CONTAINER_VARIANTS: ReadonlyArray<MessageComponent> = [
 	textDisplay(
-		'## [Example 8] Container Variants & Root MediaGallery\n1. Root-level 3-item `MediaGallery` (flush 3:2 mosaic).\n2. Full `Container` wrapped in a spoiler (inner controls stay clickable once revealed).\n3. Neutral `Container` without an accent stripe.',
+		'## Galleries and spoilers\nReveal the hidden panel below the gallery to try its controls.',
 	),
 	mediaGallery({
 		items: [
@@ -766,7 +761,6 @@ const EXAMPLE_9_CONTAINER_VARIANTS: ReadonlyArray<MessageComponent> = [
 ];
 
 const FULL_MODAL_COMPONENTS: ReadonlyArray<ModalComponent> = [
-	textDisplay('All V2 modal components in one form (including interactive **ColorPicker**).'),
 	label({
 		label: 'Panel accent color (ColorPicker)',
 		description: 'Pick a color from the swatch, enter a HEX code, or expand quick presets.',
@@ -821,15 +815,13 @@ const FULL_MODAL_COMPONENTS: ReadonlyArray<ModalComponent> = [
 			maxValues: 2,
 		}),
 	}),
-	label({
-		label: 'I confirm compliance with server rules',
-		description: 'Single checkbox (ComponentType.Checkbox)',
-		component: checkbox({ customId: 'modal_confirm', default: true }),
-	}),
 ];
 
 const COMPACT_MODAL_COMPONENTS: ReadonlyArray<ModalComponent> = [
-	textDisplay('Contrast preview in the opposite theme.'),
+	label({
+		label: 'Send to',
+		component: channelSelect({ customId: 'contrast_channel', placeholder: 'Choose a channel' }),
+	}),
 	label({
 		label: 'Accent color',
 		description: 'Left accent stripe color',
@@ -850,22 +842,83 @@ const COMPACT_MODAL_COMPONENTS: ReadonlyArray<ModalComponent> = [
 	}),
 ];
 
-type ShowcaseSection = 'all' | 'v2' | 'shell' | 'modals';
+interface MessageExample {
+	id: string;
+	time: string;
+	components: ReadonlyArray<MessageComponent>;
+	attachment?: string;
+}
 
-const SECTIONS: ReadonlyArray<{ id: ShowcaseSection; label: string }> = [
-	{ id: 'all', label: 'All Sections' },
-	{ id: 'v2', label: 'Components V2 (1-8)' },
-	{ id: 'shell', label: 'Preview Shell' },
-	{ id: 'modals', label: 'Modals V2' },
-];
+interface MessageGroup {
+	id: string;
+	label: string;
+	title: string;
+	guide: string;
+	examples: ReadonlyArray<MessageExample>;
+}
 
-const THEMES: ReadonlyArray<{ id: DiscordTheme; label: string }> = [
-	{ id: 'dark', label: 'Dark' },
-	{ id: 'ash', label: 'Ash' },
-	{ id: 'darker', label: 'Darker' },
-	{ id: 'onyx', label: 'Onyx' },
-	{ id: 'light', label: 'Light' },
-];
+const MESSAGE_GROUPS = [
+	{
+		id: 'panels',
+		label: 'Bot panels',
+		title: 'Moderation & tickets',
+		guide: 'core/components-v2',
+		examples: [
+			{ id: 'showcase-example-1', time: '8:18 PM', components: MODERATION_ALERT },
+			{ id: 'ticket', time: '8:20 PM', components: TICKET },
+		],
+	},
+	{
+		id: 'layouts',
+		label: 'Layouts',
+		title: 'Containers & collapsibles',
+		guide: 'core/components-v2',
+		examples: [
+			{ id: 'help', time: '8:19 PM', components: HELP_CENTER },
+			{ id: 'collapsible', time: '8:22 PM', components: STANDALONE_COLLAPSIBLE },
+		],
+	},
+	{
+		id: 'controls',
+		label: 'Controls',
+		title: 'Buttons & menus',
+		guide: 'core/controls',
+		examples: [
+			{ id: 'notifications', time: '8:23 PM', components: notifications.components },
+			{
+				id: 'review',
+				time: '8:24 PM',
+				components: INCIDENT_REVIEW,
+				attachment: 'https://example.com/incident-report-0042.json',
+			},
+			{
+				id: 'routing',
+				time: '8:29 PM',
+				components: SELECTS_AND_SPOILER_FILE,
+				attachment: 'https://example.com/transcript.html',
+			},
+		],
+	},
+	{
+		id: 'media',
+		label: 'Media',
+		title: 'Thumbnails & galleries',
+		guide: 'core/media',
+		examples: [
+			{ id: 'sizes', time: '8:21 PM', components: THUMBNAIL_SIZES },
+			{ id: 'gallery', time: '8:30 PM', components: CONTAINER_VARIANTS },
+		],
+	},
+] as const satisfies ReadonlyArray<MessageGroup>;
+
+const SECTIONS = [
+	{ id: 'all', label: 'All sections' },
+	...MESSAGE_GROUPS,
+	{ id: 'shell', label: 'Chat' },
+	{ id: 'modals', label: 'Modals' },
+] as const;
+
+type ShowcaseSection = (typeof SECTIONS)[number]['id'];
 
 export interface ShowcaseGalleryProps {
 	baseUrl: string;
@@ -875,7 +928,8 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 	const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 	const [theme, setTheme] = useState<DiscordTheme>('dark');
 	const [sectionFilter, setSectionFilter] = useState<ShowcaseSection>('all');
-	const [events, setEvents] = useState<ReadonlyArray<string>>([]);
+	const gallery = useRef<HTMLDivElement>(null);
+	const { notify, toast } = useInteractionToast();
 	const [giveawayDismissed, setGiveawayDismissed] = useState(false);
 	const [primaryModalClosed, setPrimaryModalClosed] = useState(false);
 	const [contrastModalClosed, setContrastModalClosed] = useState(false);
@@ -898,9 +952,21 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		return () => URL.revokeObjectURL(url);
 	}, []);
 
-	const logEvent = (entry: string) => {
-		const timestamp = new Date().toLocaleTimeString('en-US');
-		setEvents((prev) => [`[${timestamp}] ${entry}`, ...prev].slice(0, 5));
+	useEffect(() => {
+		const requested = new URLSearchParams(window.location.search).get('section');
+		const section = SECTIONS.find((item) => item.id === requested);
+		if (section) setSectionFilter(section.id);
+	}, []);
+
+	const selectSection = (next: ShowcaseSection) => {
+		const url = new URL(window.location.href);
+		if (next === 'all') url.searchParams.delete('section');
+		else url.searchParams.set('section', next);
+		window.history.replaceState(window.history.state, '', url);
+		setSectionFilter(next);
+		if (gallery.current && gallery.current.getBoundingClientRect().top < 0) {
+			gallery.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+		}
 	};
 
 	const devTag: DiscordGuildTag = {
@@ -923,7 +989,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		ctaVariant: adoptedTag === 'DEV' ? 'secondary' : 'success',
 		onCtaClick: () => {
 			setAdoptedTag((prev) => (prev === 'DEV' ? null : 'DEV'));
-			logEvent('guildTag CTA clicked: DEV (CordKit Developers)');
+			notify('guildTag CTA clicked: DEV (CordKit Developers)');
 		},
 	};
 
@@ -933,7 +999,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		ctaVariant: adoptedTag === 'NODE' ? 'secondary' : 'success',
 		onCtaClick: () => {
 			setAdoptedTag((prev) => (prev === 'NODE' ? null : 'NODE'));
-			logEvent('guildTag CTA clicked: NODE (Node.js)');
+			notify('guildTag CTA clicked: NODE (Node.js)');
 		},
 	};
 
@@ -949,8 +1015,8 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		supportsCommands: true,
 		mutualServers: '6 Mutual Servers',
 		actionLabel: '+ Add App',
-		onActionClick: () => logEvent('userPopout CTA clicked: + Add App (RelayBot)'),
-		onMessageSubmit: (msg) => logEvent(`DM sent to @RelayBot: "${msg}"`),
+		onActionClick: () => notify('userPopout CTA clicked: + Add App (RelayBot)'),
+		onMessageSubmit: (msg) => notify(`Preview DM to @RelayBot: "${msg}"`),
 		activity: { header: 'Watching', emoji: '🤖', text: '1 shard • uptime 14m' },
 		messagePlaceholder: 'Message @RelayBot',
 		status: 'online',
@@ -969,7 +1035,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		bio: 'Building clean Components V2 previews and moderation dashboards.',
 		status: 'dnd',
 		memberSince: 'May 4, 2021',
-		onMessageSubmit: (msg) => logEvent(`DM sent to @alex_dev: "${msg}"`),
+		onMessageSubmit: (msg) => notify(`Preview DM to @alex_dev: "${msg}"`),
 		roles: [
 			{ name: 'Maintainer', color: '#ed4245' },
 			{ name: 'Core Team', color: '#3498db' },
@@ -986,12 +1052,12 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		bio: 'Community member opening a support ticket.',
 		status: 'online',
 		memberSince: 'Aug 18, 2024',
-		onMessageSubmit: (msg) => logEvent(`DM sent to @taylor: "${msg}"`),
+		onMessageSubmit: (msg) => notify(`Preview DM to @taylor: "${msg}"`),
 		roles: [{ name: 'Member', color: '#57f287' }],
 	};
 
 	const handleInteraction = (event: ComponentInteractionEvent) => {
-		logEvent(
+		notify(
 			event.customId !== undefined
 				? `type=${event.component.type} custom_id="${event.customId}"`
 				: `type=${event.component.type} (link/action)`,
@@ -999,219 +1065,85 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 	};
 
 	const handleMentionClick = (event: MentionClickEvent) => {
-		logEvent(`mention(${event.type}) label="${event.label}"`);
+		notify(`mention(${event.type}) label="${event.label}"`);
 	};
 
-	const showV2 = sectionFilter === 'all' || sectionFilter === 'v2';
+	const groups: ReadonlyArray<MessageGroup> = MESSAGE_GROUPS.filter(
+		(group) => sectionFilter === 'all' || group.id === sectionFilter,
+	);
 	const showShell = sectionFilter === 'all' || sectionFilter === 'shell';
 	const showModals = sectionFilter === 'all' || sectionFilter === 'modals';
 
 	return (
-		<div className="ck-showcase">
-			<div className="ck-playground-toolbar">
-				<div className="ck-playground-group">
-					<span className="ck-playground-label">Section</span>
-					{SECTIONS.map((item) => (
-						<button
-							className={
-								sectionFilter === item.id ? 'ck-pill-btn ck-pill-btn-active' : 'ck-pill-btn'
-							}
-							key={item.id}
-							onClick={() => setSectionFilter(item.id)}
-							type="button"
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-				<div className="ck-playground-group">
-					<span className="ck-playground-label">Theme</span>
-					{THEMES.map((item) => (
-						<button
-							className={theme === item.id ? 'ck-pill-btn ck-pill-btn-active' : 'ck-pill-btn'}
-							key={item.id}
-							onClick={() => setTheme(item.id)}
-							type="button"
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-			</div>
+		<div className="ck-showcase" ref={gallery}>
+			<PreviewToolbar
+				label="Section"
+				onChange={selectSection}
+				onThemeChange={setTheme}
+				options={SECTIONS}
+				theme={theme}
+				value={sectionFilter}
+			/>
 
-			{events.length > 0 && (
-				<div className="ck-showcase-log">
-					<strong>Recent interactions</strong>
-					<pre>{events.join('\n')}</pre>
-				</div>
-			)}
+			{toast}
 
-			{showV2 && (
-				<div className="ck-stage" style={{ margin: 0 }}>
+			{groups.map((group) => (
+				<section className="ck-stage" key={group.id}>
 					<div className="ck-stage-bar">
-						<span className="ck-stage-title">Components V2 - Full Catalog (Examples 1 - 8)</span>
+						<h2 className="ck-stage-title">{group.title}</h2>
+						<a
+							aria-label={`${group.title} guide`}
+							className="ck-guide"
+							href={`${normalizedBase}${group.guide}/`}
+						>
+							Guide
+						</a>
+					</div>
+					<div className="ck-stage-body">
+						<DiscordMessages theme={theme}>
+							{group.examples.map((example) => (
+								<DiscordMessage
+									author="RelayBot"
+									authorProfile={botProfile}
+									avatar={BOT_AVATAR}
+									bot
+									botBadgeLabel="APP"
+									key={example.id}
+									messageId={example.id}
+									roleColor="#3498db"
+									timestamp={example.time}
+									verified
+								>
+									<DiscordComponents
+										components={example.components}
+										onInteraction={handleInteraction}
+										onMentionClick={handleMentionClick}
+										resolveAttachmentUrl={() => example.attachment}
+										resolveMention={resolveDemoMention}
+										theme={theme}
+									/>
+								</DiscordMessage>
+							))}
+						</DiscordMessages>
+					</div>
+				</section>
+			))}
+
+			{showShell && (
+				<div className="ck-stage">
+					<div className="ck-stage-bar">
+						<h2 className="ck-stage-title">Chat & threads</h2>
+						<a
+							aria-label="Preview shell guide"
+							className="ck-guide"
+							href={`${normalizedBase}react/preview-shell/`}
+						>
+							Guide
+						</a>
 					</div>
 					<div className="ck-stage-body">
 						<DiscordMessages theme={theme}>
 							<DiscordDateDivider>December 23, 2026</DiscordDateDivider>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								messageId="showcase-example-1"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:18 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_1_MODERATION_ALERT}
-									onInteraction={handleInteraction}
-									onMentionClick={handleMentionClick}
-									resolveMention={resolveDemoMention}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:19 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_2_HELP_CENTER}
-									onInteraction={handleInteraction}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:20 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_3_TICKET}
-									onInteraction={handleInteraction}
-									onMentionClick={handleMentionClick}
-									resolveMention={resolveDemoMention}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:21 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_4_THUMBNAIL_SIZES}
-									onInteraction={handleInteraction}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:22 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_5_STANDALONE_COLLAPSIBLE}
-									onInteraction={handleInteraction}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:24 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_6_FULL_SHOWCASE}
-									onInteraction={handleInteraction}
-									resolveAttachmentUrl={() => 'https://example.com/incident-report-0042.json'}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:29 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_8_SELECTS_AND_SPOILER_FILE}
-									onInteraction={handleInteraction}
-									resolveAttachmentUrl={() => 'https://example.com/transcript.html'}
-									theme={theme}
-								/>
-							</DiscordMessage>
-
-							<DiscordMessage
-								author="RelayBot"
-								authorProfile={botProfile}
-								avatar={BOT_AVATAR}
-								bot
-								botBadgeLabel="APP"
-								roleColor="#3498db"
-								timestamp="12/23/2026 8:30 PM"
-								verified
-							>
-								<DiscordComponents
-									components={EXAMPLE_9_CONTAINER_VARIANTS}
-									onInteraction={handleInteraction}
-									theme={theme}
-								/>
-							</DiscordMessage>
-						</DiscordMessages>
-					</div>
-				</div>
-			)}
-
-			{showShell && (
-				<div className="ck-stage" style={{ margin: 0 }}>
-					<div className="ck-stage-bar">
-						<span className="ck-stage-title">
-							Extended Preview Shell - Ephemeral, Server Tags, Voice, Replies, Threads, Polls &amp;
-							Embeds
-						</span>
-					</div>
-					<div className="ck-stage-body">
-						<DiscordMessages theme={theme}>
 							<DiscordSystemMessage
 								author="Alex"
 								authorProfile={maintainerProfile}
@@ -1253,7 +1185,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 									ephemeralNotice="Only you can see this"
 									onDismiss={() => {
 										setGiveawayDismissed(true);
-										logEvent('dismissed ephemeral message: /giveaway start');
+										notify('dismissed ephemeral message: /giveaway start');
 									}}
 									roleColor="#3498db"
 									timestamp="8:33 PM"
@@ -1288,16 +1220,16 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								roleColor="#ed4245"
 								timestamp="8:35 PM"
 							>
-								{showV2 && (
+								{sectionFilter === 'all' && (
 									<DiscordReply
 										author="RelayBot"
 										authorProfile={botProfile}
 										avatar={BOT_AVATAR}
-										onJumpToMessage={(id) => logEvent(`reply jumped to "${id}"`)}
+										onJumpToMessage={(id) => notify(`reply jumped to "${id}"`)}
 										roleColor="#3498db"
 										targetMessageId="showcase-example-1"
 									>
-										[Example 1] SafetyGuard: Phishing Link Blocked (click to jump &amp; highlight)
+										Phishing link blocked (jump to alert)
 									</DiscordReply>
 								)}
 								<DiscordForwardedMessage
@@ -1309,7 +1241,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								<DiscordVoiceMessage
 									duration="0:04"
 									onPlayStateChange={(playing) =>
-										logEvent(`voice message ${playing ? 'playing' : 'paused'}`)
+										notify(`voice message ${playing ? 'playing' : 'paused'}`)
 									}
 									{...(demoVoiceSrc !== undefined && { src: demoVoiceSrc })}
 									title="Showcase chime voice message"
@@ -1342,7 +1274,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 									messageCount="3 messages"
 									name="Components V2 Discussion"
 									onOpenChange={(open) =>
-										logEvent(`thread "Components V2 Discussion" ${open ? 'opened' : 'closed'}`)
+										notify(`thread "Components V2 Discussion" ${open ? 'opened' : 'closed'}`)
 									}
 									timestamp="2m ago"
 								>
@@ -1415,7 +1347,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 									authorProfile={maintainerProfile}
 									avatar={USER_AVATAR}
 									guildTag={devTag}
-									onJumpToMessage={(id) => logEvent(`reply jumped to "${id}"`)}
+									onJumpToMessage={(id) => notify(`reply jumped to "${id}"`)}
 									roleColor="#ed4245"
 									targetMessageId="showcase-alex-msg"
 								>
@@ -1472,12 +1404,16 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 			)}
 
 			{showModals && (
-				<div className="ck-stage" style={{ margin: 0 }}>
+				<div className="ck-stage">
 					<div className="ck-stage-bar">
-						<span className="ck-stage-title">
-							Modals V2 - Side-by-Side Theme Comparison (ColorPicker, RadioGroup, FileUpload,
-							Checkbox)
-						</span>
+						<h2 className="ck-stage-title">Modal forms</h2>
+						<a
+							aria-label="Modal forms guide"
+							className="ck-guide"
+							href={`${normalizedBase}core/modals-v2/`}
+						>
+							Guide
+						</a>
 					</div>
 					<div className="ck-stage-body ck-showcase-modals">
 						{primaryModalClosed ? (
@@ -1486,7 +1422,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								onClick={() => setPrimaryModalClosed(false)}
 								type="button"
 							>
-								Reopen Panel Configurator Modal
+								Reopen panel settings
 							</button>
 						) : (
 							<DiscordModal
@@ -1495,16 +1431,16 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								cancelLabel="Cancel"
 								onCancel={() => {
 									setPrimaryModalClosed(true);
-									logEvent('modal cancelled: Panel Configurator');
+									notify('modal cancelled: Panel settings');
 								}}
 								onClose={() => {
 									setPrimaryModalClosed(true);
-									logEvent('modal closed: Panel Configurator');
+									notify('modal closed: Panel settings');
 								}}
-								onSubmit={() => logEvent('modal submitted: Panel Configurator')}
+								onSubmit={() => notify('modal submitted: Panel settings')}
 								submitLabel="Submit"
 								theme={theme}
-								title="Panel Configurator (active theme)"
+								title="Panel settings"
 							>
 								<DiscordModalComponents components={FULL_MODAL_COMPONENTS} theme={theme} />
 							</DiscordModal>
@@ -1515,7 +1451,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								onClick={() => setContrastModalClosed(false)}
 								type="button"
 							>
-								Reopen Contrast Preview Modal
+								Reopen contrast preview
 							</button>
 						) : (
 							<DiscordModal
@@ -1524,13 +1460,13 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								cancelLabel="Cancel"
 								onCancel={() => {
 									setContrastModalClosed(true);
-									logEvent('modal cancelled: Contrast Preview');
+									notify('modal cancelled: Contrast Preview');
 								}}
 								onClose={() => {
 									setContrastModalClosed(true);
-									logEvent('modal closed: Contrast Preview');
+									notify('modal closed: Contrast Preview');
 								}}
-								onSubmit={() => logEvent('modal submitted: Contrast Preview')}
+								onSubmit={() => notify('modal submitted: Contrast Preview')}
 								submitLabel="Submit"
 								theme={theme === 'light' ? 'dark' : 'light'}
 								title={theme === 'light' ? 'Contrast Preview: Dark' : 'Contrast Preview: Light'}

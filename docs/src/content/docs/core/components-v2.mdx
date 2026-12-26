@@ -11,7 +11,15 @@ import { ComponentsV2LiveDemo } from '../../../components/LiveDemos';
 
 <ComponentsV2LiveDemo client:visible />
 
+## Choose a builder
+
+- Start with a [button or select menu](../controls/) to collect a choice.
+- Combine [thumbnails, galleries and files](../media/) to share assets.
+- Compare [container and collapsible layouts](../../showcase/?section=layouts) in the showcase.
+
 ## Supported message builders
+
+<div class="ck-reference-table">
 
 | Builder | Discord `ComponentType` | Notes |
 | --- | --- | --- |
@@ -27,6 +35,8 @@ import { ComponentsV2LiveDemo } from '../../../components/LiveDemos';
 | `actionRow()` | `1` (`ActionRow`) | Up to 5 buttons/overflow menus, or 1 select menu |
 | `button()` | `2` (`Button`) | `Primary`, `Secondary`, `Success`, `Danger`, `Link` (`http:`, `https:`, `discord:`), `Premium` |
 | `stringSelect()`, `userSelect()`, `roleSelect()`, `mentionableSelect()`, `channelSelect()` | `3`, `5`, `6`, `7`, `8` | Full select menu builders with `default_values`, `min_values`, `max_values` |
+
+</div>
 
 ## Full message example
 
@@ -120,6 +130,8 @@ export const messagePayload = componentsV2Message([
 
 Discord supports 5 explicit thumbnail size presets inside `Section#accessory`:
 
+<div class="ck-reference-table ck-size-table">
+
 | Enum value | Numeric ID | Rendered dimensions |
 | --- | --- | --- |
 | `ThumbnailSize.LargeResponsive` | `0` | 85x85 (scales to 60x60 on narrow viewports) |
@@ -127,3 +139,5 @@ Discord supports 5 explicit thumbnail size presets inside `Section#accessory`:
 | `ThumbnailSize.MediumResponsive` | `2` | 60x60 (scales to 40x40 on narrow viewports) |
 | `ThumbnailSize.Medium` | `3` | Fixed 60x60 |
 | `ThumbnailSize.Small` | `4` | Fixed 40x40 |
+
+</div>
