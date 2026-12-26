@@ -14,10 +14,12 @@
 		"@astrojs/starlight": "^0.43.4",
 		"@cordkit/core": "workspace:*",
 		"@cordkit/react": "workspace:*",
+		"@dressed/react": "^2.1.0-canary.3",
 		"@fontsource/jetbrains-mono": "^6.0.0",
 		"@fontsource/plus-jakarta-sans": "^6.0.0",
 		"@fontsource/space-grotesk": "^6.0.0",
 		"astro": "^7.5.3",
+		"dressed": "^2.1.0-rc.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"
 	}

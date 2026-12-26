@@ -13,6 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'CordKit',
+			routeMiddleware: './src/routeData.tsx',
 			description:
 				'Discord Components V2 toolkit for TypeScript & React. Type-safe builders, runtime validators, interactive previews, Modals V2, and RSC support.',
 			logo: {
