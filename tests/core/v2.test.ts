@@ -223,23 +223,24 @@ describe('Components V2 builders and discord-api-types compatibility', () => {
 	});
 
 	it('builds and validates Component Embeds (EmbedType.Components)', () => {
-		const embed = componentEmbed({
-			type: ComponentType.Container,
-			accent_color: 0x57f287,
-			components: [
-				section({
-					components: [textDisplay('## Release Notes')],
-					accessory: button({
-						style: ButtonStyle.Link,
-						url: 'https://example.com/changelog',
-						label: 'Read more',
+		const embed = componentEmbed(
+			container({
+				accentColor: 0x22d3ee,
+				components: [
+					section({
+						components: [textDisplay('## Release Notes')],
+						accessory: button({
+							style: ButtonStyle.Link,
+							url: 'https://example.com/changelog',
+							label: 'Read more',
+						}),
 					}),
-				}),
-				mediaGallery({
-					items: [{ media: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' } }],
-				}),
-			],
-		});
+					mediaGallery({
+						items: [{ media: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' } }],
+					}),
+				],
+			}),
+		);
 
 		const apiEmbed = embed as unknown as APIComponentEmbed;
 		expect(apiEmbed.component.type).toBe(ComponentType.Container);
@@ -381,5 +382,22 @@ describe('Components V2 validation edge cases', () => {
 
 		const result = validateComponentEmbed(invalidEmbed);
 		expect(result.success).toBe(false);
+	});
+
+	it('rejects ComponentEmbed payloads exceeding 3,000 serialized UTF-8 bytes', () => {
+		const oversizedEmbed = componentEmbed(
+			container({
+				accentColor: 0x22d3ee,
+				components: [textDisplay('x'.repeat(2_980))],
+			}),
+		);
+
+		const result = validateComponentEmbed(oversizedEmbed);
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(
+				result.issues.some((issue) => issue.code === ValidationIssueCode.PayloadSizeExceeded),
+			).toBe(true);
+		}
 	});
 });

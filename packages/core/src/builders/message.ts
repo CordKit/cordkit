@@ -7,6 +7,11 @@ import type {
 	CollapsibleComponent,
 	CollapsibleItem,
 	CollapsibleItemChild,
+	ComponentEmbedActionRowComponent,
+	ComponentEmbedButton,
+	ComponentEmbedContainerChild,
+	ComponentEmbedContainerComponent,
+	ComponentEmbedSectionComponent,
 	ContainerChild,
 	ContainerComponent,
 	FileComponent,
@@ -27,6 +32,10 @@ export interface ActionRowBuilderOptions {
 	id?: number;
 }
 
+export function actionRow(
+	components: ReadonlyArray<ComponentEmbedButton>,
+	options?: ActionRowBuilderOptions,
+): ComponentEmbedActionRowComponent;
 export function actionRow(
 	components: ReadonlyArray<ActionRowButtonItem>,
 	options?: ActionRowBuilderOptions,
@@ -74,12 +83,22 @@ export function textDisplay(
 	};
 }
 
+export interface ComponentEmbedSectionBuilderOptions {
+	components: ReadonlyArray<SectionChild>;
+	accessory: ComponentEmbedButton | ThumbnailComponent;
+	id?: number;
+}
+
 export interface SectionBuilderOptions {
 	components: ReadonlyArray<SectionChild>;
 	accessory: SectionAccessory;
 	id?: number;
 }
 
+export function section(
+	options: ComponentEmbedSectionBuilderOptions,
+): ComponentEmbedSectionComponent;
+export function section(options: SectionBuilderOptions): SectionComponent;
 export function section(options: SectionBuilderOptions): SectionComponent {
 	return {
 		type: ComponentType.Section,
@@ -184,6 +203,13 @@ export function collapsible(options: CollapsibleBuilderOptions): CollapsibleComp
 	};
 }
 
+export interface ComponentEmbedContainerBuilderOptions {
+	components: ReadonlyArray<ComponentEmbedContainerChild>;
+	id?: number;
+	accentColor?: number | null;
+	spoiler?: boolean;
+}
+
 export interface ContainerBuilderOptions {
 	components: ReadonlyArray<ContainerChild>;
 	id?: number;
@@ -191,6 +217,10 @@ export interface ContainerBuilderOptions {
 	spoiler?: boolean;
 }
 
+export function container(
+	options: ComponentEmbedContainerBuilderOptions,
+): ComponentEmbedContainerComponent;
+export function container(options: ContainerBuilderOptions): ContainerComponent;
 export function container(options: ContainerBuilderOptions): ContainerComponent {
 	return {
 		type: ComponentType.Container,

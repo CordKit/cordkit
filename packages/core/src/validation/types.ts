@@ -3,6 +3,7 @@ export const ValidationIssueCode = {
 	InvalidParent: 'INVALID_PARENT',
 	ComponentCountExceeded: 'COMPONENT_COUNT_EXCEEDED',
 	TextLengthExceeded: 'TEXT_LENGTH_EXCEEDED',
+	PayloadSizeExceeded: 'PAYLOAD_SIZE_EXCEEDED',
 	InvalidComponentId: 'INVALID_COMPONENT_ID',
 	DuplicateComponentId: 'DUPLICATE_COMPONENT_ID',
 	InvalidCustomId: 'INVALID_CUSTOM_ID',

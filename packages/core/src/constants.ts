@@ -108,3 +108,5 @@ export const MessageFlag = {
 export type MessageFlag = (typeof MessageFlag)[keyof typeof MessageFlag];
 export const MessageFlags = MessageFlag;
 export const IS_COMPONENTS_V2 = MessageFlag.IsComponentsV2;
+
+export const COMPONENT_EMBED_MAX_BYTES = 3_000;

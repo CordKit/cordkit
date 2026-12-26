@@ -1,4 +1,10 @@
-import { ButtonStyle, ComponentType, SeparatorSpacing, ThumbnailSize } from '../constants';
+import {
+	ButtonStyle,
+	COMPONENT_EMBED_MAX_BYTES,
+	ComponentType,
+	SeparatorSpacing,
+	ThumbnailSize,
+} from '../constants';
 import type {
 	ActionRowChild,
 	ActionRowComponent,
@@ -152,6 +158,15 @@ export function validateComponentEmbed(payload: ComponentEmbedPayload): Validati
 			ValidationIssueCode.TextLengthExceeded,
 			'component',
 			`Total TextDisplay content across a component embed cannot exceed 4,000 characters; received ${state.textDisplayLength}.`,
+		);
+	}
+	const payloadBytes = new TextEncoder().encode(JSON.stringify(payload)).byteLength;
+	if (payloadBytes > COMPONENT_EMBED_MAX_BYTES) {
+		addIssue(
+			state,
+			ValidationIssueCode.PayloadSizeExceeded,
+			'component',
+			`Component embed JSON payload cannot exceed ${COMPONENT_EMBED_MAX_BYTES.toLocaleString('en-US')} bytes; received ${payloadBytes.toLocaleString('en-US')} bytes.`,
 		);
 	}
 	return state.issues.length === 0 ? { success: true } : { success: false, issues: state.issues };

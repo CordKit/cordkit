@@ -43,9 +43,9 @@ For modals, call `validateModalComponents()` or `assertValidModalComponents()`.
 - **Link URLs:** `Button` (`ButtonStyle.Link`) and `MenuActionItem` (`MenuActionItemStyle.Link`) allow `http://`, `https://`, and `discord://` protocols and reject `javascript:` or control characters.
 - **`MediaGallery`:** 1-10 items with validated `http(s)://` or `attachment://` media URLs.
 
-## Component Embeds (`EmbedType.Components`)
+## Component Embeds (`EmbedType.Components` & Link Previews)
 
-Build and validate `EmbedType.Components` link preview embeds using `componentEmbed()`, `validateComponentEmbed()`, and `assertValidComponentEmbed()`:
+Build and validate Discord Link Component Embeds (`<script id="discord:component-embed" type="application/json">`) using `componentEmbed()`, `validateComponentEmbed()`, and `assertValidComponentEmbed()`:
 
 ```ts
 import {
@@ -54,33 +54,46 @@ import {
 	ButtonStyle,
 	componentEmbed,
 	container,
+	section,
+	separator,
 	textDisplay,
+	thumbnail,
 	validateComponentEmbed,
 } from '@cordkit/core';
 
-const embed = componentEmbed({
-	url: 'https://example.com/release',
-	components: [
-		container({
-			accentColor: 0x57f287,
-			components: [
-				textDisplay('## Release v0.1.0'),
-				actionRow([
-					button({
-						style: ButtonStyle.Link,
-						url: 'https://example.com/release',
-						label: 'Read release notes',
-					}),
-				]),
-			],
-		}),
-	],
-});
+const embed = componentEmbed(
+	container({
+		accentColor: 0x22d3ee,
+		components: [
+			section({
+				components: [
+					textDisplay('-# CordKit\n## Release Notes\nZero-dependency Components V2 builders.'),
+				],
+				accessory: thumbnail({
+					media: { url: 'https://cordkit.github.io/logo.png' },
+					description: 'CordKit logo',
+				}),
+			}),
+			separator(),
+			actionRow([
+				button({
+					style: ButtonStyle.Link,
+					url: 'https://cordkit.github.io/reference/changelog/',
+					label: 'Read release notes',
+				}),
+			]),
+		],
+	}),
+);
 
 const result = validateComponentEmbed(embed);
 ```
 
-Note that `ComponentEmbed` enforces link-only buttons (interactive `custom_id` buttons are rejected during validation).
+`validateComponentEmbed()` enforces all Discord Link Component Embed constraints:
+
+- Single top-level `Container` with valid `accent_color` (`0x000000`-`0xffffff`).
+- Link-only buttons (`ButtonStyle.Link`) - interactive `custom_id` buttons are rejected.
+- Maximum **3,000 serialized UTF-8 bytes** (`COMPONENT_EMBED_MAX_BYTES`, reported as `PAYLOAD_SIZE_EXCEEDED`).
 
 ## Runtime-safe React rendering
 

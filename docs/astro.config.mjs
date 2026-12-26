@@ -31,6 +31,7 @@ export default defineConfig({
 				Header: './src/components/Header.astro',
 				Footer: './src/components/Footer.astro',
 			},
+			routeMiddleware: './src/routeData.ts',
 			social: [
 				{
 					icon: 'github',
