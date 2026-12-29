@@ -63,6 +63,7 @@ const result = validateMessageComponents(payload.components);
 - **Message builders**: `container`, `section`, `textDisplay`, `thumbnail` (with `ThumbnailSize`), `mediaGallery`, `file`, `separator`, `collapsible`, `collapsibleItem`, `actionRow`, `button`, `overflowMenu`, `overflowMenuGroup`, `menuActionItem`, `stringSelect`, `userSelect`, `roleSelect`, `mentionableSelect`, `channelSelect`.
 - **Modal builders**: `createModal`, `label`, `textInput`, `fileUpload`, `radioGroup`, `checkboxGroup`, `checkbox`, `colorPicker`, modal select menus, and `textDisplay`.
 - **Component Embeds**: `componentEmbed()`, `validateComponentEmbed()`, `assertValidComponentEmbed()`, and `COMPONENT_EMBED_MAX_BYTES` (3,000-byte Link Component Embed check).
+- **Custom themes**: `defineTheme()`, `themeContrast()`, `themeName()`, and `themeVariables()` shared across `@cordkit/react`, `@cordkit/web`, and `@cordkit/transcripts`.
 - **Structured validation**: `validateMessageComponents`, `assertValidMessageComponents`, `validateModalComponents`, `assertValidModalComponents` throwing `ComponentValidationError` with exact issue codes and paths.
 
 ## License

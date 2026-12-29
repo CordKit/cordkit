@@ -1,18 +1,27 @@
 import type { ComponentEmbedPayload, MessageComponent, ModalComponent } from '../types';
 import { ComponentValidationError } from './error';
-import { validateComponentEmbed, validateMessageComponents } from './message';
+import {
+	type ValidateMessageComponentsOptions,
+	validateComponentEmbed,
+	validateMessageComponents,
+} from './message';
 import { validateModalComponents } from './modal';
 
 export { ComponentValidationError } from './error';
-export { validateComponentEmbed, validateMessageComponents } from './message';
+export {
+	type ValidateMessageComponentsOptions,
+	validateComponentEmbed,
+	validateMessageComponents,
+} from './message';
 export { validateModalComponents } from './modal';
 export type { ValidationIssue, ValidationResult } from './types';
 export { ValidationIssueCode } from './types';
 
 export function assertValidMessageComponents(
 	components: ReadonlyArray<MessageComponent>,
+	options?: ValidateMessageComponentsOptions,
 ): asserts components is ReadonlyArray<MessageComponent> {
-	const result = validateMessageComponents(components);
+	const result = validateMessageComponents(components, options);
 	if (!result.success) throw new ComponentValidationError(result.issues);
 }
 

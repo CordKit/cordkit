@@ -32,12 +32,45 @@ import {
 } from './shared';
 import { ValidationIssueCode, type ValidationResult } from './types';
 
+export interface ValidateMessageComponentsOptions {
+	/**
+	 * Whether the message uses `MessageFlags.IsComponentsV2` (`1 << 15`).
+	 * Set to `false` to validate classic messages (max 5 Action Rows containing only buttons or selects).
+	 * @default true
+	 */
+	componentsV2?: boolean;
+}
+
 export function validateMessageComponents(
 	components: ReadonlyArray<MessageComponent>,
+	options?: ValidateMessageComponentsOptions,
 ): ValidationResult {
+	const componentsV2 = options?.componentsV2 ?? true;
 	const state = createValidationState();
+	if (!componentsV2 && components.length > 5) {
+		addIssue(
+			state,
+			ValidationIssueCode.InvalidArrayLength,
+			'components',
+			`Classic messages allow at most 5 Action Rows; received ${components.length}.`,
+		);
+	}
 	for (const [index, component] of components.entries()) {
-		visitMessageComponent(component, `components[${index}]`, state, 'message');
+		const path = `components[${index}]`;
+		if (!componentsV2) {
+			visitComponentBase(component, path, state);
+			if (component.type !== ComponentType.ActionRow) {
+				invalidParent(
+					path,
+					state,
+					'Only Action Rows are allowed at the top level of classic messages (set flags: 32768 for Components V2).',
+				);
+			} else {
+				validateActionRow(component, path, state, false);
+			}
+			continue;
+		}
+		visitMessageComponent(component, path, state, 'message');
 	}
 	if (state.componentCount > 40) {
 		addIssue(
@@ -230,6 +263,7 @@ function validateActionRow(
 	component: ActionRowComponent,
 	path: string,
 	state: ValidationState,
+	componentsV2 = true,
 ): void {
 	validateArrayLength(component.components.length, 1, 5, `${path}.components`, state);
 	const first = component.components[0];
@@ -254,7 +288,7 @@ function validateActionRow(
 				'Buttons/overflow menus and selects cannot be mixed in one Action Row.',
 			);
 		}
-		validateActionRowChild(child, childPath, state);
+		validateActionRowChild(child, childPath, state, componentsV2);
 	}
 }
 
@@ -262,17 +296,24 @@ function validateActionRowChild(
 	component: ActionRowChild,
 	path: string,
 	state: ValidationState,
+	componentsV2 = true,
 ): void {
 	if (component.type === ComponentType.Button) validateButton(component, path, state);
-	else if (component.type === ComponentType.OverflowMenu)
-		validateOverflowMenu(component, path, state);
-	else if ([3, 5, 6, 7, 8].includes(component.type))
+	else if (component.type === ComponentType.OverflowMenu) {
+		if (!componentsV2) {
+			invalidParent(path, state, 'OverflowMenu requires Components V2 (flags: 32768).');
+		} else {
+			validateOverflowMenu(component, path, state);
+		}
+	} else if ([3, 5, 6, 7, 8].includes(component.type))
 		validateSelect(component, path, state, 'message');
 	else
 		invalidParent(
 			path,
 			state,
-			'Only buttons, overflow menus, or message selects are allowed in an Action Row.',
+			componentsV2
+				? 'Only buttons, overflow menus, or message selects are allowed in an Action Row.'
+				: 'Only buttons or message selects are allowed in a classic Action Row.',
 		);
 }
 

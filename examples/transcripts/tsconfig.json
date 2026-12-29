@@ -1,0 +1,10 @@
+{
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"composite": true,
+		"declaration": true,
+		"jsx": "react-jsx",
+		"types": ["node"]
+	},
+	"include": ["*.ts", "*.tsx"]
+}

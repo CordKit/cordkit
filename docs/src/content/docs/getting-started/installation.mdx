@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install @cordkit/core and @cordkit/react with Bun, npm, pnpm, or Yarn.
+description: Choose CordKit packages for Discord payloads, React, Web Components and HTML transcripts.
 ---
 
 import { InstallTabs } from '../../../components/LiveDemos';
@@ -9,6 +9,12 @@ Choose the packages your project needs.
 
 - **`@cordkit/core`** builds and validates Discord messages and modals. It has zero runtime dependencies.
 - **`@cordkit/react`** adds JSX serialization, interactive previews and styles. It uses `@cordkit/core` and requires React 18 or later.
+- [@cordkit/web](../../web/) provides a Web Component for HTML, Vue, Svelte and Astro. Its optional editor includes JSON validation and presets.
+- [@cordkit/transcripts](../../transcripts/) exports channel history to standalone HTML from Node.js or Bun.
+
+[CordKit Studio](../../studio/) runs in the browser without an npm installation.
+
+All four packages use the default npm tag `latest`.
 
 ## Install packages
 

@@ -1,5 +1,7 @@
 import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
+import svelte from '@astrojs/svelte';
+import vue from '@astrojs/vue';
 import { defineConfig } from 'astro/config';
 
 const site = process.env.SITE_URL || 'https://cordkit.github.io';
@@ -83,6 +85,14 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Web',
+					items: [{ label: 'Web Component and editor', slug: 'web' }],
+				},
+				{
+					label: 'Transcripts',
+					items: [{ label: 'HTML archives and demo', slug: 'transcripts' }],
+				},
+				{
 					label: 'Interactive',
 					items: [
 						{ label: 'Live Playground', slug: 'playground' },
@@ -96,5 +106,7 @@ export default defineConfig({
 			],
 		}),
 		react(),
+		svelte(),
+		vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'cordkit-preview' } } }),
 	],
 });

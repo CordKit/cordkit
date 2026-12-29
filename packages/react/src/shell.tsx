@@ -1,3 +1,4 @@
+import { type ThemeInput, themeName, themeVariables } from '@cordkit/core';
 import {
 	type ButtonHTMLAttributes,
 	Children,
@@ -62,13 +63,18 @@ function classes(...values: ReadonlyArray<string | false | undefined>): string {
 }
 
 export interface DiscordMessagesProps extends HTMLAttributes<HTMLDivElement> {
-	theme?: DiscordTheme;
+	theme?: ThemeInput;
 	children: ReactNode;
 }
 
 export function DiscordMessages({ children, className, theme, ...props }: DiscordMessagesProps) {
 	return (
-		<div {...props} className={classes('zdc-root', 'zdc-messages', className)} data-theme={theme}>
+		<div
+			{...props}
+			className={classes('zdc-root', 'zdc-messages', className)}
+			data-theme={themeName(theme)}
+			style={{ ...props.style, ...themeVariables(theme) }}
+		>
 			{children}
 		</div>
 	);
@@ -86,7 +92,7 @@ export interface DiscordModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 	onClose?: () => void;
 	onCancel?: () => void;
 	onSubmit?: () => void;
-	theme?: DiscordTheme;
+	theme?: ThemeInput;
 	children: ReactNode;
 }
 
@@ -123,7 +129,8 @@ export function DiscordModal({
 			{...props}
 			aria-label={typeof title === 'string' ? title : 'Discord modal'}
 			className={classes('zdc-root', 'zdc-modal', className)}
-			data-theme={theme}
+			data-theme={themeName(theme)}
+			style={{ ...props.style, ...themeVariables(theme) }}
 			role="dialog"
 		>
 			<header className="zdc-modal-header">
@@ -190,7 +197,18 @@ export function DiscordDateDivider({ children, className, ...props }: DiscordDat
 	);
 }
 
-export type DiscordSystemMessageType = 'join' | 'pin' | 'boost' | 'thread' | 'call';
+export type DiscordSystemMessageType =
+	| 'join'
+	| 'pin'
+	| 'boost'
+	| 'thread'
+	| 'call'
+	| 'leave'
+	| 'channel'
+	| 'stage'
+	| 'moderation'
+	| 'poll'
+	| 'notice';
 
 export interface DiscordSystemMessageProps extends HTMLAttributes<HTMLDivElement> {
 	type?: DiscordSystemMessageType;
@@ -200,6 +218,7 @@ export interface DiscordSystemMessageProps extends HTMLAttributes<HTMLDivElement
 	roleColor?: string;
 	timestamp?: TimestampValue;
 	timestampFormat?: TimestampFormatOptions;
+	timestampTitle?: string;
 	children: ReactNode;
 }
 
@@ -209,6 +228,12 @@ const SYSTEM_ICONS: Record<DiscordSystemMessageType, string> = {
 	boost: '✦',
 	thread: '🧵',
 	call: '📞',
+	leave: '←',
+	channel: '#',
+	stage: '🎙',
+	moderation: '🛡',
+	poll: '▥',
+	notice: 'ⓘ',
 };
 
 export function DiscordSystemMessage({
@@ -219,6 +244,7 @@ export function DiscordSystemMessage({
 	roleColor,
 	timestamp,
 	timestampFormat,
+	timestampTitle,
 	children,
 	className,
 	...props
@@ -258,7 +284,9 @@ export function DiscordSystemMessage({
 				{children}
 			</span>
 			{formattedTimestamp !== undefined && formattedTimestamp.length > 0 && (
-				<time className="zdc-system-time">{formattedTimestamp}</time>
+				<time className="zdc-system-time" title={timestampTitle}>
+					{formattedTimestamp}
+				</time>
 			)}
 		</div>
 	);
@@ -304,8 +332,9 @@ export function DiscordForwardedMessage({
 }
 
 export interface DiscordPollAnswer {
+	id?: string | number;
 	text: string;
-	emoji?: string;
+	emoji?: ReactNode;
 	votes: number;
 	selected?: boolean;
 }
@@ -316,6 +345,7 @@ export interface DiscordPollProps extends HTMLAttributes<HTMLDivElement> {
 	footer?: ReactNode;
 	multiSelect?: boolean;
 	multiSelectLabel?: ReactNode;
+	selectionLabel?: ReactNode;
 	votesLabel?: ReactNode;
 	onVote?: (answerIndex: number) => void;
 }
@@ -326,25 +356,31 @@ export function DiscordPoll({
 	footer,
 	multiSelect,
 	multiSelectLabel = 'Select one or more answers',
+	selectionLabel,
 	votesLabel,
 	onVote,
 	className,
 	...props
 }: DiscordPollProps) {
+	const occurrences = new Map<string, number>();
 	const totalVotes = answers.reduce((sum, answer) => sum + Math.max(0, answer.votes), 0);
 	const resolvedVotesLabel = votesLabel ?? `${totalVotes} ${totalVotes === 1 ? 'vote' : 'votes'}`;
 	return (
 		<section {...props} className={classes('zdc-poll', className)}>
 			<div className="zdc-poll-question">{question}</div>
-			{multiSelect && <div className="zdc-poll-subtitle">{multiSelectLabel}</div>}
+			{(selectionLabel ?? (multiSelect ? multiSelectLabel : undefined)) && (
+				<div className="zdc-poll-subtitle">{selectionLabel ?? multiSelectLabel}</div>
+			)}
 			<div className="zdc-poll-answers">
 				{answers.map((answer, answerIndex) => {
+					const occurrence = occurrences.get(answer.text) ?? 0;
+					occurrences.set(answer.text, occurrence + 1);
 					const pct = totalVotes > 0 ? Math.round((answer.votes / totalVotes) * 100) : 0;
 					return (
 						<button
 							aria-pressed={answer.selected === true}
 							className={classes('zdc-poll-answer', answer.selected && 'zdc-poll-answer-selected')}
-							key={answer.text}
+							key={answer.id ?? `${answer.text}:${occurrence}`}
 							onClick={onVote !== undefined ? () => onVote(answerIndex) : undefined}
 							type="button"
 						>
@@ -469,10 +505,13 @@ export interface DiscordMessageProps extends HTMLAttributes<HTMLElement> {
 	bot?: boolean;
 	verified?: boolean;
 	botBadgeLabel?: string;
+	silentLabel?: string;
 	authorProfile?: DiscordUserProfile;
 	timestamp?: TimestampValue;
 	timestampFormat?: TimestampFormatOptions;
+	timestampTitle?: string;
 	edited?: boolean;
+	editedLabel?: string;
 	highlighted?: boolean | 'jump' | 'mention';
 	reply?: ReactNode;
 	ephemeral?: boolean;
@@ -500,10 +539,13 @@ export function DiscordMessage({
 	bot,
 	verified,
 	botBadgeLabel = 'APP',
+	silentLabel,
 	authorProfile,
 	timestamp,
 	timestampFormat,
+	timestampTitle,
 	edited,
+	editedLabel = '(edited)',
 	highlighted,
 	reply,
 	ephemeral,
@@ -575,7 +617,11 @@ export function DiscordMessage({
 		resolvedProfile !== undefined ? (
 			<UserPopoutTrigger
 				profile={resolvedProfile}
-				trigger={<strong className="zdc-author">{author}</strong>}
+				trigger={
+					<strong className="zdc-author" style={authorStyle}>
+						{author}
+					</strong>
+				}
 				{...(authorStyle !== undefined && { triggerStyle: authorStyle })}
 			/>
 		) : (
@@ -619,9 +665,30 @@ export function DiscordMessage({
 						</span>
 					)}
 					{formattedTimestamp !== undefined && formattedTimestamp.length > 0 && (
-						<time>{formattedTimestamp}</time>
+						<time title={timestampTitle}>{formattedTimestamp}</time>
 					)}
-					{edited && <span className="zdc-edited-label">(edited)</span>}
+					{silentLabel && (
+						<svg
+							className="zdc-silent"
+							role="img"
+							aria-label={silentLabel}
+							width="14"
+							height="14"
+							viewBox="0 0 16 16"
+							fill="currentColor"
+						>
+							<title>{silentLabel}</title>
+							<path d="M7 2a4 4 0 0 0-4 4v2l-1.6 2.4A1 1 0 0 0 2.2 12h9.6a1 1 0 0 0 .8-1.6L11 8H8V5H7V2Zm-2 11a2 2 0 0 0 4 0Z" />
+							<path
+								d="M9 1h5l-4 5h5"
+								stroke="currentColor"
+								fill="none"
+								strokeWidth="1.5"
+								strokeLinejoin="round"
+							/>
+						</svg>
+					)}
+					{edited && <span className="zdc-edited-label">{editedLabel}</span>}
 				</header>
 				<div className="zdc-message-content">{bodyChildren}</div>
 				{ephemeral && resolvedEphemeralNotice !== false && (
@@ -865,6 +932,8 @@ export function DiscordEmbed({
 	const authorHref = normalizeLinkUrl(authorUrl);
 	const thumbnailUrl = normalizeMediaUrl(thumbnail);
 	const imageUrl = normalizeMediaUrl(image);
+	const content = Children.toArray(children);
+	const isFooter = (child: ReactNode) => isValidElement(child) && child.type === DiscordEmbedFooter;
 	const titleUrl = normalizeLinkUrl(url);
 	const embedStyle = {
 		...style,
@@ -900,14 +969,15 @@ export function DiscordEmbed({
 						)}
 					</div>
 				)}
-				{children}
-				{imageUrl !== undefined && !imageUrl.startsWith('attachment://') && (
-					<img alt="" className="zdc-embed-image" src={imageUrl} />
-				)}
+				{content.filter((child) => !isFooter(child))}
 			</div>
 			{thumbnailUrl !== undefined && !thumbnailUrl.startsWith('attachment://') && (
 				<img alt="" className="zdc-embed-thumbnail" src={thumbnailUrl} />
 			)}
+			{imageUrl !== undefined && !imageUrl.startsWith('attachment://') && (
+				<img alt="" className="zdc-embed-image" src={imageUrl} />
+			)}
+			{content.filter(isFooter)}
 		</div>
 	);
 }

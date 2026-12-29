@@ -22,22 +22,21 @@ const navLinks = [
 		active:
 			currentPath.includes('/getting-started/') ||
 			currentPath.includes('/core/') ||
-			currentPath.includes('/react/'),
+			currentPath.includes('/react/') ||
+			currentPath.includes('/web/') ||
+			currentPath.includes('/transcripts/') ||
+			currentPath.includes('/playground') ||
+			currentPath.includes('/reference/'),
 	},
 	{
-		label: 'Playground',
-		href: `${baseUrl}playground/`,
-		active: currentPath.includes('/playground'),
+		label: 'Studio',
+		href: `${baseUrl}studio/`,
+		active: currentPath.includes('/studio/'),
 	},
 	{
 		label: 'Showcase',
 		href: `${baseUrl}showcase/`,
 		active: currentPath.includes('/showcase'),
-	},
-	{
-		label: 'Changelog',
-		href: `${baseUrl}reference/changelog/`,
-		active: currentPath.includes('/reference/'),
 	},
 ];
 
@@ -70,6 +69,8 @@ const mobileMenuSections = [
 	{
 		title: 'Interactive & Reference',
 		items: [
+			{ label: 'CordKit Studio', href: `${baseUrl}studio/` },
+			{ label: 'HTML transcripts', href: `${baseUrl}transcripts/` },
 			{ label: 'Live Playground', href: `${baseUrl}playground/` },
 			{ label: 'Component Showcase', href: `${baseUrl}showcase/` },
 			{ label: 'Changelog', href: `${baseUrl}reference/changelog/` },

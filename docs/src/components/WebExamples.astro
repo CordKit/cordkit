@@ -1,0 +1,43 @@
+---
+import WebAstro from './WebAstro.astro';
+import astro from './WebAstro.astro?raw';
+import html from './WebHtml.html?raw';
+import WebSvelte from './WebSvelte.svelte';
+import svelte from './WebSvelte.svelte?raw';
+import WebVue from './WebVue.vue';
+import vue from './WebVue.vue?raw';
+---
+<div class="web-examples">
+  <details name="examples" open><summary>HTML</summary>
+    <div class="not-content live-web" set:html={html.split('<script')[0]}></div>
+    <pre><code>{html}</code></pre>
+  </details>
+  <details name="examples"><summary>Vue</summary>
+    <div class="not-content live-web"><WebVue client:only="vue" /></div>
+    <pre><code>{vue}</code></pre>
+  </details>
+  <details name="examples"><summary>Svelte</summary>
+    <div class="not-content live-web"><WebSvelte client:only="svelte" /></div>
+    <pre><code>{svelte}</code></pre>
+  </details>
+  <details name="examples"><summary>Astro</summary>
+    <div class="not-content live-web"><WebAstro /></div>
+    <pre><code>{astro}</code></pre>
+  </details>
+</div>
+<script>
+  import '@cordkit/web/element';
+
+  const input = document.querySelector<HTMLInputElement>('.live-web #message');
+  const preview = document.querySelector('.live-web #preview');
+  if (input && preview) {
+    const update = () => preview.setAttribute('payload', JSON.stringify({ author: 'Maya', content: input.value }));
+    input.addEventListener('input', update);
+    update();
+  }
+</script>
+<style>
+.web-examples :global(.live-web label) {display:grid;gap:.45rem;font-weight:600;}
+.web-examples :global(.live-web input) {font:inherit;font-weight:400;border:1px solid var(--sl-color-gray-4);border-radius:.5rem;padding:.65rem;background:var(--sl-color-black);color:var(--sl-color-white);min-width:0;}
+.web-examples :global(.live-web cordkit-preview) {display:block;margin-top:.75rem;overflow:hidden;border-radius:.65rem;}
+</style>

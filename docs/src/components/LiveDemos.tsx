@@ -43,11 +43,21 @@ import {
 } from '@cordkit/react';
 import { useEffect, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
+import {
+	createZombieBotProfile,
+	docsAsset,
+	resolveDocsAttachmentUrl,
+	ZOMBIEBOT_AVATAR,
+	ZOMBIEBOT_MEDIA,
+} from './docsAssets';
 
-const AVATAR_A = 'https://cordkit.github.io/avatars/relay-bot.svg';
-const AVATAR_B = 'https://cordkit.github.io/avatars/alex.svg';
-const AVATAR_C = 'https://cordkit.github.io/avatars/taylor.svg';
-const AVATAR_D = 'https://cordkit.github.io/avatars/sam.svg';
+const AVATAR_A = ZOMBIEBOT_AVATAR;
+const AVATAR_B = docsAsset('avatars/alex.svg');
+const AVATAR_D = docsAsset('avatars/sam.svg');
+const MEDIA_A = ZOMBIEBOT_MEDIA;
+const BOT_PROFILE = createZombieBotProfile();
+const MEDIA_B = 'attachment://alex.svg';
+const MEDIA_C = 'attachment://taylor.svg';
 
 const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 	container({
@@ -60,7 +70,7 @@ const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: AVATAR_A },
+					media: { url: MEDIA_A },
 					description: 'CordKit preview thumbnail',
 					size: ThumbnailSize.Medium,
 				}),
@@ -75,9 +85,9 @@ const V2_COMPONENTS_SAMPLE: ReadonlyArray<MessageComponent> = [
 						components: [
 							mediaGallery({
 								items: [
-									{ media: { url: AVATAR_A }, description: 'Primary view' },
-									{ media: { url: AVATAR_B }, description: 'Secondary view' },
-									{ media: { url: AVATAR_C }, description: 'Spoiler view', spoiler: true },
+									{ media: { url: MEDIA_A }, description: 'Primary view' },
+									{ media: { url: MEDIA_B }, description: 'Secondary view' },
+									{ media: { url: MEDIA_C }, description: 'Spoiler view', spoiler: true },
 								],
 							}),
 						],
@@ -228,7 +238,8 @@ export function ComponentsV2LiveDemo() {
 			<div className="ck-stage-body">
 				<DiscordMessages theme="dark">
 					<DiscordMessage
-						author="CordKit Bot"
+						author="ZombieBot"
+						authorProfile={BOT_PROFILE}
 						avatar={AVATAR_A}
 						bot
 						timestamp="Today at 14:30"
@@ -243,7 +254,7 @@ export function ComponentsV2LiveDemo() {
 										: `Triggered link/action (type ${event.component.type})`,
 								)
 							}
-							resolveAttachmentUrl={() => '#'}
+							resolveAttachmentUrl={(url) => resolveDocsAttachmentUrl(url, '#')}
 							theme="dark"
 						/>
 					</DiscordMessage>
@@ -282,7 +293,7 @@ export function ModalV2LiveDemo({ lazyIcon = false }: { lazyIcon?: boolean }) {
 				<DiscordModal
 					appIcon={AVATAR_A}
 					appIconLoading={lazyIcon ? 'lazy' : 'eager'}
-					appName="CordKit Bot"
+					appName="ZombieBot"
 					cancelLabel="Cancel"
 					onCancel={() => setStatus('Modal cancelled')}
 					onClose={() => setStatus('Modal close button clicked')}
@@ -326,7 +337,8 @@ export function ThemesLiveDemo() {
 			<div className="ck-stage-body">
 				<DiscordMessages theme={theme}>
 					<DiscordMessage
-						author="CordKit"
+						author="ZombieBot"
+						authorProfile={BOT_PROFILE}
 						avatar={AVATAR_A}
 						bot
 						timestamp="Today at 12:00"
@@ -470,7 +482,7 @@ export function PreviewShellLiveDemo() {
 							title="Preview chime voice message"
 						/>
 						<DiscordThreadCard
-							lastAuthor="CordKit Bot"
+							lastAuthor="ZombieBot"
 							lastAuthorAvatar={AVATAR_A}
 							lastMessagePreview="Click to open the inline thread panel."
 							messageCount="2 messages"
@@ -483,14 +495,22 @@ export function PreviewShellLiveDemo() {
 							<DiscordMessage author="Taylor" avatar={AVATAR_B} timestamp="20:11">
 								Threads now expand inline right beneath the thread preview card.
 							</DiscordMessage>
-							<DiscordMessage author="CordKit Bot" avatar={AVATAR_A} bot timestamp="20:12" verified>
+							<DiscordMessage
+								author="ZombieBot"
+								authorProfile={BOT_PROFILE}
+								avatar={AVATAR_A}
+								bot
+								timestamp="20:12"
+								verified
+							>
 								And nested User Popouts + Server Tag Popouts keep working cleanly!
 							</DiscordMessage>
 						</DiscordThreadCard>
 					</DiscordMessage>
 
 					<DiscordMessage
-						author="CordKit Bot"
+						author="ZombieBot"
+						authorProfile={BOT_PROFILE}
 						avatar={AVATAR_A}
 						bot
 						ephemeral

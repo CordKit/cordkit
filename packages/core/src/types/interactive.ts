@@ -4,8 +4,8 @@ import type {
 	ChannelSelectDefaultValue,
 	ChoiceOption,
 	ComponentBase,
+	ComponentEmoji,
 	MentionableSelectDefaultValue,
-	PartialEmoji,
 	RoleSelectDefaultValue,
 	Snowflake,
 	StringSelectOption,
@@ -24,7 +24,7 @@ export interface InteractiveButtonComponent extends ButtonComponentBase {
 		| typeof ButtonStyle.Danger;
 	custom_id: string;
 	label?: string;
-	emoji?: PartialEmoji;
+	emoji?: ComponentEmoji;
 	url?: never;
 	sku_id?: never;
 }
@@ -33,7 +33,7 @@ export interface LinkButtonComponent extends ButtonComponentBase {
 	style: typeof ButtonStyle.Link;
 	url: string;
 	label?: string;
-	emoji?: PartialEmoji;
+	emoji?: ComponentEmoji;
 	custom_id?: never;
 	sku_id?: never;
 }
@@ -53,7 +53,7 @@ export type ButtonComponent =
 interface MenuActionItemComponentBase extends ComponentBase<typeof ComponentType.MenuActionItem> {
 	label: string;
 	description?: string;
-	emoji?: PartialEmoji;
+	emoji?: ComponentEmoji;
 	disabled?: boolean;
 }
 

@@ -1,6 +1,6 @@
 {
 	"name": "@cordkit/core",
-	"version": "0.1.2",
+	"version": "0.2.0",
 	"description": "TypeScript toolkit for Discord Components V2. Build type-safe messages, containers, sections, modals and interactive Discord UI.",
 	"license": "MIT",
 	"author": "THEzombiePL",
@@ -35,7 +35,8 @@
 		"build": "tsdown"
 	},
 	"publishConfig": {
-		"access": "public"
+		"access": "public",
+		"tag": "latest"
 	},
 	"keywords": [
 		"discord",

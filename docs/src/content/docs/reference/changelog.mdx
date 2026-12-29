@@ -1,7 +1,22 @@
 ---
 title: Changelog
-description: What is new in each release of @cordkit/core and @cordkit/react.
+description: What is new in each release of CordKit packages.
 ---
+
+## `0.2.0`
+
+First synchronized release across all four CordKit packages (`@cordkit/core`, `@cordkit/react`, `@cordkit/web`, `@cordkit/transcripts`):
+
+- **`@cordkit/web` (new)**: Framework-agnostic `<cordkit-preview>` Web Component, direct DOM helpers, optional interactive JSON playground, and React wrapper (`@cordkit/web/react`) sharing the same renderer and CSS as `@cordkit/react`.
+- **`@cordkit/transcripts` (new)**: Standalone HTML archive generator for Discord channels, threads, and support tickets with Components V2, local search, timeline navigation, privacy/anonymization controls, streaming exports, offline media embedding, and S3/local storage adapters.
+- **Shared custom themes (`@cordkit/core`)**: Added `defineTheme` and `themeContrast` so custom colors, typography, spacing, and radii work consistently across `@cordkit/react`, `@cordkit/web`, and `@cordkit/transcripts`.
+- **CordKit Studio**: Visual Components V2 and Modals V2 builder hosted at `/studio/` with drag-and-drop editing, Discord API JSON import, classic embed migration, templates, and code generation.
+- **`@cordkit/core` & `@cordkit/react` fixes**: Preserved Link button types in component embeds, omitted null emoji fields from button and menu payloads, added `DiscordStaticMarkupProvider` under `@cordkit/react/static`, improved Ash theme muted text contrast, and improved Shadow DOM popover/select/modal behavior.
+
+## `0.1.2`
+
+- Fixed React 19 state updater side effects in `SelectMenuControl`, `VoiceMessageControl`, and `FileUploadControl`.
+- Unified the MIT copyright header across all package `LICENSE` files.
 
 ## `0.1.1`
 

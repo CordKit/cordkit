@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>CordKit Preview - Web Component Demo (No React)</title>
+		<style>
+			:root {
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				background: radial-gradient(60rem 30rem at 80% 0%, rgba(34, 211, 238, 0.1), transparent 60%),
+					#060913;
+				color: #f1f5f9;
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+				margin: 0 auto;
+				max-width: 920px;
+				padding: 28px 16px 64px;
+			}
+			h1 {
+				font-size: 1.75rem;
+				letter-spacing: -0.025em;
+				margin: 0 0 6px;
+			}
+			h2 {
+				font-size: 1.15rem;
+				letter-spacing: -0.02em;
+				margin: 32px 0 8px;
+			}
+			p {
+				color: #94a3b8;
+				line-height: 1.55;
+				margin: 0 0 14px;
+			}
+			code {
+				background: #131a30;
+				border: 1px solid rgba(148, 163, 184, 0.18);
+				border-radius: 5px;
+				color: #a5f3fc;
+				font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+				font-size: 0.86em;
+				padding: 1px 6px;
+			}
+			.panel {
+				background: #0c1121;
+				border: 1px solid rgba(148, 163, 184, 0.18);
+				border-radius: 14px;
+				margin-top: 14px;
+				overflow: hidden;
+			}
+			.toolbar {
+				align-items: center;
+				background: #131a30;
+				border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px 18px;
+				justify-content: space-between;
+				padding: 10px 14px;
+			}
+			.group {
+				align-items: center;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+			}
+			.group-label {
+				color: #94a3b8;
+				font-size: 12px;
+				font-weight: 600;
+				margin-right: 4px;
+			}
+			button {
+				background: transparent;
+				border: 1px solid rgba(148, 163, 184, 0.22);
+				border-radius: 7px;
+				color: #cbd5e1;
+				cursor: pointer;
+				font: inherit;
+				font-size: 12px;
+				font-weight: 600;
+				height: 28px;
+				padding: 0 10px;
+				transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+			}
+			button:hover {
+				border-color: rgba(34, 211, 238, 0.5);
+				color: #f8fafc;
+			}
+			button.active {
+				background: #6366f1;
+				border-color: #6366f1;
+				color: #ffffff;
+			}
+			.stage {
+				padding: 16px;
+			}
+			.log {
+				background: rgba(99, 102, 241, 0.1);
+				border-top: 1px solid rgba(148, 163, 184, 0.16);
+				color: #a5f3fc;
+				font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+				font-size: 12px;
+				margin: 0;
+				overflow: auto;
+				padding: 10px 14px;
+				white-space: pre-wrap;
+			}
+			.split {
+				display: grid;
+				gap: 14px;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+				padding: 16px;
+			}
+			@media (max-width: 760px) {
+				.split {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+			textarea {
+				background: #070b16;
+				border: 1px solid rgba(148, 163, 184, 0.18);
+				border-radius: 10px;
+				color: #e2e8f0;
+				font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+				font-size: 12px;
+				line-height: 1.5;
+				min-height: 280px;
+				padding: 12px;
+				resize: vertical;
+				width: 100%;
+			}
+			.snippets {
+				display: grid;
+				gap: 12px;
+				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+				margin-top: 12px;
+			}
+			.snippet {
+				background: #0c1121;
+				border: 1px solid rgba(148, 163, 184, 0.18);
+				border-radius: 12px;
+				overflow: hidden;
+			}
+			.snippet-head {
+				background: #131a30;
+				border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+				color: #22d3ee;
+				font-size: 12px;
+				font-weight: 700;
+				padding: 8px 12px;
+			}
+			.snippet pre {
+				color: #cbd5e1;
+				font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+				font-size: 11.5px;
+				line-height: 1.45;
+				margin: 0;
+				overflow: auto;
+				padding: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>&lt;cordkit-preview&gt; Web Component Demo</h1>
+		<p>
+			Zero-React Discord Components V2 preview powered by Shadow DOM and
+			<code>dist/playground.iife.js</code>. Works over HTTP and even when opened directly via
+			<code>file://</code>.
+		</p>
+
+		<div class="panel">
+			<div class="toolbar">
+				<div class="group" id="preset-buttons">
+					<span class="group-label">Preset</span>
+					<button class="active" data-preset="ticket" type="button">Ticket Panel</button>
+					<button data-preset="moderation" type="button">Moderation</button>
+					<button data-preset="gallery" type="button">Gallery &amp; Spoiler</button>
+					<button data-preset="modal" type="button">Modal V2</button>
+					<button type="button" data-preset="chat">Chat &amp; embeds</button>
+					<button type="button" data-preset="selects">Entity selects</button>
+					<button type="button" data-preset="feedback">Feedback</button>
+				</div>
+				<div class="group" id="theme-buttons">
+					<span class="group-label">Theme</span>
+					<button class="active" data-theme="dark" type="button">dark</button>
+					<button data-theme="ash" type="button">ash</button>
+					<button data-theme="darker" type="button">darker</button>
+					<button data-theme="onyx" type="button">onyx</button>
+					<button data-theme="light" type="button">light</button>
+				</div>
+			</div>
+			<div class="stage">
+				<cordkit-preview id="preset-demo" preset="ticket" theme="dark"></cordkit-preview>
+			</div>
+			<pre class="log" id="preset-log">Event: click any button, select, collapsible, or modal control above...</pre>
+		</div>
+
+		<h2>Custom JSON Payload (Programmatic <code>element.payload</code>)</h2>
+		<p>
+			Edit the JSON below to update <code>&lt;cordkit-preview&gt;</code> live using standard DOM
+			properties (same pattern used by Vue, Svelte, Astro, or vanilla JavaScript).
+		</p>
+
+		<div class="panel">
+			<div class="split">
+				<div>
+					<textarea aria-label="Custom Components V2 JSON" id="custom-json" spellcheck="false"></textarea>
+				</div>
+				<div>
+					<cordkit-preview
+						author="Custom Bot"
+						id="custom-demo"
+						theme="darker"
+						timestamp="Just now"
+					></cordkit-preview>
+				</div>
+			</div>
+			<pre class="log" id="custom-log">Custom preview synced. Edit JSON on the left to test live validation.</pre>
+		</div>
+
+		<h2>Framework Integration Examples</h2>
+		<div class="snippets">
+			<div class="snippet">
+				<div class="snippet-head">Plain HTML (Zero Bundler)</div>
+				<pre>&lt;script src="./dist/playground.iife.js"&gt;&lt;/script&gt;
+&lt;cordkit-preview
+  preset="ticket"
+  theme="darker"
+&gt;&lt;/cordkit-preview&gt;</pre>
+			</div>
+			<div class="snippet">
+				<div class="snippet-head">Vue 3</div>
+				<pre>&lt;script setup lang="ts"&gt;
+import '@cordkit/web/element';
+const payload = [/* @cordkit/core */];
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;cordkit-preview
+    :payload="payload"
+    theme="dark"
+    @cordkit-interaction="onEvent"
+  /&gt;
+&lt;/template&gt;</pre>
+			</div>
+			<div class="snippet">
+				<div class="snippet-head">Svelte 5</div>
+				<pre>&lt;script lang="ts"&gt;
+import '@cordkit/web/element';
+let payload = [/* @cordkit/core */];
+&lt;/script&gt;
+
+&lt;cordkit-preview
+  {payload}
+  theme="dark"
+  oncordkit-interaction={(e) =&gt; console.log(e.detail)}
+/&gt;</pre>
+			</div>
+		</div>
+
+		<script src="./dist/playground.iife.js"></script>
+		<script>
+			const presetDemo = document.getElementById('preset-demo');
+			const presetLog = document.getElementById('preset-log');
+			const presetBtns = document.querySelectorAll('#preset-buttons button');
+			const themeBtns = document.querySelectorAll('#theme-buttons button');
+
+			for (const btn of presetBtns) {
+				btn.addEventListener('click', () => {
+					for (const b of presetBtns) b.classList.remove('active');
+					btn.classList.add('active');
+					presetDemo.setAttribute('preset', btn.dataset.preset);
+					presetLog.textContent = `Loaded preset: ${btn.dataset.preset}`;
+				});
+			}
+
+			for (const btn of themeBtns) {
+				btn.addEventListener('click', () => {
+					for (const b of themeBtns) b.classList.remove('active');
+					btn.classList.add('active');
+					presetDemo.setAttribute('theme', btn.dataset.theme);
+					presetLog.textContent = `Switched theme: ${btn.dataset.theme}`;
+				});
+			}
+
+			presetDemo.addEventListener('cordkit-interaction', (event) => {
+				presetLog.textContent = `cordkit-interaction: ${JSON.stringify(event.detail)}`;
+			});
+
+			const customDemo = document.getElementById('custom-demo');
+			const customJson = document.getElementById('custom-json');
+			const customLog = document.getElementById('custom-log');
+
+			const initialCustomPayload = [
+				{
+					type: 17,
+					accent_color: 2282478,
+					components: [
+						{
+							type: 10,
+							content:
+								'## Live Custom Payload\nEdit the JSON on the left to see **real-time updates** and `@cordkit/core` validation!',
+						},
+						{
+							type: 1,
+							components: [
+								{ type: 2, style: 1, custom_id: 'custom_ping', label: 'Ping!' },
+								{
+									type: 2,
+									style: 5,
+									url: 'https://cordkit.github.io/',
+									label: 'Open Docs',
+								},
+							],
+						},
+					],
+				},
+			];
+
+			customJson.value = JSON.stringify(initialCustomPayload, null, 2);
+			customDemo.payload = initialCustomPayload;
+
+			customJson.addEventListener('input', () => {
+				try {
+					const parsed = JSON.parse(customJson.value);
+					customDemo.payload = parsed;
+					customLog.textContent = 'Custom payload updated.';
+				} catch (err) {
+					customLog.textContent = `JSON syntax error: ${err.message}`;
+				}
+			});
+
+			customDemo.addEventListener('cordkit-interaction', (event) => {
+				customLog.textContent = `cordkit-interaction: ${JSON.stringify(event.detail)}`;
+			});
+		</script>
+	</body>
+</html>

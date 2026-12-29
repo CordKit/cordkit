@@ -1,0 +1,16 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"jsx": "react-jsx",
+		"types": ["bun", "node"],
+		"allowImportingTsExtensions": true
+	},
+	"include": [
+		"**/*.test.ts",
+		"**/*.test.tsx",
+		"**/*.mts",
+		"../scripts/*.mts",
+		"../scripts/*.ts",
+		"../packages/*/tsdown.config.ts"
+	]
+}

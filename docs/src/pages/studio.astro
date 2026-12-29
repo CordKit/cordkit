@@ -1,0 +1,17 @@
+---
+import Studio from '../studio/Studio';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@cordkit/web/styles.css';
+import '../studio/studio.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CordKit Studio | Discord message editor</title>
+<link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.png`} />
+</head>
+<body><Studio client:only="react" /><noscript>Enable JavaScript to edit messages.</noscript></body>
+</html>

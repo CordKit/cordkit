@@ -1,4 +1,5 @@
 import type { DiscordTheme } from '@cordkit/react';
+import { StudioSelect } from '../studio/StudioSelect';
 
 interface Choice<T extends string> {
 	id: T;
@@ -46,38 +47,24 @@ export function PreviewToolbar<T extends string>({
 					</button>
 				))}
 			</fieldset>
-			<label className="ck-preview-picker ck-preview-topic">
+			<div className="ck-preview-picker ck-preview-topic">
 				<span>{label}</span>
-				<select
+				<StudioSelect
+					ariaLabel={label}
 					value={value}
-					onChange={(event) => {
-						const item = options[event.currentTarget.selectedIndex];
-						if (item) onChange(item.id);
-					}}
-				>
-					{options.map((item) => (
-						<option key={item.id} value={item.id}>
-							{item.label}
-						</option>
-					))}
-				</select>
-			</label>
-			<label className="ck-preview-picker ck-preview-theme">
+					options={options.map((item) => ({ value: item.id, label: item.label }))}
+					onChange={(next) => onChange(next as T)}
+				/>
+			</div>
+			<div className="ck-preview-picker ck-preview-theme">
 				<span>Theme</span>
-				<select
+				<StudioSelect
+					ariaLabel="Theme"
 					value={theme}
-					onChange={(event) => {
-						const item = THEMES[event.currentTarget.selectedIndex];
-						if (item) onThemeChange(item.id);
-					}}
-				>
-					{THEMES.map((item) => (
-						<option key={item.id} value={item.id}>
-							{item.label}
-						</option>
-					))}
-				</select>
-			</label>
+					options={THEMES.map((item) => ({ value: item.id, label: item.label }))}
+					onChange={(next) => onThemeChange(next as DiscordTheme)}
+				/>
+			</div>
 		</div>
 	);
 }

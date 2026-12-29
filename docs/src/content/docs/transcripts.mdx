@@ -1,0 +1,255 @@
+---
+title: HTML transcripts
+description: Save a Discord channel, thread or ticket as a searchable HTML file with CordKit.
+---
+
+import SampleTicket from '../../components/SampleTicket.astro';
+
+Save a Discord channel or support thread as a searchable HTML file with Node.js 22+ or Bun.
+
+<SampleTicket />
+
+## Installation
+
+```bash
+npm install @cordkit/transcripts
+```
+
+For a local checkout, run `bun install --frozen-lockfile` and `bun run build` at the repository root. The examples below use ESM.
+
+## Choose an input
+
+| Function | Input | Result |
+| --- | --- | --- |
+| `createTranscript` | Readable discord.js channel or thread | File payload, Buffer or HTML |
+| `generateFromMessages` | Array or collection plus channel metadata | Same formats without fetching channel history |
+| `generateFromApiMessages` | Saved Discord API v10 messages from a single channel | Same formats from raw JSON |
+| `renderTicketTranscript` | Prepared ticket entries in display order | HTML string |
+| `streamTranscript` | Ordered message iterable | HTML chunks |
+| `streamChannelTranscript` | Readable discord.js channel or thread | HTML chunks |
+
+React renders on the server. The exported document has inline CSS and scripts for local controls. Reading the conversation works without JavaScript. Bot actions, voting and sending forms are unavailable in an archive.
+
+CordKit wraps the conversation in [`DiscordStaticMarkupProvider`](../react/ssr-rsc/#static-html-exports)
+from `@cordkit/react/static` automatically. The transcript viewer supplies the scripts
+for local interactions. Closed thread replies and menu items are present in the file
+even before a reader opens them. Filter sensitive data before exporting.
+
+## Before closing a ticket
+
+Use a bot that can view the channel, read its message history and access the required content. For a private thread the bot also needs access to that thread. Check the recipient's access separately.
+
+```ts
+import { createTranscript } from '@cordkit/transcripts';
+import type { TextChannel } from 'discord.js';
+
+export async function archive(channel: TextChannel) {
+  return createTranscript(channel, {
+    filename: 'ticket-' + channel.id + '.html',
+    search: true,
+    showParticipants: true,
+    profiles: true,
+    threadLimit: 50,
+    signal: AbortSignal.timeout(60_000),
+    callbacks: {
+      resolveMember: id => channel.guild.members.cache.get(id),
+      resolveRole: id => channel.guild.roles.cache.get(id)?.name,
+      resolveChannel: id => channel.guild.channels.cache.get(id)?.name,
+    },
+  });
+}
+```
+
+Await the export and confirm that the file is stored in an access-controlled location before deleting the channel. If the main fetch, filter, resolver or write fails, keep the ticket and handle the error. A failed optional thread fetch leaves a status in the document. For a complete audit, inspect these warnings before closing the ticket.
+
+## Bound the export
+
+Channel history is fetched in pages of up to 100. `limit` caps the newest eligible messages before the custom filter. Use `before` and `after` for exclusive Discord message IDs, or `from` (inclusive) and `until` (exclusive) for dates. Split large conversations into adjacent date windows. The complete HTML is assembled in memory.
+
+A positive `threadLimit` opts into fetching replies for each included thread starter. Without it, CordKit uses supplied replies or metadata. Range and visibility rules also apply to replies. Custom filters and ID ranges omit forwarded snapshots that lack enough data to evaluate the rule. Ephemeral messages are excluded.
+
+Use `includeBots: false` or `includeSystemMessages: false` to skip these entries before the limit. These filters also exclude forwarded snapshots without source identities. Set `strictThreads: true` to stop on failed reads. Use `onThreadIssue` to report partial or unavailable histories. A configured thread limit can intentionally truncate the result.
+
+## Search the archive
+
+Enable `search` and combine words with filters such as `from:"Alex" has:video`, `has:poll`, `is:pinned` or `is:bot has:embed`. Use `on:2026-12-27`, `before:2026-12-28` and `after:2026-12-25` for calendar days in the export time zone. Before and after exclude the specified day.
+
+English and UTC are the defaults. Set `language` to change viewer labels and date formatting. Set `timeZone` when timestamps, day boundaries and search filters should follow a local clock. Neither option changes message text.
+
+Use `groupWindowMs: 0` for separate message headers and `showSeconds: true` for detailed times. Set `showTopic`, `showEmbeds` or `showReactions` to false to omit those elements. Discord's suppressed embeds remain hidden.
+
+## Media and privacy
+
+Component-based link previews use the same renderer as Components V2 messages. Inline audio embeds include playback speed and mute controls. Search with `has:embed has:audio` to find them. External audio needs a working source URL.
+
+Use `saveImages: true` and `saveMedia: true` to keep supported Discord images, video and audio in one HTML file. The default fallback keeps a link if a download fails. For offline archives, use `fallback: 'throw'` to detect missing assets.
+
+```ts
+const file = await createTranscript(channel, {
+ saveImages: { fallback: 'throw' },
+ saveMedia: { fallback: 'throw', maxBytes: 32 * 1024 * 1024, totalBytes: 96 * 1024 * 1024 },
+});
+```
+
+Pass the same options to `embedTranscriptAssets(trustedHtml, options)` to update an earlier export before its links expire. Media limits apply before base64 encoding, which increases size by about a third. Use `saveMedia: { video: false }` for audio only. The optional `sharp` dependency is only needed for image compression. External links and ordinary file downloads still require a connection.
+
+Anyone with the file can inspect its source, including hidden spoilers and profile metadata. Search filters only change visibility. Use an export filter to remove sensitive messages. Keep callbacks under application control. Never put bot tokens in URLs or markup.
+
+## Choosing a delivery format
+
+Use `mode` with `createTranscript`, `generateFromMessages` or `generateFromApiMessages`.
+Omit it to preserve the original `saveImages` and `saveMedia` behavior.
+To convert a trusted HTML export, call `packageTranscript(html, options)`.
+This helper defaults to offline HTML and returns `{ buffer, format, report }`.
+
+| Mode | Output |
+| --- | --- |
+| `online` | HTML with existing image and player URLs. No asset downloads. |
+| `offline` | Single HTML with supported images, video, posters and audio embedded. |
+| `archive` | ZIP with `index.html` and one copy of each unique media file in `assets/`. Extract before opening. |
+| `hosted` | HTML referencing assets uploaded through the configured adapter. |
+| `hybrid` | HTML with assets larger than `storage.uploadAbove` uploaded. Default threshold is 2 MiB. |
+| `auto` | Try offline HTML, then ZIP, then upload largest assets first only if storage is configured. |
+
+```ts
+import { createTranscript } from '@cordkit/transcripts';
+import { ffmpegCompression } from '@cordkit/transcripts/compression/ffmpeg';
+
+const file = await createTranscript(channel, {
+  mode: 'auto',
+  maxOutputBytes: 8 * 1024 * 1024,
+  saveImages: { compression: 'auto' },
+  saveMedia: { transform: ffmpegCompression({
+    video: { maxHeight: 720, crf: 26 },
+    audio: { bitrate: 64 },
+  }) },
+  onReport(report) {
+    console.log(report.mode, report.uniqueAssets, report.outputBytes);
+  },
+});
+```
+
+Set the byte limit to your actual delivery budget. A result over the limit throws a
+`RangeError`. ZIP and auto modes require the default attachment or `returnType: 'buffer'`.
+The report counts original HTML bytes, source media bytes, unique processed bytes,
+references, failed resources, uploaded keys and final bytes. Processing is in memory.
+Limit concurrent exports and run conversions in a resource-limited worker for large channels.
+
+Packaging modes default to strict downloads. Use `saveImages: false`, `saveMedia: false`
+or their individual options to limit what is collected. `fallback: 'link'` can leave
+remote dependencies. Ordinary file downloads and external links remain URLs.
+Repeated player and image sources in compact HTML use a short inline script.
+Use `deduplicate: false` for script-blocking readers or choose ZIP for static media paths.
+
+### Optional compression
+
+Install `sharp` for image compression. The automatic preset uses WebP at quality 82,
+limits width to 1920 pixels and keeps the original when conversion would increase size.
+Small images and animations are preserved. For manual tuning, use
+`compression: { format: 'avif', width: 1280, quality: 75 }`. Set
+`preserveAnimation: false` only if a static frame is acceptable.
+
+Install FFmpeg separately for media conversion. The adapter uses the local executable
+or a trusted `executable` path. It encodes H.264 MP4 video and Ogg Opus audio and keeps
+a smaller original. Audio bitrate is in kbps. Set `audio: false` or `video: false`
+inside `ffmpegCompression` to skip conversion for that kind. The default timeout is
+60 seconds per file. Omit both compression settings when exact original bytes matter.
+
+### Private storage
+
+Install `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` only for the S3 adapter.
+For Cloudflare R2, configure the client with the account endpoint and region `auto`.
+Provide credentials through your server's credential provider.
+
+```ts
+import { S3Client } from '@aws-sdk/client-s3';
+import { s3Storage } from '@cordkit/transcripts/storage/s3';
+
+const adapter = s3Storage({
+  client: new S3Client({ region: 'auto', endpoint: process.env.R2_ENDPOINT }),
+  bucket: 'private-tickets',
+  prefix: 'tickets/' + channel.id,
+  expiresIn: 3600,
+});
+const file = await createTranscript(channel, {
+  mode: 'hybrid',
+  storage: { adapter, uploadAbove: 2 * 1024 * 1024 },
+});
+```
+
+Keep the bucket private. Anyone holding a signed URL can use it until expiry.
+The default URL lifetime is one hour. Expiry does not delete stored objects.
+Use a bucket lifecycle policy for retention or call `adapter.delete(key)`.
+For durable access, supply `resolveUrl(key)` returning an authenticated HTTPS route.
+Serve user media from a separate origin. Never embed credentials in the archive.
+
+For local storage, import `localStorage` from `@cordkit/transcripts/storage/local`
+and supply `{ directory, baseUrl }`. Your application serves that directory over HTTPS.
+A custom `TranscriptStorage` must implement `upload(file)` returning a new
+`{ key, url }` and `delete(key)`. If an export fails, CordKit requests deletion of
+all keys returned by the adapter during that export. Use unique keys per upload.
+
+Hosted modes upload media only. To share the complete archive as a single download,
+generate an archive first and explicitly call the adapter.
+
+```ts
+const archive = await createTranscript(channel, { mode: 'archive' });
+const download = await adapter.upload({
+  name: archive.name,
+  contentType: 'application/zip',
+  bytes: archive.attachment,
+});
+```
+
+## Protect identities
+
+Pass `anonymize: true` to replace authors with per-export aliases and message IDs with sequential
+IDs. This removes message text, original filenames, channel metadata, times, avatars, profiles,
+rich content and thread bodies. Explicit attachment filenames are replaced with a generic name.
+The order of messages and repeated authors remain visible.
+
+```ts
+const archive = await createTranscript(channel, { anonymize: true });
+const reviewCopy = await createTranscript(channel, {
+  anonymize: { keepText: true, redact: ['Project Orion', 'Case #42'] },
+});
+```
+
+With `keepText`, the exporter retains plain text and masks known author names, literal phrases
+(case-insensitive), Discord mentions, long numeric IDs, HTTP(S) links and email-like strings.
+A stream only knows names seen through the current batch. Free text can still identify people.
+Review the result before sharing. Prepared entries use string `content` only. Rich JSX is omitted.
+
+## Stream large histories
+
+```ts
+import { createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
+import { streamChannelTranscript } from '@cordkit/transcripts';
+
+const chunks = streamChannelTranscript(channel, { batchSize: 100, search: true });
+await pipeline(chunks, createWriteStream('history.html', { flags: 'wx' }));
+```
+
+Use `streamTranscript(rows, channel, options)` for a sync or async iterable of unique messages,
+oldest first, ordered by ID for ties. For a discord.js channel, `streamChannelTranscript` requests
+uncached pages of up to 100 messages with the `after` cursor. Both yield HTML strings as the
+destination reads. Set `batchSize` from 1 to 1000 (default 100), pass an AbortSignal as `signal`
+to cancel, or use `onProgress` to track the number rendered. Discard partial files after errors.
+
+Memory depends on batch size, included thread replies and, for anonymized exports, distinct authors.
+Grouping and reply previews are local to a batch. Streams keep media URLs and omit profiles,
+global navigation indexes and footer totals. Use the buffered functions for embedded assets,
+ZIP output or complete cross-message indexes.
+
+## Timeline and result navigation
+
+Enable `timeline: true` to include search, date range inputs, daily message counts and hourly
+activity links. Times follow the configured time zone. The pin and attachment indicators count
+messages. First and Last use the current filters. Save results TXT downloads the visible rows as
+plain text and can include spoiler text. Use `from` and `until` at export time for a standalone
+HTML archive limited to a range. A viewer filter does not remove data from the original HTML.
+
+Pass `rememberPosition: true` to store the scroll offset on this device when the viewer closes.
+Storage is optional and disabled for anonymized exports. Private browsing and local file restrictions
+may prevent persistence. Prepared messages can supply `day` (YYYY-MM-DD) and `hour` (00 to 23).

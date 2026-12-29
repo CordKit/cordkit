@@ -4,9 +4,21 @@
 	"version": "0.0.0",
 	"dependencies": {
 		"@cordkit/core": "workspace:*",
-		"@cordkit/react": "workspace:*"
+		"@cordkit/web": "workspace:*",
+		"@cordkit/react": "workspace:*",
+		"@cordkit/transcripts": "workspace:*"
 	},
 	"devDependencies": {
-		"discord-api-types": "^0.38.65"
+		"@aws-sdk/client-s3": "^3.900.0",
+		"@types/bun": "^1.5.0",
+		"axe-core": "^4.14.1",
+		"discord-api-types": "^0.38.65",
+		"discord.js": "14.29.0",
+		"fflate": "^0.8.2",
+		"playwright": "1.61.1"
+	},
+	"scripts": {
+		"browsers": "playwright install --with-deps chromium firefox webkit",
+		"chromium": "playwright install --with-deps chromium --only-shell"
 	}
 }

@@ -16,8 +16,23 @@
 	},
 	"files": [],
 	"references": [
-		{ "path": "./packages/core" },
-		{ "path": "./packages/react" },
-		{ "path": "./examples/nextjs" }
+		{
+			"path": "./packages/core"
+		},
+		{
+			"path": "./packages/react"
+		},
+		{
+			"path": "./packages/transcripts"
+		},
+		{
+			"path": "./packages/web"
+		},
+		{
+			"path": "./examples/transcripts"
+		},
+		{
+			"path": "./examples/nextjs"
+		}
 	]
 }

@@ -1,0 +1,141 @@
+---
+title: Web Component and editor
+description: Preview Discord messages in HTML, Vue, Svelte or Astro and load the optional CordKit JSON editor.
+---
+
+Use `<cordkit-preview>` for a message, a modal or a conversation in the browser.
+The component uses the same rendering code and themes as [CordKit React](../react/overview/).
+Its browser build includes Preact and isolates styles in Shadow DOM.
+
+## Installation
+
+Install the stable package in your frontend project.
+
+```bash
+npm install @cordkit/web
+```
+
+For a local checkout, run `bun install --frozen-lockfile` and `bun run build` at the repository root.
+Open `packages/web/demo.html` to try the examples locally.
+
+## Render a message
+
+Import the element once in your browser entry point. Assign structured data through the
+`payload` property. Listen for interactions to handle them in your application.
+The preview sends no Discord requests.
+
+```js
+import '@cordkit/web/element';
+
+const preview = document.createElement('cordkit-preview');
+preview.theme = 'darker';
+preview.payload = {
+  author: 'Maya',
+  content: '**New ticket**',
+  embeds: [{ title: 'Support', description: 'Waiting for a reply.', color: 0x5865f2 }],
+};
+preview.addEventListener('cordkit-interaction', (event) => {
+  console.log(event.detail);
+});
+document.body.append(preview);
+```
+
+Choose `dark`, `ash`, `darker`, `onyx` or `light`. Changing the theme preserves control state.
+Replacing a payload recreates its controls. Removing the element cleans up event listeners and open menus.
+
+## Plain HTML
+
+Copy `browser.iife.js` from `node_modules/@cordkit/web/dist/` or the local `packages/web/dist/`
+to the same folder as your HTML file. The script works over `file://`.
+
+```html
+<script src="./browser.iife.js"></script>
+<cordkit-preview theme="dark" payload='{"author":"Taylor","content":"**Ready**"}'></cordkit-preview>
+```
+
+import WebExamples from '../../components/WebExamples.astro';
+
+## Try your framework
+
+Edit the message to see Markdown rendered locally. The HTML example assumes a bundler or an import map.
+For Vue, mark `cordkit-preview` as a custom element in the Vue compiler options.
+In Astro, hydrate the Vue and Svelte examples with `client:only` when the framework owns the input.
+
+<WebExamples />
+
+## Load the editor on demand
+
+The basic preview excludes the JSON editor and example payloads.
+With a bundler that supports code splitting, load the editor on the first click.
+This example uses the preview from above and a button with `id="edit"`.
+
+```js
+document.querySelector('#edit').addEventListener('click', async () => {
+  await import('@cordkit/web/playground');
+  preview.setAttribute('playground', '');
+});
+```
+
+To use only the examples, import `DEFAULT_PLAYGROUND_PRESETS` from `@cordkit/web/presets`,
+assign it to `preview.presets` and set `preview.preset = 'ticket'`.
+
+For a standalone editor, load only the full script.
+
+```html
+<script src="./playground.iife.js"></script>
+<cordkit-preview playground preset="ticket" theme="dark"></cordkit-preview>
+```
+
+## React integration
+
+The React entry uses your application's React runtime. Install the optional peers
+`@cordkit/react@^0.2.0`, `react` and `react-dom` with matching React versions.
+
+```tsx
+import '@cordkit/web/styles.css';
+import '@cordkit/web/playground.css';
+import { CordKitPlayground } from '@cordkit/web/react';
+
+export function Editor() {
+  return <CordKitPlayground initialPreset="ticket" initialTheme="dark" />;
+}
+```
+
+For standalone exports of channel history, see [HTML transcripts](../transcripts/).
+
+## CordKit Studio
+
+[Open Studio](../studio/) to build a Discord message visually. Start from a template or import
+a single message from the Discord API, a component array or Studio project JSON. The editor keeps
+the editable content, embeds and components. It omits server metadata and attachment binaries.
+Supply referenced files separately when sending. Review any mentions before posting.
+
+Select a layer in the tree or click the preview. Drag layers to reorder them or use Up and Down.
+Select a container to add children. Edit JSON gives access to fields without dedicated controls.
+Compare shows the current message alongside the saved reference. Converting classic embeds saves
+the original for comparison. Check inline fields, icons, timestamps and thumbnails manually.
+
+Export a Project to keep the theme, or choose Discord JSON, CordKit Core, discord.js 14,
+React JSX or HTML. The HTML example requires the adjacent browser script described above.
+The last draft is stored locally in this browser. Import JSON only from trusted sources because
+media URLs in previews may load external resources.
+
+## Custom themes
+
+```ts
+import { defineTheme, themeContrast } from '@cordkit/core';
+
+const theme = defineTheme({
+  extends: 'dark',
+  colors: { background: '#101114', primary: '#22765a', muted: '#a1a1aa' },
+  typography: { fontFamily: 'Inter, sans-serif', fontSize: 15 },
+  spacing: { padding: 18, messageGap: 14 },
+  radius: 10,
+});
+console.log(themeContrast(theme));
+```
+
+Pass the theme as the React `theme` prop, set `preview.options = { theme }` for Web, or use
+`{ theme }` with Transcripts and Export. The checker compares normal and muted text with the
+base background. It does not evaluate every possible color combination. Themes affect local
+previews and files. Discord controls the appearance of messages sent to a channel.

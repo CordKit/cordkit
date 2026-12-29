@@ -4,7 +4,7 @@ import {
 	MentionPopoverTrigger,
 	UserPopoutTrigger,
 } from './client-controls';
-import { formatTimestamp, normalizeColor, normalizeLinkUrl } from './safety';
+import { normalizeColor, normalizeLinkUrl } from './safety';
 
 export type DiscordMentionType = 'user' | 'channel' | 'role' | 'everyone' | 'here';
 
@@ -28,35 +28,62 @@ export type MentionResolver = (mention: {
 }) => ResolvedMention | undefined;
 
 export interface RenderMarkdownOptions {
+	locale?: string;
+	timeZone?: string;
+	referenceTime?: Date;
+
 	resolveMention?: MentionResolver;
 	onMentionClick?: (event: MentionClickEvent) => void;
 }
 
-function formatDiscordUnixTimestamp(unixSeconds: number, style: string | undefined): string {
-	const millis = unixSeconds * 1_000;
-	switch (style) {
-		case 't':
-			return formatTimestamp(millis, { timeStyle: 'short', dateStyle: 'short' });
-		case 'T':
-			return formatTimestamp(millis, { timeStyle: 'medium', dateStyle: 'short' });
-		case 'd':
-			return formatTimestamp(millis, { dateStyle: 'short' });
-		case 'D':
-			return formatTimestamp(millis, { dateStyle: 'long' });
-		case 'F':
-			return formatTimestamp(millis, { dateStyle: 'full', timeStyle: 'short' });
-		case 'R':
-			return formatTimestamp(millis, { dateStyle: 'medium', timeStyle: 'short' });
-		default:
-			return formatTimestamp(millis, { dateStyle: 'medium', timeStyle: 'short' });
+function formatDiscordUnixTimestamp(
+	unixSeconds: number,
+	style: string | undefined,
+	options?: RenderMarkdownOptions,
+) {
+	const millis = unixSeconds * 1000;
+	if (!Number.isFinite(new Date(millis).getTime())) return '';
+	const locale = options?.locale ?? 'en-US';
+	const timeZone = options?.timeZone ?? 'UTC';
+	if (style === 'R' && options?.referenceTime) {
+		const seconds = (millis - options.referenceTime.getTime()) / 1000;
+		const units = [
+			['year', 31536000],
+			['month', 2592000],
+			['day', 86400],
+			['hour', 3600],
+			['minute', 60],
+			['second', 1],
+		] as const;
+		for (const [unit, size] of units) {
+			if (Math.abs(seconds) >= size || unit === 'second')
+				return new Intl.RelativeTimeFormat(locale).format(Math.round(seconds / size), unit);
+		}
 	}
+	const formats: Record<string, Intl.DateTimeFormatOptions> = {
+		t: { timeStyle: 'short' },
+		T: { timeStyle: 'medium' },
+		d: { dateStyle: 'short' },
+		D: { dateStyle: 'long' },
+		F: { dateStyle: 'full', timeStyle: 'short' },
+		s: { dateStyle: 'short', timeStyle: 'short' },
+		S: { dateStyle: 'short', timeStyle: 'medium' },
+	};
+	return new Intl.DateTimeFormat(locale, {
+		timeZone,
+		...(formats[style ?? 'f'] ?? { dateStyle: 'long', timeStyle: 'short' }),
+	}).format(millis);
 }
 
 /**
  * Safe, Discord-flavoured Markdown renderer for Text Display components.
  * It returns React nodes and never injects HTML supplied by a message.
  */
-function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode {
+function renderInline(
+	text: string,
+	options?: RenderMarkdownOptions,
+	insideLink = false,
+): ReactNode {
 	const parts: ReactNode[] = [];
 	let remaining = text;
 	let key = 0;
@@ -73,7 +100,25 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 			continue;
 		}
 
-		const linkMatch = /^\[([^\]]+)]\(((?:https?|discord):\/\/[^\s)]+)\)/.exec(remaining);
+		const bareLink = !insideLink && /^<?https?:\/\/[^\s<>]+>?/i.exec(remaining);
+		if (bareLink) {
+			const raw = bareLink[0];
+			const wrapped = raw.startsWith('<') && raw.endsWith('>');
+			let label = wrapped ? raw.slice(1, -1) : raw.replace(/[.,!?;:>]+$/u, '');
+			if (label.endsWith(')') && !label.includes('(')) label = label.slice(0, -1);
+			const href = /^https?:\/\//i.test(label) ? normalizeLinkUrl(label) : undefined;
+			if (href) {
+				parts.push(
+					<a href={href} key={key++} rel="noreferrer noopener" target="_blank">
+						{label}
+					</a>,
+				);
+				remaining = remaining.slice(wrapped ? raw.length : label.length);
+				continue;
+			}
+		}
+		const linkMatch =
+			!insideLink && /^\[([^\]]+)]\(((?:https?|discord):\/\/[^\s)]+)\)/.exec(remaining);
 		if (linkMatch) {
 			const href = normalizeLinkUrl(linkMatch[2]);
 			parts.push(
@@ -81,7 +126,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 					<span key={key++}>{linkMatch[1]}</span>
 				) : (
 					<a href={href} key={key++} rel="noreferrer noopener" target="_blank">
-						{renderInline(linkMatch[1] ?? '', options)}
+						{renderInline(linkMatch[1] ?? '', options, true)}
 					</a>
 				),
 			);
@@ -112,7 +157,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 			const unix = Number(timestampMatch[1]);
 			parts.push(
 				<time className="zdc-time" key={key++}>
-					{formatDiscordUnixTimestamp(unix, timestampMatch[2])}
+					{formatDiscordUnixTimestamp(unix, timestampMatch[2], options)}
 				</time>,
 			);
 			remaining = remaining.slice(timestampMatch[0].length);
@@ -144,6 +189,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 				};
 				parts.push(
 					<UserPopoutTrigger
+						userId={id}
 						key={key++}
 						{...(options?.onMentionClick !== undefined && {
 							onTriggerClick: () => options.onMentionClick?.({ type: 'user', id, label }),
@@ -197,7 +243,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 		if (boldItalicMatch) {
 			parts.push(
 				<strong key={key++}>
-					<em>{renderInline(boldItalicMatch[1] ?? '', options)}</em>
+					<em>{renderInline(boldItalicMatch[1] ?? '', options, insideLink)}</em>
 				</strong>,
 			);
 			remaining = remaining.slice(boldItalicMatch[0].length);
@@ -206,21 +252,27 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 
 		const boldMatch = /^\*\*(.+?)\*\*/.exec(remaining);
 		if (boldMatch) {
-			parts.push(<strong key={key++}>{renderInline(boldMatch[1] ?? '', options)}</strong>);
+			parts.push(
+				<strong key={key++}>{renderInline(boldMatch[1] ?? '', options, insideLink)}</strong>,
+			);
 			remaining = remaining.slice(boldMatch[0].length);
 			continue;
 		}
 
-		const italicMatch = /^\*(.+?)\*/.exec(remaining);
+		const italicMatch =
+			/^\*(.+?)\*/.exec(remaining) ??
+			(remaining[1] !== '_' && !/[\p{L}\p{N}]/u.test(text[text.length - remaining.length - 1] ?? '')
+				? /^_(?!\s)(.+?)(?<!\s)_(?![\p{L}\p{N}_])/u.exec(remaining)
+				: null);
 		if (italicMatch) {
-			parts.push(<em key={key++}>{renderInline(italicMatch[1] ?? '', options)}</em>);
+			parts.push(<em key={key++}>{renderInline(italicMatch[1] ?? '', options, insideLink)}</em>);
 			remaining = remaining.slice(italicMatch[0].length);
 			continue;
 		}
 
 		const strikeMatch = /^~~(.+?)~~/.exec(remaining);
 		if (strikeMatch) {
-			parts.push(<s key={key++}>{renderInline(strikeMatch[1] ?? '', options)}</s>);
+			parts.push(<s key={key++}>{renderInline(strikeMatch[1] ?? '', options, insideLink)}</s>);
 			remaining = remaining.slice(strikeMatch[0].length);
 			continue;
 		}
@@ -230,7 +282,9 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 			parts.push(
 				<label className="zdc-inline-spoiler-box" key={key++}>
 					<input aria-label="Reveal spoiler" className="zdc-spoiler-toggle" type="checkbox" />
-					<span className="zdc-inline-spoiler">{renderInline(spoilerMatch[1] ?? '', options)}</span>
+					<span className="zdc-inline-spoiler">
+						{renderInline(spoilerMatch[1] ?? '', options, insideLink)}
+					</span>
 				</label>,
 			);
 			remaining = remaining.slice(spoilerMatch[0].length);
@@ -239,7 +293,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 
 		const underlineMatch = /^__(.+?)__/.exec(remaining);
 		if (underlineMatch) {
-			parts.push(<u key={key++}>{renderInline(underlineMatch[1] ?? '', options)}</u>);
+			parts.push(<u key={key++}>{renderInline(underlineMatch[1] ?? '', options, insideLink)}</u>);
 			remaining = remaining.slice(underlineMatch[0].length);
 			continue;
 		}
@@ -251,7 +305,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): ReactNode 
 			continue;
 		}
 
-		const nextSpecial = remaining.slice(1).search(/[`[*~_|\\<@]/);
+		const nextSpecial = remaining.slice(1).search(/[`[*~_|\\<@]|\bhttps?:\/\//i);
 		if (nextSpecial === -1) {
 			parts.push(remaining);
 			break;
@@ -271,6 +325,43 @@ function isOrderedListItem(line: string): boolean {
 	return /^\d+\.\s+/.test(line);
 }
 
+// Keep code as escaped React text, including unrecognised tokens and whitespace.
+function renderFencedCode(code: string, language?: string): ReactNode {
+	if (!language || !/^(?:js|javascript|ts|typescript|json|jsonc)$/i.test(language)) return code;
+	const tokens =
+		/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\x60(?:\\.|[^\x60\\])*\x60|\b(?:0x[\da-f]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b|[a-z_$][\w$]*|[=+*/!?<>%-]+/gi;
+	const parts: ReactNode[] = [];
+	let start = 0;
+	for (const match of code.matchAll(tokens)) {
+		const token = match[0];
+		const index = match.index;
+		const end = index + token.length;
+		let kind: string | undefined;
+		if (token.startsWith('//') || token.startsWith('/*')) kind = 'comment';
+		else if (/^["'\x60]/.test(token)) kind = /^\s*:/.test(code.slice(end)) ? 'property' : 'string';
+		else if (/^\d/.test(token)) kind = 'number';
+		else if (
+			/^(?:const|let|var|function|return|if|else|switch|case|break|continue|for|while|of|in|import|from|export|default|new|class|extends|async|await|throw|try|catch|finally|type|interface|enum|as|typeof|instanceof)$/.test(
+				token,
+			)
+		)
+			kind = 'keyword';
+		else if (/^[=+*/!?<>%-]/.test(token)) kind = 'operator';
+		else if (token === 'console') kind = 'builtin';
+		else if (code[index - 1] === '.' || /^\s*[:(]/.test(code.slice(end))) kind = 'property';
+		if (!kind) continue;
+		parts.push(
+			code.slice(start, index),
+			<span className={`zdc-code-${kind}`} key={index}>
+				{token}
+			</span>,
+		);
+		start = end;
+	}
+	parts.push(code.slice(start));
+	return parts;
+}
+
 export function renderDiscordMarkdown(content: string, options?: RenderMarkdownOptions): ReactNode {
 	const lines = content.split('\n');
 	const elements: ReactNode[] = [];
@@ -281,6 +372,10 @@ export function renderDiscordMarkdown(content: string, options?: RenderMarkdownO
 		const line = lines[index] ?? '';
 
 		if (line.startsWith('```')) {
+			const language = line
+				.slice(3)
+				.trim()
+				.match(/^[a-z0-9_+#-]{1,32}$/i)?.[0];
 			const codeLines: string[] = [];
 			index += 1;
 			while (index < lines.length && !(lines[index] ?? '').startsWith('```')) {
@@ -290,7 +385,7 @@ export function renderDiscordMarkdown(content: string, options?: RenderMarkdownO
 			if (index < lines.length) index += 1;
 			elements.push(
 				<pre className="zdc-md-codeblock" key={key++}>
-					<code>{codeLines.join('\n')}</code>
+					<code data-language={language}>{renderFencedCode(codeLines.join('\n'), language)}</code>
 				</pre>,
 			);
 			continue;

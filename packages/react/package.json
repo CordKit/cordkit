@@ -1,6 +1,6 @@
 {
 	"name": "@cordkit/react",
-	"version": "0.1.2",
+	"version": "0.2.0",
 	"description": "React components for Discord Components V2. Create Discord messages with JSX, interactive previews, SSR and React Server Components.",
 	"license": "MIT",
 	"author": "THEzombiePL",
@@ -23,6 +23,10 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
+		},
+		"./static": {
+			"types": "./dist/static.d.ts",
+			"import": "./dist/static.js"
 		},
 		"./styles.css": {
 			"types": "./dist/styles.css.d.ts",
@@ -48,7 +52,8 @@
 		"react-dom": ">=18.0.0"
 	},
 	"publishConfig": {
-		"access": "public"
+		"access": "public",
+		"tag": "latest"
 	},
 	"keywords": [
 		"discord",

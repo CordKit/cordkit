@@ -25,6 +25,7 @@
 		"lineWidth": 100,
 		"lineEnding": "lf"
 	},
+	"html": { "experimentalFullSupportEnabled": true },
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single",

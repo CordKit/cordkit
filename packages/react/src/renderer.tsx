@@ -30,15 +30,18 @@ import {
 	type TextDisplayComponent,
 	type TextInputComponent,
 	TextInputStyle,
+	type ThemeInput,
 	type ThumbnailComponent,
 	ThumbnailSize,
+	themeName,
+	themeVariables,
 	type UnfurledMediaItem,
 	UnfurledMediaItemContentScanMetadataFlag,
 	UnfurledMediaItemFlag,
 } from '@cordkit/core';
 import type { ReactNode } from 'react';
-import type { MentionClickEvent, MentionResolver } from './markdown';
-import type { DiscordTheme } from './shell';
+import type { MentionClickEvent, MentionResolver, RenderMarkdownOptions } from './markdown';
+
 import {
 	ActionRow,
 	type AttachmentUrlResolver,
@@ -76,6 +79,7 @@ export type ComponentInteractionEvent =
 				| InteractiveMenuActionItemComponent
 				| MessageSelectComponent;
 			customId: string;
+			values?: readonly string[];
 	  }
 	| {
 			component: LinkButtonComponent | LinkMenuActionItemComponent | PremiumButtonComponent;
@@ -265,17 +269,11 @@ function parseEmoji(value: unknown, path: string): RuntimeResult<PartialEmoji> {
 	return success(value as PartialEmoji);
 }
 
-function parseMedia(
-	value: unknown,
-	path: string,
-	attachmentOnly = false,
-): RuntimeResult<UnfurledMediaItem> {
+function parseMedia(value: unknown, path: string): RuntimeResult<UnfurledMediaItem> {
 	if (!isRecord(value)) return failure(value, path);
 	if (typeof value.url !== 'string') return failure(value.url, `${path}.url`);
 	const validAttachment = isAttachmentUrl(value.url);
-	if (
-		attachmentOnly ? !validAttachment : !validAttachment && !isAbsoluteHttpUrl(value.url, 2_048)
-	) {
+	if (!validAttachment && !isAbsoluteHttpUrl(value.url, 2_048)) {
 		return failure(value.url, `${path}.url`);
 	}
 	if (
@@ -639,7 +637,7 @@ function parseGalleryItem(value: unknown, path: string): RuntimeResult<MediaGall
 function parseCollapsibleItem(value: unknown, path: string): RuntimeResult<CollapsibleItemData> {
 	if (!isRecord(value)) return failure(value, path);
 	if (!isStringInRange(value.label, 1, 100)) return failure(value.label, `${path}.label`);
-	const descriptionFailure = parseOptionalString(value, 'description', 1, 100, path);
+	const descriptionFailure = parseOptionalString(value, 'description', 1, 100, path, true);
 	if (descriptionFailure !== undefined) return descriptionFailure;
 	const expandedFailure = parseOptionalBoolean(value, 'expanded', path);
 	if (expandedFailure !== undefined) return expandedFailure;
@@ -657,7 +655,11 @@ function parseCollapsibleItem(value: unknown, path: string): RuntimeResult<Colla
 		});
 		if (!parsed.success) return parsed;
 	}
-	return success(validated<CollapsibleItemData>(value));
+	return success(
+		validated<CollapsibleItemData>(
+			value.description === null ? { ...value, description: undefined } : value,
+		),
+	);
 }
 
 function parseCollapsible(value: unknown, path: string): RuntimeResult<CollapsibleComponent> {
@@ -754,7 +756,7 @@ function parseMessageComponent(
 	if (value.type === ComponentType.File) {
 		const base = parseComponentBase(value, ComponentType.File, path);
 		if (!base.success) return base;
-		const media = parseMedia(base.value.file, `${path}.file`, true);
+		const media = parseMedia(base.value.file, `${path}.file`);
 		if (!media.success) return media;
 		const spoilerFailure = parseOptionalBoolean(base.value, 'spoiler', path);
 		if (spoilerFailure !== undefined) return spoilerFailure;
@@ -958,17 +960,11 @@ function renderOverflowMenu(
 	);
 }
 
-function emitSelectInteraction(
-	component: MessageSelectComponent,
-	callback: ((event: ComponentInteractionEvent) => void) | undefined,
-): void {
-	callback?.({ component, customId: component.custom_id });
-}
-
 function renderSelect(
 	component: MessageSelectComponent | ModalSelectComponent,
 	path: string,
 	onInteraction: ((event: ComponentInteractionEvent) => void) | undefined,
+	onValueChange?: (values: readonly string[]) => void,
 ): ReactNode {
 	const contextProps =
 		component.required !== undefined
@@ -978,9 +974,10 @@ function renderSelect(
 				: {};
 	const common = {
 		...contextProps,
+		...(onValueChange && { onValueChange }),
 		...(onInteraction !== undefined && {
-			onComponentInteraction: (source: MessageSelectComponent) =>
-				emitSelectInteraction(source, onInteraction),
+			onComponentInteraction: (source: MessageSelectComponent, values: readonly string[]) =>
+				onInteraction({ component: source, customId: source.custom_id, values }),
 		}),
 		...(component.id !== undefined && { id: component.id }),
 		...(component.max_values !== undefined && { maxValues: component.max_values }),
@@ -1076,7 +1073,9 @@ export interface ComponentRendererProps {
 	component: MessageComponent;
 	path?: string;
 	onInteraction?: (event: ComponentInteractionEvent) => void;
+	onCollapsibleChange?: (label: string, open: boolean) => void;
 	onMentionClick?: (event: MentionClickEvent) => void;
+	markdownOptions?: RenderMarkdownOptions;
 	resolveAttachmentUrl?: AttachmentUrlResolver;
 	resolveMention?: MentionResolver;
 	fallback?: UnknownComponentFallback;
@@ -1085,7 +1084,9 @@ export interface ComponentRendererProps {
 export function ComponentRenderer({
 	component,
 	path = 'component',
+	onCollapsibleChange,
 	onInteraction,
+	markdownOptions,
 	onMentionClick,
 	resolveAttachmentUrl,
 	resolveMention,
@@ -1112,6 +1113,9 @@ export function ComponentRenderer({
 				<Collapsible {...(safeComponent.id !== undefined && { id: safeComponent.id })}>
 					{safeComponent.items.map((item, itemIndex) => (
 						<CollapsibleItem
+							{...(onCollapsibleChange && {
+								onOpenChange: (open: boolean) => onCollapsibleChange(item.label, open),
+							})}
 							{...(item.description !== undefined && { description: item.description })}
 							{...(item.expanded !== undefined && { expanded: item.expanded })}
 							key={collapsibleItemStableKey(item, `${path}.items[${itemIndex}]`)}
@@ -1122,7 +1126,9 @@ export function ComponentRenderer({
 									component={child}
 									fallback={fallback}
 									key={stableKey(child, `${path}.items[${itemIndex}].components[${childIndex}]`)}
+									{...(onCollapsibleChange && { onCollapsibleChange })}
 									{...(onInteraction !== undefined && { onInteraction })}
+									{...(markdownOptions && { markdownOptions })}
 									{...(onMentionClick !== undefined && { onMentionClick })}
 									{...(resolveAttachmentUrl !== undefined && { resolveAttachmentUrl })}
 									{...(resolveMention !== undefined && { resolveMention })}
@@ -1149,6 +1155,7 @@ export function ComponentRenderer({
 							content={child.content}
 							{...(child.id !== undefined && { id: child.id })}
 							key={stableKey(child, `${path}.components[${index}]`)}
+							{...(markdownOptions && { markdownOptions })}
 							{...(onMentionClick !== undefined && { onMentionClick })}
 							{...(resolveMention !== undefined && { resolveMention })}
 						/>
@@ -1160,6 +1167,7 @@ export function ComponentRenderer({
 				<TextDisplay
 					content={safeComponent.content}
 					{...(safeComponent.id !== undefined && { id: safeComponent.id })}
+					{...(markdownOptions && { markdownOptions })}
 					{...(onMentionClick !== undefined && { onMentionClick })}
 					{...(resolveMention !== undefined && { resolveMention })}
 				/>
@@ -1205,7 +1213,9 @@ export function ComponentRenderer({
 							component={child}
 							fallback={fallback}
 							key={stableKey(child, `${path}.components[${index}]`)}
+							{...(onCollapsibleChange && { onCollapsibleChange })}
 							{...(onInteraction !== undefined && { onInteraction })}
+							{...(markdownOptions && { markdownOptions })}
 							{...(onMentionClick !== undefined && { onMentionClick })}
 							{...(resolveAttachmentUrl !== undefined && { resolveAttachmentUrl })}
 							{...(resolveMention !== undefined && { resolveMention })}
@@ -1220,9 +1230,11 @@ export function ComponentRenderer({
 export interface DiscordComponentsProps {
 	components: ReadonlyArray<MessageComponent>;
 	className?: string;
-	theme?: DiscordTheme;
+	theme?: ThemeInput;
 	onInteraction?: (event: ComponentInteractionEvent) => void;
+	onCollapsibleChange?: (label: string, open: boolean) => void;
 	onMentionClick?: (event: MentionClickEvent) => void;
+	markdownOptions?: RenderMarkdownOptions;
 	resolveAttachmentUrl?: AttachmentUrlResolver;
 	resolveMention?: MentionResolver;
 	fallback?: UnknownComponentFallback;
@@ -1232,7 +1244,9 @@ export function DiscordComponents({
 	components,
 	className,
 	theme,
+	onCollapsibleChange,
 	onInteraction,
+	markdownOptions,
 	onMentionClick,
 	resolveAttachmentUrl,
 	resolveMention,
@@ -1242,7 +1256,8 @@ export function DiscordComponents({
 	return (
 		<div
 			className={className === undefined ? 'zdc-components' : `zdc-components ${className}`}
-			data-theme={theme}
+			data-theme={themeName(theme)}
+			style={{ ...themeVariables(theme) }}
 		>
 			{isUnknownArray(runtimeComponents)
 				? runtimeComponents.map((component, index) => (
@@ -1250,7 +1265,9 @@ export function DiscordComponents({
 							component={component as MessageComponent}
 							fallback={fallback}
 							key={runtimeKey(component, `components[${index}]`)}
+							{...(onCollapsibleChange && { onCollapsibleChange })}
 							{...(onInteraction !== undefined && { onInteraction })}
+							{...(markdownOptions && { markdownOptions })}
 							{...(onMentionClick !== undefined && { onMentionClick })}
 							{...(resolveAttachmentUrl !== undefined && { resolveAttachmentUrl })}
 							{...(resolveMention !== undefined && { resolveMention })}
@@ -1262,11 +1279,22 @@ export function DiscordComponents({
 	);
 }
 
-function renderLabelChild(child: LabelChild, path: string): ReactNode {
+export type ModalValueChange = (
+	child: LabelChild,
+	value: string | boolean | number | readonly string[] | null,
+) => void;
+function renderLabelChild(
+	child: LabelChild,
+	path: string,
+	onValueChange?: ModalValueChange,
+): ReactNode {
 	switch (child.type) {
 		case ComponentType.TextInput:
 			return (
 				<TextInput
+					{...(onValueChange && {
+						onChange: (event) => onValueChange(child, event.currentTarget.value),
+					})}
 					customId={child.custom_id}
 					{...(child.id !== undefined && { id: child.id })}
 					{...(child.max_length !== undefined && { maxLength: child.max_length })}
@@ -1282,10 +1310,16 @@ function renderLabelChild(child: LabelChild, path: string): ReactNode {
 		case ComponentType.RoleSelect:
 		case ComponentType.MentionableSelect:
 		case ComponentType.ChannelSelect:
-			return renderSelect(child, path, undefined);
+			return renderSelect(
+				child,
+				path,
+				undefined,
+				onValueChange && ((values) => onValueChange(child, values)),
+			);
 		case ComponentType.FileUpload:
 			return (
 				<FileUpload
+					{...(onValueChange && { onFilesChange: (names) => onValueChange(child, names) })}
 					customId={child.custom_id}
 					{...(child.file_types !== undefined && { fileTypes: child.file_types })}
 					{...(child.id !== undefined && { id: child.id })}
@@ -1297,6 +1331,9 @@ function renderLabelChild(child: LabelChild, path: string): ReactNode {
 		case ComponentType.RadioGroup:
 			return (
 				<RadioGroup
+					{...(onValueChange && {
+						onChange: (event) => onValueChange(child, event.currentTarget.value),
+					})}
 					customId={child.custom_id}
 					{...(child.id !== undefined && { id: child.id })}
 					options={child.options}
@@ -1306,6 +1343,9 @@ function renderLabelChild(child: LabelChild, path: string): ReactNode {
 		case ComponentType.CheckboxGroup:
 			return (
 				<CheckboxGroup
+					{...(onValueChange && {
+						onChange: (event) => onValueChange(child, event.currentTarget.value),
+					})}
 					customId={child.custom_id}
 					{...(child.id !== undefined && { id: child.id })}
 					{...(child.max_values !== undefined && { maxValues: child.max_values })}
@@ -1317,6 +1357,9 @@ function renderLabelChild(child: LabelChild, path: string): ReactNode {
 		case ComponentType.Checkbox:
 			return (
 				<Checkbox
+					{...(onValueChange && {
+						onChange: (event) => onValueChange(child, event.currentTarget.checked),
+					})}
 					customId={child.custom_id}
 					{...(child.default !== undefined && { default: child.default })}
 					{...(child.id !== undefined && { id: child.id })}
@@ -1325,6 +1368,7 @@ function renderLabelChild(child: LabelChild, path: string): ReactNode {
 		case ComponentType.ColorPicker:
 			return (
 				<ColorPicker
+					{...(onValueChange && { onValueChange: (color) => onValueChange(child, color) })}
 					customId={child.custom_id}
 					{...(child.default !== undefined && { default: child.default })}
 					{...(child.id !== undefined && { id: child.id })}
@@ -1551,16 +1595,20 @@ function parseModalComponent(value: unknown, path: string): RuntimeResult<ModalC
 }
 
 export interface ModalComponentRendererProps {
+	onValueChange?: ModalValueChange;
 	component: ModalComponent;
 	path?: string;
 	onMentionClick?: (event: MentionClickEvent) => void;
+	markdownOptions?: RenderMarkdownOptions;
 	resolveMention?: MentionResolver;
 	fallback?: UnknownComponentFallback;
 }
 
 export function ModalComponentRenderer({
+	onValueChange,
 	component,
 	path = 'component',
+	markdownOptions,
 	onMentionClick,
 	resolveMention,
 	fallback = DefaultFallback,
@@ -1573,6 +1621,7 @@ export function ModalComponentRenderer({
 			<TextDisplay
 				content={safeComponent.content}
 				{...(safeComponent.id !== undefined && { id: safeComponent.id })}
+				{...(markdownOptions && { markdownOptions })}
 				{...(onMentionClick !== undefined && { onMentionClick })}
 				{...(resolveMention !== undefined && { resolveMention })}
 			/>
@@ -1584,24 +1633,28 @@ export function ModalComponentRenderer({
 			{...(safeComponent.id !== undefined && { id: safeComponent.id })}
 			label={safeComponent.label}
 		>
-			{renderLabelChild(safeComponent.component, `${path}.component`)}
+			{renderLabelChild(safeComponent.component, `${path}.component`, onValueChange)}
 		</Label>
 	);
 }
 
 export interface DiscordModalComponentsProps {
+	onValueChange?: ModalValueChange;
 	components: ReadonlyArray<ModalComponent>;
 	className?: string;
-	theme?: DiscordTheme;
+	theme?: ThemeInput;
 	onMentionClick?: (event: MentionClickEvent) => void;
+	markdownOptions?: RenderMarkdownOptions;
 	resolveMention?: MentionResolver;
 	fallback?: UnknownComponentFallback;
 }
 
 export function DiscordModalComponents({
+	onValueChange,
 	components,
 	className,
 	theme,
+	markdownOptions,
 	onMentionClick,
 	resolveMention,
 	fallback = DefaultFallback,
@@ -1610,14 +1663,17 @@ export function DiscordModalComponents({
 	return (
 		<div
 			className={className === undefined ? 'zdc-components' : `zdc-components ${className}`}
-			data-theme={theme}
+			data-theme={themeName(theme)}
+			style={{ ...themeVariables(theme) }}
 		>
 			{isUnknownArray(runtimeComponents)
 				? runtimeComponents.map((component, index) => (
 						<ModalComponentRenderer
+							{...(onValueChange && { onValueChange })}
 							component={component as ModalComponent}
 							fallback={fallback}
 							key={runtimeKey(component, `components[${index}]`)}
+							{...(markdownOptions && { markdownOptions })}
 							{...(onMentionClick !== undefined && { onMentionClick })}
 							{...(resolveMention !== undefined && { resolveMention })}
 							path={`components[${index}]`}

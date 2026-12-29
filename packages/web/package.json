@@ -1,0 +1,131 @@
+{
+	"name": "@cordkit/web",
+	"version": "0.2.0",
+	"description": "Framework-agnostic Discord Components V2 preview Web Component (<cordkit-preview>) for HTML, Vue, Svelte, Astro, plus a ready-to-use React <CordKitPlayground />.",
+	"license": "MIT",
+	"author": "THEzombiePL",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/CordKit/cordkit.git",
+		"directory": "packages/web"
+	},
+	"homepage": "https://cordkit.github.io/web/",
+	"bugs": {
+		"url": "https://github.com/CordKit/cordkit/issues"
+	},
+	"engines": {
+		"node": ">=22.0.0"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./components": {
+			"types": "./dist/components.d.ts",
+			"import": "./dist/components.js"
+		},
+		"./element": {
+			"types": "./dist/element.d.ts",
+			"import": "./dist/element.js"
+		},
+		"./browser": {
+			"types": "./dist/element.d.ts",
+			"import": "./dist/browser.mjs"
+		},
+		"./react": {
+			"types": "./dist/react.d.ts",
+			"import": "./dist/react.js"
+		},
+		"./styles.css": {
+			"types": "./dist/styles.css.d.ts",
+			"default": "./dist/styles.css"
+		},
+		"./dom": {
+			"types": "./dist/dom.d.ts",
+			"import": "./dist/dom.js"
+		},
+		"./playground": {
+			"types": "./dist/playground.d.ts",
+			"import": "./dist/playground.js"
+		},
+		"./presets": {
+			"types": "./dist/presets.d.ts",
+			"import": "./dist/presets.js"
+		},
+		"./playground.css": {
+			"types": "./dist/styles.css.d.ts",
+			"default": "./dist/playground.css"
+		},
+		"./browser/playground": {
+			"types": "./dist/playground.d.ts",
+			"import": "./dist/playground.mjs"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"sideEffects": [
+		"./dist/element.js",
+		"./dist/browser.mjs",
+		"./dist/styles.css",
+		"./dist/playground.js",
+		"./dist/playground.css",
+		"./dist/playground.mjs",
+		"./dist/browser.iife.js",
+		"./dist/playground.iife.js"
+	],
+	"scripts": {
+		"build": "tsdown && bun ../../scripts/build-web-assets.ts",
+		"demo:react": "bun examples/react-demo/build.ts"
+	},
+	"dependencies": {
+		"@types/react": "^19.3.4",
+		"@cordkit/core": "workspace:^"
+	},
+	"peerDependencies": {
+		"@cordkit/react": "workspace:^",
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0"
+	},
+	"peerDependenciesMeta": {
+		"@cordkit/react": {
+			"optional": true
+		},
+		"react": {
+			"optional": true
+		},
+		"react-dom": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"preact": "10.29.8",
+		"@cordkit/react": "workspace:^"
+	},
+	"keywords": [
+		"discord",
+		"discord-components",
+		"discord-components-v2",
+		"web-components",
+		"custom-elements",
+		"playground",
+		"preview",
+		"vue",
+		"svelte",
+		"astro",
+		"react",
+		"typescript"
+	],
+	"publishConfig": {
+		"access": "public",
+		"tag": "latest"
+	},
+	"jsdelivr": "./dist/browser.iife.js",
+	"unpkg": "./dist/browser.iife.js"
+}

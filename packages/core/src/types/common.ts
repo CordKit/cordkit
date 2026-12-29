@@ -13,6 +13,13 @@ export interface PartialEmoji {
 	animated?: boolean;
 }
 
+// Component payloads omit missing fields. Discord can send nulls in received emoji data.
+export interface ComponentEmoji {
+	id?: Snowflake;
+	name?: string;
+	animated?: boolean;
+}
+
 /** @deprecated Use PartialEmoji. */
 export type DiscordEmoji = PartialEmoji;
 

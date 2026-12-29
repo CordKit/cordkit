@@ -32,13 +32,41 @@ This installs all workspace dependencies across `packages/`, `examples/`, `tests
 | `bun run lint`       | Run Biome linter only                                               |
 | `bun run format`     | Auto-format code with Biome                                         |
 
+### Quality checks
+
+Build the packages and documentation, then install Playwright engines with
+`bun run --cwd tests browsers`. The checks below run without a Discord login.
+
+- `bun run test:quality` exercises the Web Component, the buffered and streamed archives, and the HTML, Vue, Svelte and Astro examples in Chromium, Firefox and WebKit. Chromium also runs automated WCAG A and AA checks with axe. Manual testing is still needed for accessibility.
+- `bun run test:parity` compares React and Web screenshots in Chromium for every preset across five themes and two widths. CI uploads mismatched pairs from `dist/parity/`. This detects differences between renderers. Shared visual regressions require separate review.
+- `bun run pack:local` followed by `bun run check:sizes` checks the four npm archives and both gzip-compressed standalone scripts against the budgets in `scripts/check-sizes.ts`.
+- `bun run check:components` checks installed Discord API v10 component names and IDs. A weekly workflow compares against the latest `discord-api-types`. The only allowed additions are the legacy `SelectMenu` alias (3) and `ContentInventoryEntry` (16). Review changes before updating the exception list.
+
 ### Package Structure
 
 - `packages/core` - Framework-agnostic Discord Components V2 types, builders, and validators (`@cordkit/core`)
 - `packages/react` - RSC-safe React primitives, JSON renderer, JSX serializer, and preview shell (`@cordkit/react`)
 - `examples/nextjs` - Minimal Next.js App Router RSC starter
 - `docs/` - Astro Starlight documentation portal (with Playground & Component Showcase)
-- `tests/` - Test suite (runs against source, not `dist/`)
+- `packages/transcripts` - Exporter for HTML channel and ticket archives
+- `docs/src/studio` - Browser editor hosted at /studio/ in the docs
+- `packages/web` - DOM renderer, Web Component and React playground (`@cordkit/web`)
+- `tests/` - Tests for the built packages, archive viewer and an isolated package consumer
+
+Run `bun run build` first. Use `bun run typecheck` to check the packages, examples,
+TypeScript tests, scripts and build configurations. Run `bun run test:viewer` with
+Playwright Chromium installed to verify the HTML viewer. Run `bun run docs:check`
+and `bun run docs:build` for the Starlight portal.
+
+Use `bun run pack:local` followed by `bun run test:packed` to test the pending
+Changesets versions in an isolated npm project. Local packing leaves source
+versions and changesets untouched. The release script refuses to publish
+while the version plan is pending. All four workspaces share a fixed Changesets group. The pending release is 0.2.0.
+
+All four packages use the npm tag `latest`. The release script validates each
+planned version and rejects prereleases or a conflicting tag before publishing.
+The CI job reports new Web and Transcripts packages that still need a manual
+first publication before Trusted Publishing can take over on subsequent releases.
 
 Keep `@cordkit/core` framework-independent. React-specific behavior belongs in `@cordkit/react`.
 

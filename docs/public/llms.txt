@@ -2,12 +2,18 @@
 
 > Discord Components V2 Toolkit for TypeScript & React.
 
-CordKit is a two-package TypeScript & React toolkit for building, validating, and previewing Discord Components V2 messages, Modals V2, Component Embeds, and interactive Discord UI shells.
+CordKit is a TypeScript toolkit for building, validating, and previewing Discord Components V2 messages, Modals V2, Component Embeds, and interactive Discord UI shells.
 
 ## Packages
 
 - `@cordkit/core`: Zero-dependency Discord Components V2 & Modals V2 TypeScript constants, API types (aligned with `discord-api-types` v10 and `@discordjs/builders` v1.16+), JSON payload builders, and structured runtime validators.
 - `@cordkit/react`: Unbundled ESM React 18/19 package with serializable JSX primitives (`renderToComponents`, `renderToModalComponents`), runtime-validated JSON renderers (`DiscordComponents`, `DiscordModalComponents`), Discord-inspired preview CSS (`@cordkit/react/styles.css`), 5 themes (`dark`, `ash`, `darker`, `onyx`, `light`), and an interactive Preview Shell.
+
+- `@cordkit/web` registers <cordkit-preview> via `@cordkit/web/element`. The optional editor and presets are available from `@cordkit/web/playground`. The browser builds include Preact.
+- `@cordkit/transcripts` exports Discord history as standalone HTML on Node.js or Bun using createTranscript, generateFromMessages, generateFromApiMessages or renderTicketTranscript.
+
+- CordKit Studio at /studio/ is a visual editor with project JSON, API import, migration and code generation.
+- Shared themes use defineTheme and themeContrast from @cordkit/core.
 
 ## Key APIs (`@cordkit/core`)
 
@@ -22,12 +28,14 @@ CordKit is a two-package TypeScript & React toolkit for building, validating, an
 - Serialization: `renderToComponents(jsx)`, `renderToModalComponents(jsx)`, `ComponentSerializationError`.
 - Renderers: `DiscordComponents`, `ComponentRenderer`, `DiscordModalComponents`, `ModalComponentRenderer`.
 - Preview Shell: `DiscordMessages`, `DiscordMessage` (`messageId`, `highlighted`, `reply`, `ephemeral`, `ephemeralDismissLabel`, `onDismiss`), `DiscordReply` (`targetMessageId`, `onJumpToMessage`, `deleted`), `jumpToDiscordMessage`, `DiscordCommand`, `GuildTagTrigger` (`DiscordGuildTag`, `DiscordGuildTagTrait`), `UserPopoutTrigger` (`DiscordUserProfile`), `DiscordVoiceMessage` (`src`, `duration`, `playbackRates`, `normalizeAudioUrl`), `DiscordThreadCard` (expandable inline thread panel), `DiscordModal` (`onSubmit`, `onCancel`, `onClose`), `DiscordPoll`, `DiscordForwardedMessage`, `DiscordSystemMessage`, `DiscordDateDivider`, `DiscordReactions`, `DiscordReaction`, `DiscordEmbed`.
-- RSC safety: `dist/index.js` has no `"use client"` directive; only `dist/client-controls.js` starts with `"use client";`.
+- RSC safety: `dist/index.js` has no `"use client"` directive. Client boundaries are in `dist/client-controls.js` and `dist/static.js`.
+- Advanced HTML exports: import `DiscordStaticMarkupProvider` from `@cordkit/react/static` to include closed thread panels and supported popovers with `renderToStaticMarkup`. The transcripts package uses this automatically and supplies viewer scripts.
 
 ## Documentation Pages
 
 - Getting Started: `/getting-started/installation/`, `/getting-started/quick-start/`
 - Core: `/core/components-v2/`, `/core/controls/`, `/core/media/`, `/core/modals-v2/`, `/core/validation-limits/`
 - React: `/react/overview/`, `/react/preview-shell/`, `/react/ssr-rsc/`
+- Web and Transcripts: `/web/`, `/transcripts/`
 - Interactive: `/playground/`, `/showcase/`
 - Reference: `/reference/changelog/`

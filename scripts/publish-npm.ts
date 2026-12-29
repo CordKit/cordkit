@@ -1,157 +1,167 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import {
+	canDeferFirstRelease,
+	checkPackageFiles,
+	checkRelease,
+	type PackageFolder,
+	packageFolders,
+	releaseTag,
+} from './release-policy';
+import { releaseVersions } from './release-versions';
 
-interface PublishablePackageJson {
+const root = resolve(import.meta.dirname, '..');
+const registry = 'https://registry.npmjs.org/';
+const { values: flags } = parseArgs({
+	options: {
+		'pack-only': { type: 'boolean' },
+		'dry-run': { type: 'boolean' },
+		package: { type: 'string' },
+		'dist-tag': { type: 'string' },
+		tag: { type: 'boolean' },
+		provenance: { type: 'boolean' },
+	},
+});
+const packOnly = flags['pack-only'] || flags['dry-run'];
+const requestedTag = flags['dist-tag'];
+const output = resolve(root, 'dist/npm');
+const selected = flags.package?.replace(/^@cordkit\//, '');
+if (selected !== undefined && !packageFolders.some((folder) => folder === selected))
+	throw new Error('Unknown package');
+type Manifest = {
 	name: string;
 	version: string;
+	private?: boolean;
 	dependencies?: Record<string, string>;
+	exports: Record<string, Record<string, string>>;
+	peerDependencies?: Record<string, string>;
+	publishConfig?: { access?: string; tag?: string };
+	scripts?: Record<string, string>;
+	devDependencies?: Record<string, string>;
+};
+const versions = await releaseVersions(root);
+if (!packOnly && versions.size)
+	throw new Error('Pending Changesets must be versioned before publishing.');
+const all = new Map<string, Manifest>();
+const targets: PackageFolder[] = [];
+for (const folder of packageFolders) {
+	const manifest: Manifest = JSON.parse(
+		await readFile(resolve(root, 'packages', folder, 'package.json'), 'utf8'),
+	);
+	if (manifest.name !== `@cordkit/${folder}` || !manifest.version)
+		throw new Error(`Invalid workspace ${folder}`);
+	manifest.version = versions.get(manifest.name) ?? manifest.version;
+	all.set(manifest.name, manifest);
+	if (selected && selected !== folder) continue;
+	if (manifest.private || manifest.publishConfig?.access !== 'public')
+		throw new Error(`Package not configured for public access: ${manifest.name}`);
+	// Check the entire release plan before processing the first tarball.
+	checkRelease(manifest.version, manifest.publishConfig.tag, requestedTag);
+	targets.push(folder);
+}
+if (new Set([...all.values()].map((item) => item.version)).size !== 1)
+	throw Error('CordKit package versions must match');
+function run(args: string[], cwd = root, allowMissing = false) {
+	const proc = Bun.spawnSync(args, { cwd, stdout: 'pipe', stderr: 'pipe' });
+	const err = proc.stderr.toString();
+	if (proc.exitCode !== 0) {
+		if (allowMissing && /E404/.test(err)) return '';
+		throw new Error(`${args.slice(0, 2).join(' ')} failed: ${proc.stdout.toString()}\n${err}`);
+	}
+	return proc.stdout.toString().trim();
+}
+function published(spec: string) {
+	return run(['npm', 'view', spec, 'version', '--registry', registry], root, true);
 }
 
-const REGISTRY = 'https://registry.npmjs.org/';
-const PACKAGE_DIRS = ['packages/core', 'packages/react'] as const;
-
-const args = new Set(process.argv.slice(2));
-const useProvenance = args.has('--provenance');
-const dryRun = args.has('--dry-run');
-const runChangesetTag = args.has('--tag');
-
-const scriptsDir = dirname(fileURLToPath(import.meta.url));
-const rootDir = resolve(scriptsDir, '..');
-
-function runCommand(
-	cmd: ReadonlyArray<string>,
-	cwd: string,
-): {
-	exitCode: number;
-	stdout: string;
-	stderr: string;
-} {
-	const proc = Bun.spawnSync([...cmd], {
-		cwd,
-		stdout: 'pipe',
-		stderr: 'pipe',
-	});
-	return {
-		exitCode: proc.exitCode,
-		stdout: proc.stdout.toString('utf8'),
-		stderr: proc.stderr.toString('utf8'),
-	};
+async function pack(folder: PackageFolder, manifest: Manifest) {
+	const stage = await mkdtemp(resolve(tmpdir(), 'cordkit-pack-'));
+	try {
+		const source = resolve(root, 'packages', folder);
+		const { scripts: _scripts, devDependencies: _dev, ...data } = manifest;
+		const internal = new Map<string, string>();
+		for (const dependencies of [data.dependencies, data.peerDependencies]) {
+			if (!dependencies) continue;
+			for (const [name, range] of Object.entries(dependencies)) {
+				if (!range.startsWith('workspace:')) continue;
+				const local = all.get(name);
+				if (!local || local.private) throw new Error(`Unpublishable dependency ${name}`);
+				if (
+					(folder === 'transcripts' || folder === 'web') &&
+					!Bun.semver.satisfies(local.version, '>=0.2.0')
+				)
+					throw new Error(`${folder} requires ${name} 0.2.0 or later.`);
+				dependencies[name] = `^${local.version}`;
+				internal.set(name, local.version);
+			}
+		}
+		const json = JSON.stringify(data, null, 2);
+		if (json.includes('workspace:')) throw new Error('Unresolved workspace dependency');
+		await writeFile(resolve(stage, 'package.json'), `${json}\n`);
+		for (const item of ['dist', 'README.md', 'LICENSE'])
+			await cp(resolve(source, item), resolve(stage, item), { recursive: true });
+		const result: { filename: string; files: { path: string }[]; integrity: string }[] = JSON.parse(
+			run(['npm', 'pack', '--json', '--ignore-scripts', '--pack-destination', output], stage),
+		);
+		const artifact = result[0];
+		if (!artifact) throw new Error('No archive produced');
+		const files = new Set(artifact.files.map((file) => file.path));
+		checkPackageFiles(folder, files, data.exports);
+		console.log(artifact.filename, artifact.integrity);
+		return { path: resolve(output, artifact.filename), internal };
+	} finally {
+		await rm(stage, { recursive: true, force: true });
+	}
 }
-
-function runInherited(cmd: ReadonlyArray<string>, cwd: string): number {
-	const proc = Bun.spawnSync([...cmd], {
-		cwd,
+await mkdir(output, { recursive: true });
+for (const folder of targets) {
+	const name = `@cordkit/${folder}`;
+	const manifest = all.get(name);
+	if (!manifest) throw new Error(`Unknown package: ${name}`);
+	if (packOnly) {
+		await pack(folder, manifest);
+		continue;
+	}
+	const version = manifest.version;
+	const spec = `${name}@${version}`;
+	if (published(spec) === version) continue;
+	if (flags.provenance && !published(name)) {
+		if (!canDeferFirstRelease(folder, selected !== undefined))
+			throw new Error(`First release requires manual setup: ${name}`);
+		console.warn(`::warning::First release of ${spec} requires manual setup. Skipping in CI.`);
+		continue;
+	}
+	const { path, internal } = await pack(folder, manifest);
+	for (const [dependency, required] of internal) {
+		if (published(`${dependency}@${required}`) !== required)
+			throw new Error(`Publish dependency first: ${dependency}@${required}`);
+	}
+	if (folder === 'transcripts' || folder === 'web')
+		run(['bun', 'scripts/test-packed.ts', '--registry-deps', `--package=${folder}`]);
+	// Only publish the tarball inspected above. No lifecycle scripts or workspace rewrites.
+	const command = [
+		'npm',
+		'publish',
+		path,
+		'--ignore-scripts',
+		'--access',
+		'public',
+		'--registry',
+		registry,
+		'--tag',
+		releaseTag,
+	];
+	if (flags.provenance) command.push('--provenance');
+	const proc = Bun.spawnSync(command, {
+		cwd: root,
+		stdin: 'inherit',
 		stdout: 'inherit',
 		stderr: 'inherit',
-		stdin: 'inherit',
 	});
-	return proc.exitCode;
-}
-
-function isPublishablePackageJson(value: unknown): value is PublishablePackageJson {
-	if (typeof value !== 'object' || value === null) {
-		return false;
-	}
-	const record = value as Record<string, unknown>;
-	return typeof record.name === 'string' && typeof record.version === 'string';
-}
-
-async function readPackageJson(pkgDir: string): Promise<{
-	raw: string;
-	parsed: PublishablePackageJson;
-	filePath: string;
-}> {
-	const filePath = resolve(rootDir, pkgDir, 'package.json');
-	const raw = await readFile(filePath, 'utf8');
-	const parsed: unknown = JSON.parse(raw);
-	if (!isPublishablePackageJson(parsed)) {
-		throw new Error(`Invalid package.json at ${filePath}`);
-	}
-	return { raw, parsed, filePath };
-}
-
-function checkRegistryStatus(
-	name: string,
-	version: string,
-): 'not_found' | 'version_exists' | 'ready_to_publish' {
-	const pkgLookup = runCommand(['npm', 'view', name, 'version', '--registry', REGISTRY], rootDir);
-	if (pkgLookup.exitCode !== 0) {
-		if (pkgLookup.stderr.includes('E404') || pkgLookup.stdout.includes('E404')) {
-			return 'not_found';
-		}
-		throw new Error(
-			`Failed to query npm registry for ${name}: ${pkgLookup.stderr.trim() || pkgLookup.stdout.trim()}`,
-		);
-	}
-
-	const verLookup = runCommand(
-		['npm', 'view', `${name}@${version}`, 'version', '--registry', REGISTRY],
-		rootDir,
-	);
-	if (verLookup.exitCode === 0 && verLookup.stdout.trim() === version) {
-		return 'version_exists';
-	}
-
-	return 'ready_to_publish';
-}
-
-const corePkg = await readPackageJson('packages/core');
-const coreVersion = corePkg.parsed.version;
-let publishedCount = 0;
-
-for (const pkgDir of PACKAGE_DIRS) {
-	const { raw, parsed, filePath } = await readPackageJson(pkgDir);
-	const status = checkRegistryStatus(parsed.name, parsed.version);
-
-	if (status === 'version_exists') {
-		console.log(`Skipping ${parsed.name}@${parsed.version} (already published on npmjs.com).`);
-		continue;
-	}
-
-	if (status === 'not_found' && useProvenance && !dryRun) {
-		console.log(
-			`Skipping ${parsed.name}@${parsed.version}: package is not yet on npmjs.com. Publish the initial version manually with "bun run publish:packages" and configure npm Trusted Publisher for release.yml first.`,
-		);
-		continue;
-	}
-
-	const workspaceRef = parsed.dependencies?.['@cordkit/core'];
-	const needsRewrite = workspaceRef === 'workspace:*';
-
-	if (needsRewrite) {
-		const updated = raw.replace(
-			'"@cordkit/core": "workspace:*"',
-			`"@cordkit/core": "^${coreVersion}"`,
-		);
-		await writeFile(filePath, updated, 'utf8');
-	}
-
-	try {
-		const publishArgs = ['npm', 'publish', '--access', 'public', '--registry', REGISTRY];
-		if (useProvenance) {
-			publishArgs.push('--provenance');
-		}
-		if (dryRun) {
-			publishArgs.push('--dry-run');
-		}
-
-		console.log(`Publishing ${parsed.name}@${parsed.version}...`);
-		const exitCode = runInherited(publishArgs, resolve(rootDir, pkgDir));
-		if (exitCode !== 0) {
-			process.exit(exitCode);
-		}
-		publishedCount += 1;
-	} finally {
-		if (needsRewrite) {
-			await writeFile(filePath, raw, 'utf8');
-		}
-	}
-}
-
-if (runChangesetTag && publishedCount > 0 && !dryRun) {
-	const tagExitCode = runInherited(['bunx', 'changeset', 'tag'], rootDir);
-	if (tagExitCode !== 0) {
-		process.exit(tagExitCode);
-	}
+	if (proc.exitCode !== 0) throw new Error(`Publication failed for ${spec}`);
+	if (published(`${name}@${releaseTag}`) !== version)
+		throw new Error(`Registry has not confirmed ${spec} as latest`);
+	if (flags.tag) run(['git', 'tag', spec]);
 }

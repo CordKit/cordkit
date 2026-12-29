@@ -28,8 +28,8 @@ export default function Page() {
 			<Section
 				accessory={
 					<Thumbnail
-						description="Medium thumbnail preview"
-						media={{ url: 'https://cordkit.github.io/avatars/media-card.svg' }}
+						description="ZombieBot avatar preview"
+						media={{ url: 'attachment://zombie-bot.webp' }}
 						size={ThumbnailSize.Medium}
 					/>
 				}

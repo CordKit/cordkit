@@ -1,0 +1,24 @@
+name: Monitor Discord components
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd packages/core build
+      - name: Compare component names and IDs against the latest discord-api-types
+        run: |
+          npm install --prefix "$RUNNER_TEMP/discord-check" --ignore-scripts --no-audit --no-fund discord-api-types@latest
+          node tests/monitor.mjs "$RUNNER_TEMP/discord-check"

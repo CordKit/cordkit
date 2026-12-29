@@ -77,7 +77,12 @@ import {
 	type SelectMenuOptionItem,
 	SpoilerMaskControl,
 } from './client-controls';
-import { type MentionClickEvent, type MentionResolver, renderDiscordMarkdown } from './markdown';
+import {
+	type MentionClickEvent,
+	type MentionResolver,
+	type RenderMarkdownOptions,
+	renderDiscordMarkdown,
+} from './markdown';
 import { normalizeLinkUrl, normalizeMediaUrl } from './safety';
 import {
 	ComponentSerializationError,
@@ -264,6 +269,7 @@ export const Container = defineSerializableComponent<ContainerProps>({
 });
 
 export interface TextDisplayProps extends VisualProps {
+	markdownOptions?: RenderMarkdownOptions;
 	children?: ReactNode;
 	content?: string;
 	id?: number;
@@ -276,6 +282,7 @@ export const TextDisplay = defineSerializableComponent<TextDisplayProps>({
 	render: ({
 		children,
 		content,
+		markdownOptions,
 		resolveMention,
 		onMentionClick,
 		className,
@@ -285,6 +292,7 @@ export const TextDisplay = defineSerializableComponent<TextDisplayProps>({
 			{children ??
 				(typeof content === 'string'
 					? renderDiscordMarkdown(content, {
+							...markdownOptions,
 							...(resolveMention !== undefined && { resolveMention }),
 							...(onMentionClick !== undefined && { onMentionClick }),
 						})
@@ -405,6 +413,7 @@ export const Section = defineSerializableComponent<SectionProps>({
 });
 
 export interface CollapsibleItemProps extends VisualProps {
+	onOpenChange?: (open: boolean) => void;
 	label: string;
 	description?: string;
 	expanded?: boolean;
@@ -413,8 +422,12 @@ export interface CollapsibleItemProps extends VisualProps {
 
 export const CollapsibleItem = defineSerializableComponent<CollapsibleItemProps>({
 	displayName: 'CollapsibleItem',
-	render: ({ label: itemLabel, description, expanded, children, className }) => (
-		<details className={classes('zdc-collapsible-item', className)} open={expanded}>
+	render: ({ label: itemLabel, description, expanded, children, className, onOpenChange }) => (
+		<details
+			className={classes('zdc-collapsible-item', className)}
+			open={expanded}
+			onToggle={onOpenChange && ((event) => onOpenChange(event.currentTarget.open))}
+		>
 			<summary className="zdc-collapsible-summary">
 				<span className="zdc-collapsible-heading">
 					<strong className="zdc-collapsible-label">{itemLabel}</strong>
@@ -534,7 +547,9 @@ export const MenuActionItem = defineSerializableComponent<MenuActionItemProps>({
 					aria-label={props['aria-label'] ?? component.label}
 					className={className}
 					href={component.disabled ? undefined : href}
-					{...(handleClick !== undefined && { onClick: handleClick })}
+					{...(!component.disabled &&
+						href !== undefined &&
+						handleClick !== undefined && { onClick: handleClick })}
 					rel="noreferrer noopener"
 					role="menuitem"
 					target="_blank"
@@ -682,6 +697,7 @@ export const MediaGallery = defineSerializableComponent<MediaGalleryProps>({
 });
 
 export interface FileProps extends VisualProps {
+	previewText?: string;
 	file: UnfurledMediaItem;
 	id?: number;
 	spoiler?: boolean;
@@ -694,6 +710,7 @@ export const File = defineSerializableComponent<FileProps>({
 	displayName: 'File',
 	render: ({
 		file: media,
+		previewText,
 		spoiler,
 		name,
 		size,
@@ -711,8 +728,13 @@ export const File = defineSerializableComponent<FileProps>({
 		const inner = (
 			<section
 				aria-label={ariaLabel ?? name ?? 'Attached file'}
-				className={classes('zdc-file', className)}
+				className={classes('zdc-file', previewText !== undefined && 'zdc-file-preview', className)}
 			>
+				{previewText !== undefined && (
+					<pre>
+						<code>{previewText}</code>
+					</pre>
+				)}
 				<span aria-hidden="true" className="zdc-file-icon" />
 				{source === undefined ? (
 					details
@@ -870,7 +892,9 @@ export const Button = defineSerializableComponent<ButtonProps>({
 					aria-label={props['aria-label'] ?? component.label}
 					className={className}
 					href={component.disabled ? undefined : href}
-					{...(handleClick !== undefined && { onClick: handleClick })}
+					{...(!component.disabled &&
+						href !== undefined &&
+						handleClick !== undefined && { onClick: handleClick })}
 					rel="noreferrer noopener"
 					target="_blank"
 				>
@@ -907,7 +931,7 @@ export const Button = defineSerializableComponent<ButtonProps>({
 interface SelectVisualProps extends VisualProps {
 	onChange?: ChangeEventHandler<HTMLSelectElement>;
 	onValueChange?: (values: ReadonlyArray<string>) => void;
-	onComponentInteraction?: (component: MessageSelectComponent) => void;
+	onComponentInteraction?: (component: MessageSelectComponent, values: readonly string[]) => void;
 }
 
 function buildSelectPreviewOptions(
@@ -942,7 +966,7 @@ function buildSelectPreviewOptions(
 		return [
 			{ value: 'preview_user_1', label: '@Alex', description: 'alex_dev', emoji: '👤' },
 			{ value: 'preview_user_2', label: '@Taylor', description: 'taylor', emoji: '👤' },
-			{ value: 'preview_user_3', label: '@RelayBot', description: 'APP', emoji: '🤖' },
+			{ value: 'preview_user_3', label: '@ZombieBot', description: 'APP', emoji: '🤖' },
 		];
 	}
 	if (component.type === ComponentType.RoleSelect) {
@@ -992,14 +1016,16 @@ function SelectView({
 	ariaDescribedBy: string | undefined;
 	onChange: ChangeEventHandler<HTMLSelectElement> | undefined;
 	onValueChange: ((values: ReadonlyArray<string>) => void) | undefined;
-	onComponentInteraction: ((component: MessageSelectComponent) => void) | undefined;
+	onComponentInteraction:
+		| ((component: MessageSelectComponent, values: readonly string[]) => void)
+		| undefined;
 }) {
 	const options = buildSelectPreviewOptions(component);
 	const multiple = (component.max_values ?? 1) > 1;
 	const handleValueChange = (values: ReadonlyArray<string>) => {
 		onValueChange?.(values);
 		if (component.required === undefined) {
-			onComponentInteraction?.(component as MessageSelectComponent);
+			onComponentInteraction?.(component as MessageSelectComponent, values);
 		}
 	};
 
@@ -1229,13 +1255,15 @@ export const TextInput = defineSerializableComponent<TextInputProps>({
 	serialize: (props) => textInput(props),
 });
 
-export type FileUploadProps = FileUploadBuilderOptions & VisualProps;
+export type FileUploadProps = FileUploadBuilderOptions &
+	VisualProps & { onFilesChange?: (names: readonly string[]) => void };
 export const FileUpload = defineSerializableComponent<FileUploadProps>({
 	displayName: 'FileUpload',
 	render: (props) => {
 		const component = fileUpload(props);
 		return (
 			<FileUploadControl
+				onFilesChange={props.onFilesChange}
 				accept={component.file_types?.join(',')}
 				ariaDescribedBy={props['aria-describedby']}
 				ariaLabel={props['aria-label']}
@@ -1251,6 +1279,7 @@ export const FileUpload = defineSerializableComponent<FileUploadProps>({
 });
 
 function ChoiceGroup({
+	onChange,
 	legend,
 	hideLegend,
 	name,
@@ -1260,6 +1289,7 @@ function ChoiceGroup({
 	ariaLabelledBy,
 	ariaDescribedBy,
 }: {
+	onChange: ChangeEventHandler<HTMLInputElement> | undefined;
 	legend: string;
 	hideLegend: boolean;
 	name: string;
@@ -1287,6 +1317,7 @@ function ChoiceGroup({
 					<input
 						className={multiple ? 'zdc-choice-checkbox' : 'zdc-choice-radio'}
 						defaultChecked={option.default}
+						onChange={onChange}
 						name={scopedName}
 						type={multiple ? 'checkbox' : 'radio'}
 						value={option.value}
@@ -1301,13 +1332,15 @@ function ChoiceGroup({
 	);
 }
 
-export type RadioGroupProps = RadioGroupBuilderOptions & VisualProps & { legend?: string };
+export type RadioGroupProps = RadioGroupBuilderOptions &
+	VisualProps & { legend?: string; onChange?: ChangeEventHandler<HTMLInputElement> };
 export const RadioGroup = defineSerializableComponent<RadioGroupProps>({
 	displayName: 'RadioGroup',
 	render: (props) => {
 		const component = radioGroup(props);
 		return (
 			<ChoiceGroup
+				onChange={props.onChange}
 				ariaDescribedBy={props['aria-describedby']}
 				ariaLabelledBy={props['aria-labelledby']}
 				className={props.className}
@@ -1322,13 +1355,15 @@ export const RadioGroup = defineSerializableComponent<RadioGroupProps>({
 	serialize: (props) => radioGroup(props),
 });
 
-export type CheckboxGroupProps = CheckboxGroupBuilderOptions & VisualProps & { legend?: string };
+export type CheckboxGroupProps = CheckboxGroupBuilderOptions &
+	VisualProps & { legend?: string; onChange?: ChangeEventHandler<HTMLInputElement> };
 export const CheckboxGroup = defineSerializableComponent<CheckboxGroupProps>({
 	displayName: 'CheckboxGroup',
 	render: (props) => {
 		const component = checkboxGroup(props);
 		return (
 			<ChoiceGroup
+				onChange={props.onChange}
 				ariaDescribedBy={props['aria-describedby']}
 				ariaLabelledBy={props['aria-labelledby']}
 				className={props.className}
@@ -1343,7 +1378,8 @@ export const CheckboxGroup = defineSerializableComponent<CheckboxGroupProps>({
 	serialize: (props) => checkboxGroup(props),
 });
 
-export type CheckboxProps = CheckboxBuilderOptions & VisualProps & { label?: ReactNode };
+export type CheckboxProps = CheckboxBuilderOptions &
+	VisualProps & { label?: ReactNode; onChange?: ChangeEventHandler<HTMLInputElement> };
 export const Checkbox = defineSerializableComponent<CheckboxProps>({
 	displayName: 'Checkbox',
 	render: (props) => {
@@ -1356,6 +1392,7 @@ export const Checkbox = defineSerializableComponent<CheckboxProps>({
 					aria-label={props['aria-label']}
 					aria-labelledby={props['aria-labelledby']}
 					defaultChecked={component.default}
+					onChange={props.onChange}
 					type="checkbox"
 				/>
 				<span className={hideFallbackLabel ? 'zdc-sr-only' : undefined}>
@@ -1370,6 +1407,7 @@ export const Checkbox = defineSerializableComponent<CheckboxProps>({
 export type ColorPickerProps = ColorPickerBuilderOptions &
 	VisualProps & {
 		onChange?: ChangeEventHandler<HTMLInputElement>;
+		onValueChange?: (color: number | null) => void;
 	};
 
 export const ColorPicker = defineSerializableComponent<ColorPickerProps>({
@@ -1378,6 +1416,7 @@ export const ColorPicker = defineSerializableComponent<ColorPickerProps>({
 		const component = colorPicker(props);
 		return (
 			<ColorPickerControl
+				onValueChange={props.onValueChange}
 				ariaDescribedBy={props['aria-describedby']}
 				ariaLabel={props['aria-label']}
 				ariaLabelledBy={props['aria-labelledby']}

@@ -1,0 +1,17 @@
+---
+const { author = 'Maya' } = Astro.props;
+---
+<label>Astro message <input value="Hello from Astro" maxlength="160" /></label>
+<cordkit-preview data-astro-example payload={JSON.stringify({ author, content: 'Hello from Astro' })} theme="dark"></cordkit-preview>
+
+<script>
+  import '@cordkit/web/element';
+
+  for (const preview of document.querySelectorAll('cordkit-preview[data-astro-example]')) {
+    const input = preview.previousElementSibling?.querySelector('input');
+    const author = JSON.parse(preview.getAttribute('payload') ?? 'null')?.author;
+    input?.addEventListener('input', () => {
+      preview.setAttribute('payload', JSON.stringify({ author, content: input.value }));
+    });
+  }
+</script>

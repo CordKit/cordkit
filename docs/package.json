@@ -4,21 +4,31 @@
 	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
-		"dev": "astro dev --port 4321",
-		"build": "astro build",
+		"dev": "bun run demo && astro dev --port 4321",
+		"build": "bun run demo && astro build",
 		"preview": "astro preview --port 4321",
-		"check": "astro check"
+		"check": "astro check",
+		"demo": "bun ../examples/transcripts/archive.ts --docs"
 	},
 	"dependencies": {
 		"@astrojs/react": "^7.1.11",
 		"@astrojs/starlight": "^0.43.4",
+		"@astrojs/svelte": "^9.1.7",
+		"@astrojs/vue": "^7.1.7",
 		"@cordkit/core": "workspace:*",
 		"@cordkit/react": "workspace:*",
-		"@fontsource/jetbrains-mono": "^6.0.0",
-		"@fontsource/plus-jakarta-sans": "^6.0.0",
-		"@fontsource/space-grotesk": "^6.0.0",
-		"astro": "^7.5.3",
+		"@cordkit/web": "workspace:*",
+		"@fontsource/jetbrains-mono": "^6.0.1",
+		"@fontsource/plus-jakarta-sans": "^6.0.1",
+		"@fontsource/space-grotesk": "^6.0.1",
+		"astro": "^7.5.4",
 		"react": "^19.3.1",
-		"react-dom": "^19.3.1"
+		"react-dom": "^19.3.1",
+		"svelte": "^5.63.0",
+		"vue": "^3.5.48"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"typescript": "^6.0.3"
 	}
 }

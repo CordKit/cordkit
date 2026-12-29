@@ -7,7 +7,10 @@ import type {
 	CheckboxGroupComponent,
 	ChoiceOption,
 	ColorPickerComponent,
+	ComponentEmoji,
 	FileUploadComponent,
+	InteractiveButtonComponent,
+	LinkButtonComponent,
 	MentionableSelectDefaultValue,
 	MenuActionItemComponent,
 	MessageChannelSelectComponent,
@@ -28,6 +31,7 @@ import type {
 	OverflowMenuComponent,
 	OverflowMenuGroup,
 	PartialEmoji,
+	PremiumButtonComponent,
 	RadioGroupComponent,
 	RoleSelectDefaultValue,
 	Snowflake,
@@ -78,6 +82,18 @@ export interface PremiumButtonBuilderOptions extends ButtonBuilderBaseOptions {
 export type ButtonBuilderOptions =
 	InteractiveButtonBuilderOptions | LinkButtonBuilderOptions | PremiumButtonBuilderOptions;
 
+function componentEmoji({ id, name, animated }: PartialEmoji): ComponentEmoji {
+	return {
+		...(id != null && { id }),
+		...(name != null && { name }),
+		...(animated !== undefined && { animated }),
+	};
+}
+
+export function button(options: LinkButtonBuilderOptions): LinkButtonComponent;
+export function button(options: InteractiveButtonBuilderOptions): InteractiveButtonComponent;
+export function button(options: PremiumButtonBuilderOptions): PremiumButtonComponent;
+export function button(options: ButtonBuilderOptions): ButtonComponent;
 export function button(options: ButtonBuilderOptions): ButtonComponent {
 	const common = {
 		type: ComponentType.Button,
@@ -92,7 +108,7 @@ export function button(options: ButtonBuilderOptions): ButtonComponent {
 			style: ButtonStyle.Link,
 			url: options.url,
 			...(options.label !== undefined && { label: options.label }),
-			...(options.emoji !== undefined && { emoji: options.emoji }),
+			...(options.emoji !== undefined && { emoji: componentEmoji(options.emoji) }),
 		};
 	}
 
@@ -109,7 +125,7 @@ export function button(options: ButtonBuilderOptions): ButtonComponent {
 		style: options.style,
 		custom_id: options.customId,
 		...(options.label !== undefined && { label: options.label }),
-		...(options.emoji !== undefined && { emoji: options.emoji }),
+		...(options.emoji !== undefined && { emoji: componentEmoji(options.emoji) }),
 	};
 }
 
@@ -141,7 +157,7 @@ export function menuActionItem(options: MenuActionItemBuilderOptions): MenuActio
 		label: options.label,
 		...(options.id !== undefined && { id: options.id }),
 		...(options.description !== undefined && { description: options.description }),
-		...(options.emoji !== undefined && { emoji: options.emoji }),
+		...(options.emoji !== undefined && { emoji: componentEmoji(options.emoji) }),
 		...(options.disabled !== undefined && { disabled: options.disabled }),
 	};
 

@@ -16,6 +16,7 @@ export {
 	type DiscordModalComponentsProps,
 	ModalComponentRenderer,
 	type ModalComponentRendererProps,
+	type ModalValueChange,
 	type UnknownComponentFallback,
 	type UnknownComponentFallbackProps,
 } from './renderer';

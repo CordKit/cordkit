@@ -9,6 +9,7 @@ build/
 # Next.js & Astro
 .next/
 .astro/
+examples/nextjs/next-env.d.ts
 examples/nextjs/AGENTS.md
 
 # Test coverage
@@ -29,3 +30,6 @@ coverage/
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated from synthetic messages by the docs build
+docs/public/examples/ticket-0286.html

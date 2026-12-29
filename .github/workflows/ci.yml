@@ -18,6 +18,10 @@ jobs:
         with:
           bun-version: 1.5.0
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -25,13 +29,42 @@ jobs:
         run: bun run build
 
       - name: Type check
-        run: bunx tsc --build --pretty false
+        run: bun run typecheck
 
       - name: Lint and format check
         run: bun run check
 
+      - name: Check documentation and build examples
+        run: |
+          bun run docs:check
+          bun run docs:build
+          bun run --cwd examples/nextjs build
+
       - name: Run tests
         run: bun test
+
+      - name: Test packed consumer and archive viewer
+        run: |
+          bun run pack:local
+          bun run test:packed
+          bun run check:sizes
+          bun run check:components
+          bun run --cwd tests browsers
+          bun run test:web
+          bun run test:viewer
+          bun run test:quality
+
+      - name: Compare React and Web screenshots
+        run: bun run test:parity
+
+      - name: Save mismatched screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderer-differences
+          path: dist/parity/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Check changeset
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')

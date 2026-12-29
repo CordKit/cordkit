@@ -1,0 +1,14 @@
+{
+	"name": "@cordkit/example-transcripts",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"demo:transcript": "bun export.tsx",
+		"demo:archive": "bun archive.ts"
+	},
+	"dependencies": {
+		"@cordkit/core": "workspace:*",
+		"@cordkit/transcripts": "workspace:*"
+	}
+}

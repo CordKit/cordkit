@@ -1,0 +1,13 @@
+<label>HTML message <input id="message" value="Hello from HTML" maxlength="160" /></label>
+<cordkit-preview id="preview" theme="dark"></cordkit-preview>
+<script type="module">
+  import '@cordkit/web/element';
+
+  const input = document.getElementById('message');
+  const preview = document.getElementById('preview');
+  function update() {
+    preview.payload = { author: 'Maya', content: input.value };
+  }
+  input.addEventListener('input', update);
+  update();
+</script>

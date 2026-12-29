@@ -3,19 +3,58 @@ title: SSR & Server Components
 description: Use @cordkit/react safely in Next.js App Router React Server Components (RSC), Astro islands, and react-dom/server without breaking "use client" boundaries.
 ---
 
-CordKit is engineered from the ground up for **SSR** and **Next.js App Router React Server Components (RSC)**.
+Use CordKit with React Server Components for interactive apps or generate static HTML for exports.
 
 ## How the `"use client"` boundary works
 
 `@cordkit/react` compiles with `tsdown`'s `unbundle: true` option:
 
 - `dist/index.js`, `dist/v2.js`, `dist/renderer.js`, `dist/shell.js`, `dist/markdown.js`, `dist/serialization.js`, and `dist/safety.js` contain **no `"use client"` directive**.
-- Only `dist/client-controls.js` (interactive state for `ColorPicker`, `FileUpload`, `OverflowMenu`, `UserPopoutTrigger`, `GuildTagTrigger`, `MentionPopoverTrigger`, `CommandPillControl`, `VoiceMessageControl`, `ReplyJumpControl`, `ThreadCardControl`, `SpoilerMaskControl`, and `EphemeralDismissBoundary`) starts with `"use client";`.
+- `dist/client-controls.js` and `dist/static.js` start with `"use client";`. The controls and the optional provider share one internal context. Importing the main entry does not import the provider.
 
 Because of this architecture:
 
 1. You can call `renderToComponents()` and `renderToModalComponents()` directly inside **Server Components**, Server Actions, Route Handlers, or `react-dom/server` (`renderToStaticMarkup`).
 2. You can render `<DiscordMessages>`, `<DiscordMessage>`, `<DiscordComponents>`, and `<DiscordModal>` from a Server Component while React hydrates only the interactive client control leaves.
+
+## Static HTML exports
+
+**Advanced usage.** Use this entry point when building your own HTML viewer.
+Ordinary React apps and bots using `@cordkit/transcripts` need no setup.
+
+Import `DiscordStaticMarkupProvider` from `@cordkit/react/static` for
+`renderToStaticMarkup`. This subpath ships with `@cordkit/react` and uses the same
+renderer. The provider includes the contents of closed threads and supported
+popovers, such as select menus and overflow menus, in the exported markup.
+The controls stay closed until the viewer opens them.
+
+```tsx
+import { renderToStaticMarkup } from 'react-dom/server';
+import { DiscordMessage, DiscordMessages, DiscordThreadCard } from '@cordkit/react';
+import { DiscordStaticMarkupProvider } from '@cordkit/react/static';
+
+const html = renderToStaticMarkup(
+	<DiscordStaticMarkupProvider>
+		<DiscordMessages theme="dark">
+			<DiscordMessage author="Maya">
+				<DiscordThreadCard name="Follow-up">
+					<DiscordMessage author="Alex">The issue is resolved.</DiscordMessage>
+				</DiscordThreadCard>
+			</DiscordMessage>
+		</DiscordMessages>
+	</DiscordStaticMarkupProvider>,
+);
+```
+
+The exported HTML contains Alex's reply inside a hidden panel. Anyone with the file
+can read it in the source. Filter sensitive content before rendering.
+
+For a custom viewer, include `@cordkit/react/styles.css` and supply scripts to open
+menus and toggle thread panels. The provider only affects markup. For a live React
+app, omit the provider and let React handle the controls.
+
+[HTML transcripts](../../transcripts/) use `DiscordStaticMarkupProvider` automatically
+and include their own styles and viewer scripts.
 
 ## Next.js App Router example
 
@@ -75,7 +114,7 @@ export default function Page() {
 
 	return (
 		<DiscordMessages theme="dark">
-			<DiscordMessage author="RelayBot" bot timestamp="Today at 12:00" verified>
+			<DiscordMessage author="ZombieBot" bot timestamp="Today at 12:00" verified>
 				<DiscordComponents components={components} theme="dark" />
 			</DiscordMessage>
 		</DiscordMessages>

@@ -64,14 +64,25 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
 import { notifications } from '../examples/notifications';
+import {
+	createZombieBotProfile,
+	docsAsset,
+	resolveDocsAttachmentUrl,
+	ZOMBIEBOT_AVATAR,
+	ZOMBIEBOT_MEDIA,
+} from './docsAssets';
 import { PreviewToolbar } from './PreviewToolbar';
 import { useInteractionToast } from './useInteractionToast';
 
-const BOT_AVATAR = 'https://cordkit.github.io/avatars/relay-bot.svg';
-const USER_AVATAR = 'https://cordkit.github.io/avatars/sam.svg';
-const DEMO_IMG_A = 'https://cordkit.github.io/avatars/alex.svg';
-const DEMO_IMG_B = 'https://cordkit.github.io/avatars/taylor.svg';
-const DEMO_IMG_C = 'https://cordkit.github.io/avatars/media-card.svg';
+const BOT_AVATAR = ZOMBIEBOT_AVATAR;
+const USER_AVATAR = docsAsset('avatars/sam.svg');
+const DEMO_IMG_A = docsAsset('avatars/alex.svg');
+const DEMO_IMG_B = docsAsset('avatars/taylor.svg');
+const DEMO_IMG_C = docsAsset('avatars/media-card.svg');
+const MEDIA_BOT = ZOMBIEBOT_MEDIA;
+const MEDIA_IMG_A = 'attachment://alex.svg';
+const MEDIA_IMG_B = 'attachment://taylor.svg';
+const MEDIA_IMG_C = 'attachment://media-card.svg';
 
 function createDemoVoiceWavUrl(): string {
 	const sampleRate = 22050;
@@ -268,7 +279,7 @@ const HELP_CENTER: ReadonlyArray<MessageComponent> = [
 	container({
 		accentColor: 0x00b0f4,
 		components: [
-			textDisplay('## RelayBot Help Center\nExpand a question to see the answer.'),
+			textDisplay('## ZombieBot Help Center\nExpand a question to see the answer.'),
 			collapsible({
 				items: [
 					collapsibleItem({
@@ -390,7 +401,7 @@ const THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: BOT_AVATAR },
+					media: { url: MEDIA_BOT },
 					description: 'Small thumbnail',
 					size: ThumbnailSize.Small,
 				}),
@@ -403,7 +414,7 @@ const THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: DEMO_IMG_A },
+					media: { url: MEDIA_IMG_A },
 					description: 'MediumResponsive thumbnail',
 					size: ThumbnailSize.MediumResponsive,
 					spoiler: true,
@@ -417,7 +428,7 @@ const THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: BOT_AVATAR },
+					media: { url: MEDIA_BOT },
 					description: 'Medium thumbnail',
 					size: ThumbnailSize.Medium,
 				}),
@@ -430,7 +441,7 @@ const THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: DEMO_IMG_B },
+					media: { url: MEDIA_IMG_B },
 					description: 'LargeResponsive thumbnail',
 					size: ThumbnailSize.LargeResponsive,
 				}),
@@ -443,7 +454,7 @@ const THUMBNAIL_SIZES: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: BOT_AVATAR },
+					media: { url: MEDIA_BOT },
 					description: 'Large thumbnail',
 					size: ThumbnailSize.Large,
 				}),
@@ -512,8 +523,8 @@ const INCIDENT_REVIEW: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: BOT_AVATAR },
-					description: 'RelayBot',
+					media: { url: MEDIA_BOT },
+					description: 'ZombieBot',
 					size: ThumbnailSize.Small,
 				}),
 			}),
@@ -526,8 +537,8 @@ const INCIDENT_REVIEW: ReadonlyArray<MessageComponent> = [
 						components: [
 							mediaGallery({
 								items: [
-									{ media: { url: DEMO_IMG_A }, description: 'Server dashboard preview' },
-									{ media: { url: DEMO_IMG_B }, description: 'Spoiler screenshot', spoiler: true },
+									{ media: { url: MEDIA_IMG_A }, description: 'Server dashboard preview' },
+									{ media: { url: MEDIA_IMG_B }, description: 'Spoiler screenshot', spoiler: true },
 								],
 							}),
 						],
@@ -702,9 +713,9 @@ const CONTAINER_VARIANTS: ReadonlyArray<MessageComponent> = [
 	),
 	mediaGallery({
 		items: [
-			{ media: { url: DEMO_IMG_A }, description: 'Hero preview' },
-			{ media: { url: DEMO_IMG_B }, description: 'Secondary preview' },
-			{ media: { url: DEMO_IMG_C }, description: 'Tertiary preview' },
+			{ media: { url: MEDIA_IMG_A }, description: 'Hero preview' },
+			{ media: { url: MEDIA_IMG_B }, description: 'Secondary preview' },
+			{ media: { url: MEDIA_IMG_C }, description: 'Tertiary preview' },
 		],
 	}),
 	container({
@@ -718,7 +729,7 @@ const CONTAINER_VARIANTS: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: BOT_AVATAR },
+					media: { url: MEDIA_BOT },
 					description: 'Hidden thumbnail',
 					size: ThumbnailSize.Medium,
 				}),
@@ -1003,28 +1014,10 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 		},
 	};
 
-	const botProfile: DiscordUserProfile = {
-		displayName: 'RelayBot',
-		username: 'relaybot',
-		tag: 'RelayBot#0420',
-		avatar: BOT_AVATAR,
-		bannerColor: '#583d72',
-		bot: true,
-		verified: true,
-		botBadgeLabel: 'APP',
-		supportsCommands: true,
-		mutualServers: '6 Mutual Servers',
-		actionLabel: '+ Add App',
-		onActionClick: () => notify('userPopout CTA clicked: + Add App (RelayBot)'),
-		onMessageSubmit: (msg) => notify(`Preview DM to @RelayBot: "${msg}"`),
-		activity: { header: 'Watching', emoji: '🤖', text: '1 shard • uptime 14m' },
-		messagePlaceholder: 'Message @RelayBot',
-		status: 'online',
-		roles: [
-			{ name: 'Support Bot', color: '#3498db' },
-			{ name: 'BOT', color: '#9b59b6' },
-		],
-	};
+	const botProfile: DiscordUserProfile = createZombieBotProfile({
+		onActionClick: () => notify('userPopout CTA clicked: + Add App (ZombieBot)'),
+		onMessageSubmit: (msg) => notify(`Preview DM to @ZombieBot: "${msg}"`),
+	});
 
 	const maintainerProfile: DiscordUserProfile = {
 		displayName: 'Alex',
@@ -1103,7 +1096,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 						<DiscordMessages theme={theme}>
 							{group.examples.map((example) => (
 								<DiscordMessage
-									author="RelayBot"
+									author="ZombieBot"
 									authorProfile={botProfile}
 									avatar={BOT_AVATAR}
 									bot
@@ -1118,7 +1111,9 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 										components={example.components}
 										onInteraction={handleInteraction}
 										onMentionClick={handleMentionClick}
-										resolveAttachmentUrl={() => example.attachment}
+										resolveAttachmentUrl={(url) =>
+											resolveDocsAttachmentUrl(url, example.attachment)
+										}
 										resolveMention={resolveDemoMention}
 										theme={theme}
 									/>
@@ -1175,7 +1170,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 								</div>
 							) : (
 								<DiscordMessage
-									author="RelayBot"
+									author="ZombieBot"
 									authorProfile={botProfile}
 									avatar={BOT_AVATAR}
 									bot
@@ -1222,7 +1217,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 							>
 								{sectionFilter === 'all' && (
 									<DiscordReply
-										author="RelayBot"
+										author="ZombieBot"
 										authorProfile={botProfile}
 										avatar={BOT_AVATAR}
 										onJumpToMessage={(id) => notify(`reply jumped to "${id}"`)}
@@ -1268,7 +1263,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 									question="Which V2 component should we adopt first?"
 								/>
 								<DiscordThreadCard
-									lastAuthor="RelayBot"
+									lastAuthor="ZombieBot"
 									lastAuthorAvatar={BOT_AVATAR}
 									lastMessagePreview="Added support for all 5 thumbnail sizes."
 									messageCount="3 messages"
@@ -1297,7 +1292,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 										The clickable server tags and jump-to-message replies feel super snappy!
 									</DiscordMessage>
 									<DiscordMessage
-										author="RelayBot"
+										author="ZombieBot"
 										authorProfile={botProfile}
 										avatar={BOT_AVATAR}
 										bot
@@ -1360,7 +1355,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 							</DiscordMessage>
 
 							<DiscordMessage
-								author="RelayBot"
+								author="ZombieBot"
 								authorProfile={botProfile}
 								avatar={BOT_AVATAR}
 								bot
@@ -1427,7 +1422,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 						) : (
 							<DiscordModal
 								appIcon={BOT_AVATAR}
-								appName="RelayBot"
+								appName="ZombieBot"
 								cancelLabel="Cancel"
 								onCancel={() => {
 									setPrimaryModalClosed(true);
@@ -1456,7 +1451,7 @@ export function ShowcaseGallery({ baseUrl }: ShowcaseGalleryProps) {
 						) : (
 							<DiscordModal
 								appIcon={BOT_AVATAR}
-								appName="RelayBot"
+								appName="ZombieBot"
 								cancelLabel="Cancel"
 								onCancel={() => {
 									setContrastModalClosed(true);

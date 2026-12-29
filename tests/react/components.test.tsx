@@ -3,6 +3,7 @@ import {
 	ButtonStyle,
 	ComponentType,
 	MenuActionItemStyle,
+	type MessageComponent,
 	TextInputStyle,
 	ThumbnailSize,
 } from '@cordkit/core';
@@ -43,6 +44,7 @@ import {
 	TextInput,
 	Thumbnail,
 } from '@cordkit/react';
+import { DiscordStaticMarkupProvider } from '@cordkit/react/static';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 describe('React V2 serialization and SSR rendering', () => {
@@ -59,7 +61,7 @@ describe('React V2 serialization and SSR rendering', () => {
 						/>
 					}
 				>
-					<TextDisplay>## Welcome to RelayBot</TextDisplay>
+					<TextDisplay>## Welcome to ZombieBot</TextDisplay>
 				</Section>
 				<Separator />
 				<Collapsible>
@@ -97,7 +99,7 @@ describe('React V2 serialization and SSR rendering', () => {
 
 		const html = renderToStaticMarkup(
 			<DiscordMessages theme="darker">
-				<DiscordMessage author="RelayBot" bot timestamp="Today at 12:00" verified>
+				<DiscordMessage author="ZombieBot" bot timestamp="Today at 12:00" verified>
 					{tree}
 					<DiscordComponents components={components} />
 				</DiscordMessage>
@@ -185,9 +187,9 @@ describe('React V2 serialization and SSR rendering', () => {
 					boosted the server!
 				</DiscordSystemMessage>
 				<DiscordMessage
-					author="RelayBot"
+					author="ZombieBot"
 					authorProfile={{
-						username: 'relaybot',
+						username: 'zombiebot',
 						guildTag: { icon: '⚡', label: 'DEV' },
 						bio: 'Security bot',
 						roles: [{ name: 'Bot', color: '#5865f2' }],
@@ -219,7 +221,7 @@ describe('React V2 serialization and SSR rendering', () => {
 					<DiscordThreadCard messageCount="5 messages" name="Release thread" />
 					<DiscordVoiceMessage duration="0:12" />
 					<DiscordEmbed
-						authorName="RelayBot Docs"
+						authorName="ZombieBot Docs"
 						authorUrl="https://example.com"
 						embedTitle="Legacy Embed"
 						url="https://example.com/docs"
@@ -346,4 +348,56 @@ describe('React V2 serialization and SSR rendering', () => {
 		expect(html).toContain('role="slider"');
 		expect(html).toContain('<audio');
 	});
+	it('keeps closed panels only inside DiscordStaticMarkupProvider', () => {
+		const content = (
+			<DiscordMessages>
+				<DiscordMessage author="Maya">
+					<DiscordThreadCard name="Follow-up">
+						<DiscordMessage author="Alex">The issue is resolved.</DiscordMessage>
+					</DiscordThreadCard>
+					<OverflowMenu>
+						<OverflowMenuGroup label="Actions">
+							<MenuActionItem customId="edit" label="Edit item" />
+						</OverflowMenuGroup>
+					</OverflowMenu>
+				</DiscordMessage>
+			</DiscordMessages>
+		);
+		const standard = renderToStaticMarkup(content);
+		const exported = renderToStaticMarkup(
+			<DiscordStaticMarkupProvider>{content}</DiscordStaticMarkupProvider>,
+		);
+		expect(standard).not.toContain('The issue is resolved.');
+		expect(standard).not.toContain('Edit item');
+		expect(exported).toContain('The issue is resolved.');
+		expect(exported).toMatch(/<section[^>]*class="zdc-thread-panel"[^>]*hidden/);
+		expect(exported).toContain('data-archive-popover="menu-end"');
+		expect(exported).toContain('Edit item');
+		expect(exported).not.toContain('<script');
+	});
+});
+it('renders CDN-backed file components inside collapsibles returned by Discord', () => {
+	const data = [
+		{
+			type: ComponentType.Collapsible,
+			items: [
+				{
+					label: 'History',
+					description: null,
+					components: [
+						{
+							type: ComponentType.File,
+							file: { url: 'https://cdn.discordapp.com/attachments/1/2/report.txt' },
+						},
+					],
+				},
+			],
+		},
+	];
+	const html = renderToStaticMarkup(
+		<DiscordComponents components={data as unknown as readonly MessageComponent[]} />,
+	);
+	expect(html).toContain('class="zdc-collapsible-item"');
+	expect(html).toContain('href="https://cdn.discordapp.com/attachments/1/2/report.txt"');
+	expect(html).not.toContain('Unsupported component');
 });

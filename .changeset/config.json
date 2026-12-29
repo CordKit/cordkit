@@ -2,10 +2,15 @@
 	"$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
 	"changelog": "@changesets/cli/changelog",
 	"commit": false,
-	"fixed": [],
-	"linked": [["@cordkit/core", "@cordkit/react"]],
+	"fixed": [["@cordkit/core", "@cordkit/react", "@cordkit/transcripts", "@cordkit/web"]],
+	"linked": [],
 	"access": "public",
 	"baseBranch": "main",
 	"updateInternalDependencies": "patch",
-	"ignore": ["@cordkit/example-nextjs", "@cordkit/tests", "@cordkit/docs"]
+	"ignore": [
+		"@cordkit/example-nextjs",
+		"@cordkit/tests",
+		"@cordkit/docs",
+		"@cordkit/example-transcripts"
+	]
 }

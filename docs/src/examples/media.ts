@@ -11,11 +11,11 @@ export const artwork = componentsV2Message([
 	mediaGallery({
 		items: [
 			{
-				media: { url: 'https://cordkit.github.io/avatars/alex.svg' },
+				media: { url: 'attachment://alex.svg' },
 				description: 'Alex’s avatar',
 			},
 			{
-				media: { url: 'https://cordkit.github.io/avatars/taylor.svg' },
+				media: { url: 'attachment://taylor.svg' },
 				description: 'Taylor’s guest design',
 				spoiler: true,
 			},

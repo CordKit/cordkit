@@ -91,8 +91,8 @@ export function ClientPreview({
 
 				<DiscordMessages theme={theme}>
 					<DiscordMessage
-						author="RelayBot"
-						avatar="/avatar.svg"
+						author="ZombieBot"
+						avatar="/zombie-bot.webp"
 						bot
 						timestamp="Today at 12:00"
 						verified
@@ -100,14 +100,17 @@ export function ClientPreview({
 						<DiscordComponents
 							components={serverSerializedMessage}
 							onInteraction={handleInteraction}
+							resolveAttachmentUrl={(url) =>
+								url === 'attachment://zombie-bot.webp' ? '/zombie-bot.webp' : undefined
+							}
 							theme={theme}
 						/>
 					</DiscordMessage>
 				</DiscordMessages>
 
 				<DiscordModal
-					appIcon="/avatar.svg"
-					appName="RelayBot"
+					appIcon="/zombie-bot.webp"
+					appName="ZombieBot"
 					onCancel={() => setLastEvent('Modal cancelled')}
 					onClose={() => setLastEvent('Modal closed')}
 					onSubmit={() => setLastEvent('Modal submitted')}

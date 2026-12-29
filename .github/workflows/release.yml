@@ -41,6 +41,8 @@ jobs:
           bun run typecheck
           bun run check
           bun test
+          bun run pack:local
+          bun run test:packed
 
       - name: Create Release Pull Request or Publish to npm
         id: changesets

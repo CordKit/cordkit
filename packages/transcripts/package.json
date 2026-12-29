@@ -1,0 +1,92 @@
+{
+	"name": "@cordkit/transcripts",
+	"version": "0.2.0",
+	"description": "Export Discord channels, threads and support tickets as searchable HTML archives with Components V2.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./storage/s3": {
+			"types": "./dist/s3.d.ts",
+			"import": "./dist/s3.js"
+		},
+		"./storage/local": {
+			"types": "./dist/local.d.ts",
+			"import": "./dist/local.js"
+		},
+		"./compression/ffmpeg": {
+			"types": "./dist/ffmpeg.d.ts",
+			"import": "./dist/ffmpeg.js"
+		}
+	},
+	"scripts": {
+		"build": "tsdown"
+	},
+	"dependencies": {
+		"@cordkit/core": "workspace:^",
+		"@cordkit/react": "workspace:^",
+		"discord-api-types": "^0.38.65",
+		"highlight.js": "^11.13.0",
+		"parse5": "^8.0.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"@types/react": "^19.3.4",
+		"fflate": "^0.8.2"
+	},
+	"devDependencies": {
+		"sharp": "^0.35.6",
+		"@aws-sdk/client-s3": "^3.900.0",
+		"@aws-sdk/s3-request-presigner": "^3.900.0"
+	},
+	"peerDependencies": {
+		"sharp": ">=0.34.0",
+		"@aws-sdk/client-s3": "^3.900.0",
+		"@aws-sdk/s3-request-presigner": "^3.900.0"
+	},
+	"peerDependenciesMeta": {
+		"sharp": {
+			"optional": true
+		},
+		"@aws-sdk/client-s3": {
+			"optional": true
+		},
+		"@aws-sdk/s3-request-presigner": {
+			"optional": true
+		}
+	},
+	"author": "THEzombiePL",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/CordKit/cordkit.git",
+		"directory": "packages/transcripts"
+	},
+	"homepage": "https://cordkit.github.io/transcripts/",
+	"bugs": {
+		"url": "https://github.com/CordKit/cordkit/issues"
+	},
+	"engines": {
+		"node": ">=22.0.0"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"publishConfig": {
+		"access": "public",
+		"tag": "latest"
+	},
+	"keywords": [
+		"discord",
+		"discord.js",
+		"transcripts",
+		"html",
+		"components-v2",
+		"tickets"
+	]
+}

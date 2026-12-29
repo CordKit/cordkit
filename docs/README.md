@@ -1,6 +1,6 @@
 # CordKit Documentation Portal (`@cordkit/docs`)
 
-Static documentation site built with **Astro Starlight** and **`@astrojs/react`**, featuring live interactive `@cordkit/react` component previews, a full Components V2 & Modals V2 Playground, built-in Pagefind search, `llms.txt`, and automated GitHub Pages deployment.
+Static documentation site built with **Astro Starlight** and **`@astrojs/react`**, featuring **CordKit Studio** (`/studio/`), live interactive `@cordkit/react` and `@cordkit/web` previews, a full Components V2 & Modals V2 Playground, built-in Pagefind search, `llms.txt`, and automated GitHub Pages deployment.
 
 ## Local development
 

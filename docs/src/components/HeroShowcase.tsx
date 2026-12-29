@@ -26,6 +26,12 @@ import {
 } from '@cordkit/react';
 import { useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
+import {
+	createZombieBotProfile,
+	resolveDocsAttachmentUrl,
+	ZOMBIEBOT_AVATAR,
+	ZOMBIEBOT_MEDIA,
+} from './docsAssets';
 import { PreviewToolbar } from './PreviewToolbar';
 import { useInteractionToast } from './useInteractionToast';
 
@@ -45,8 +51,8 @@ const HERO_PAYLOAD = componentsV2Message([
 					),
 				],
 				accessory: thumbnail({
-					media: { url: 'https://cordkit.github.io/avatars/relay-bot.svg' },
-					description: 'RelayBot avatar',
+					media: { url: ZOMBIEBOT_MEDIA },
+					description: 'ZombieBot avatar',
 					size: ThumbnailSize.Small,
 				}),
 			}),
@@ -145,28 +151,9 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 		},
 	};
 
-	const botProfile: DiscordUserProfile = {
-		displayName: 'RelayBot',
-		username: 'relaybot',
-		avatar: `${normalizedBase}logo.png`,
-		bannerColor: '#1e3a8a',
-		bot: true,
-		verified: true,
-		botBadgeLabel: 'APP',
-		supportsCommands: true,
+	const botProfile: DiscordUserProfile = createZombieBotProfile({
 		guildTag: cordkitTag,
-		status: 'online',
-		bio: 'Example Discord app preview rendered live with @cordkit/react.',
-		activity: {
-			header: 'Watching',
-			emoji: '🛡️',
-			text: 'Components V2 payloads',
-		},
-		roles: [
-			{ name: 'CordKit Demo', color: '#22d3ee' },
-			{ name: 'APP', color: '#6366f1' },
-		],
-	};
+	});
 
 	const handleCopyInstall = async () => {
 		try {
@@ -254,9 +241,9 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 					<div className="ck-stage-body">
 						<DiscordMessages theme={theme}>
 							<DiscordMessage
-								author="RelayBot"
+								author="ZombieBot"
 								authorProfile={botProfile}
-								avatar={`${normalizedBase}logo.png`}
+								avatar={ZOMBIEBOT_AVATAR}
 								bot
 								botBadgeLabel="APP"
 								guildTag={cordkitTag}
@@ -270,6 +257,7 @@ export function HeroShowcase({ baseUrl }: HeroShowcaseProps) {
 									onMentionClick={(event) =>
 										notify(`Mention clicked: ${event.label} (${event.type})`)
 									}
+									resolveAttachmentUrl={(url) => resolveDocsAttachmentUrl(url)}
 									resolveMention={({ type, id }) => {
 										if (type === 'user' && id === '100000000000000042') {
 											return {

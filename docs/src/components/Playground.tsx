@@ -42,13 +42,21 @@ import {
 } from '@cordkit/react';
 import { useMemo, useState } from 'react';
 import corePkg from '../../../packages/core/package.json';
+import {
+	createZombieBotProfile,
+	resolveDocsAttachmentUrl,
+	ZOMBIEBOT_AVATAR,
+	ZOMBIEBOT_MEDIA,
+} from './docsAssets';
 import { PreviewToolbar } from './PreviewToolbar';
 import { useInteractionToast } from './useInteractionToast';
 
-const AVATAR_BOT = 'https://cordkit.github.io/avatars/relay-bot.svg';
-const IMG_1 = 'https://cordkit.github.io/avatars/alex.svg';
-const IMG_2 = 'https://cordkit.github.io/avatars/taylor.svg';
-const IMG_3 = 'https://cordkit.github.io/avatars/media-card.svg';
+const AVATAR_BOT = ZOMBIEBOT_AVATAR;
+const MEDIA_BOT = ZOMBIEBOT_MEDIA;
+const BOT_PROFILE = createZombieBotProfile();
+const IMG_1 = 'attachment://alex.svg';
+const IMG_2 = 'attachment://taylor.svg';
+const IMG_3 = 'attachment://media-card.svg';
 
 type PresetId = 'moderation' | 'ticket' | 'gallery' | 'modal';
 
@@ -107,7 +115,7 @@ const TICKET_PRESET: ReadonlyArray<MessageComponent> = [
 					),
 				],
 				accessory: thumbnail({
-					media: { url: AVATAR_BOT },
+					media: { url: MEDIA_BOT },
 					description: 'Support icon',
 					size: ThumbnailSize.Small,
 				}),
@@ -335,7 +343,8 @@ export function Playground() {
 						{activeMessage !== null ? (
 							<DiscordMessages theme={theme}>
 								<DiscordMessage
-									author="CordKit Bot"
+									author="ZombieBot"
+									authorProfile={BOT_PROFILE}
 									avatar={AVATAR_BOT}
 									bot
 									timestamp="Today at 14:30"
@@ -350,7 +359,7 @@ export function Playground() {
 													: `Interaction: type=${event.component.type}`,
 											)
 										}
-										resolveAttachmentUrl={() => '#'}
+										resolveAttachmentUrl={(url) => resolveDocsAttachmentUrl(url, '#')}
 										resolveMention={({ type, id }) => {
 											if (type === 'user' && id === '100000000000000042') {
 												return { label: 'demo_user' };
@@ -368,7 +377,7 @@ export function Playground() {
 							<div style={{ display: 'flex', justifyContent: 'center' }}>
 								<DiscordModal
 									appIcon={AVATAR_BOT}
-									appName="CordKit Bot"
+									appName="ZombieBot"
 									cancelLabel="Cancel"
 									onCancel={() => notify('Modal cancelled')}
 									onClose={() => notify('Modal closed')}

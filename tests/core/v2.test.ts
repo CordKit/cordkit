@@ -99,6 +99,13 @@ describe('Components V2 builders and discord-api-types compatibility', () => {
 			label: 'Jump to log channel',
 		});
 
+		expect(
+			menuActionItem({ customId: 'wave', label: 'Wave', emoji: { id: null, name: '👋' } }).emoji,
+		).toEqual({ name: '👋' });
+		expect(
+			button({ style: ButtonStyle.Primary, customId: 'wave', emoji: { id: '123', name: null } })
+				.emoji,
+		).toEqual({ id: '123' });
 		const apiItem: APIMenuActionItemComponent = editItem;
 		expect(apiItem.type).toBe(ComponentType.MenuActionItem);
 		expect(apiItem.type).toBe(26);
@@ -399,5 +406,56 @@ describe('Components V2 validation edge cases', () => {
 				result.issues.some((issue) => issue.code === ValidationIssueCode.PayloadSizeExceeded),
 			).toBe(true);
 		}
+	});
+
+	it('enforces classic message rules when componentsV2 is false', () => {
+		const classicValid = validateMessageComponents(
+			[
+				actionRow([
+					button({ style: ButtonStyle.Primary, customId: 'ok_1', label: 'Confirm' }),
+					button({ style: ButtonStyle.Link, url: 'https://discord.com', label: 'Docs' }),
+				]),
+				actionRow([
+					stringSelect({
+						customId: 'sel_classic',
+						options: [{ label: 'One', value: 'one' }],
+					}),
+				]),
+			],
+			{ componentsV2: false },
+		);
+		expect(classicValid.success).toBe(true);
+
+		const overflowInClassic = validateMessageComponents(
+			[
+				actionRow([
+					overflowMenu({
+						groups: [
+							overflowMenuGroup({
+								components: [menuActionItem({ customId: 'ovf_1', label: 'Action' })],
+							}),
+						],
+					}),
+				]),
+			],
+			{ componentsV2: false },
+		);
+		expect(overflowInClassic.success).toBe(false);
+		if (!overflowInClassic.success) {
+			expect(
+				overflowInClassic.issues.some((issue) => issue.code === ValidationIssueCode.InvalidParent),
+			).toBe(true);
+		}
+
+		const layoutInClassic = validateMessageComponents([textDisplay('V2 only')], {
+			componentsV2: false,
+		});
+		expect(layoutInClassic.success).toBe(false);
+
+		const sixRows = Array.from({ length: 6 }, (_, i) =>
+			actionRow([button({ style: ButtonStyle.Secondary, customId: `b_${i}`, label: `Btn ${i}` })]),
+		);
+		const tooManyRows = validateMessageComponents(sixRows, { componentsV2: false });
+		expect(tooManyRows.success).toBe(false);
 	});
 });

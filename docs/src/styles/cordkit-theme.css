@@ -94,8 +94,7 @@ header.header {
 }
 
 /* Match Starlight's mobile sidebar button with CordKit's header design */
-button.sl-menu-button,
-:root[data-theme="light"] button.sl-menu-button {
+button.sl-menu-button {
 	background-color: var(--ck-surface-2);
 	border: 1px solid var(--ck-border);
 	box-shadow: none;
@@ -166,91 +165,11 @@ h1#_top {
 	padding: 0;
 }
 
-/* ============================================================================
- * CRITICAL ISOLATION: neutralize Starlight's `.sl-markdown-content` lobotomized
- * owl (`* + * { margin-top: 1rem }`) and `<details>/<summary>` prose styles
- * inside all `.not-content` / `.ck-*` / `.zdc-*` interactive regions.
- * ============================================================================ */
-.sl-markdown-content .ck-hero *,
-.sl-markdown-content .ck-arch-grid *,
-.sl-markdown-content .ck-stage *,
-.sl-markdown-content .ck-playground *,
-.sl-markdown-content .ck-showcase *,
-.sl-markdown-content .zdc-root,
-.sl-markdown-content .zdc-root *,
-.sl-markdown-content .zdc-components,
-.sl-markdown-content .zdc-components * {
-	margin-top: 0;
-}
-
-.sl-markdown-content .zdc-root p,
-.sl-markdown-content .zdc-root ul,
-.sl-markdown-content .zdc-root ol,
-.sl-markdown-content .ck-arch-cell p,
-.sl-markdown-content .ck-hero p {
-	max-width: none;
-}
-
-.sl-markdown-content .zdc-root img {
-	display: inline-block;
-	margin: 0;
-}
-
-.sl-markdown-content .zdc-root a {
-	text-decoration: none;
-}
-
-/* Neutralize Starlight's <details> / <summary> border & left triangle inside CordKit Collapsible */
-.sl-markdown-content details.zdc-collapsible-item {
-	border-inline-start: 0;
-	margin: 0;
-	padding: 0;
-}
-
-.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary {
-	display: flex;
-	list-style: none;
-	margin: 0;
-	padding: 12px 14px;
-}
-
-.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary::before,
-.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary::marker {
-	content: none;
-	display: none;
-}
-
-.sl-markdown-content
-	.zdc-container
-	> .zdc-collapsible
-	details.zdc-collapsible-item
-	> summary.zdc-collapsible-summary {
-	padding: 12px 0;
-}
-
-.sl-markdown-content .zdc-message + .zdc-message {
-	margin-top: 12px;
-}
-
-.sl-markdown-content .zdc-ephemeral-bar {
-	margin-top: 6px;
-}
-
-.sl-markdown-content .zdc-guild-popout-cta {
-	margin-top: 6px;
-}
-
 /* Splash page & wide Playground container */
 [data-has-hero] .main-pane {
 	background:
 		radial-gradient(64rem 34rem at 78% 4%, rgba(34, 211, 238, 0.1), transparent 62%),
 		radial-gradient(52rem 30rem at 14% 8%, rgba(99, 102, 241, 0.11), transparent 60%);
-}
-
-:root[data-theme="light"] [data-has-hero] .main-pane {
-	background:
-		radial-gradient(64rem 34rem at 78% 4%, rgba(8, 145, 178, 0.08), transparent 62%),
-		radial-gradient(52rem 30rem at 14% 8%, rgba(79, 70, 229, 0.07), transparent 60%);
 }
 
 [data-has-hero] .hero {
@@ -265,6 +184,12 @@ h1#_top {
 .main-pane:has(.ck-playground),
 .main-pane:has(.ck-showcase) {
 	--sl-content-width: 82rem;
+}
+
+:root[data-theme="light"] [data-has-hero] .main-pane {
+	background:
+		radial-gradient(64rem 34rem at 78% 4%, rgba(8, 145, 178, 0.08), transparent 62%),
+		radial-gradient(52rem 30rem at 14% 8%, rgba(79, 70, 229, 0.07), transparent 60%);
 }
 
 /* Custom Split Hero */
@@ -493,12 +418,6 @@ h1#_top {
 	margin: 0;
 }
 
-.ck-hero .ck-preview-toolbar {
-	background: var(--ck-surface-2);
-	border-bottom: 1px solid var(--ck-border);
-	padding: 0.55rem 0.8rem;
-}
-
 .ck-all-examples {
 	align-items: center;
 	border-top: 1px solid var(--ck-border);
@@ -718,6 +637,12 @@ h1#_top {
 	padding-block: 0.5rem;
 }
 
+.ck-hero .ck-preview-toolbar {
+	background: var(--ck-surface-2);
+	border-bottom: 1px solid var(--ck-border);
+	padding: 0.55rem 0.8rem;
+}
+
 .ck-showcase .ck-preview-toolbar {
 	position: sticky;
 	top: var(--sl-nav-height);
@@ -761,40 +686,97 @@ h1#_top {
 	position: relative;
 }
 
-.ck-preview-picker select {
-	appearance: none;
+.ck-preview-picker .ck-select {
+	position: relative;
+	min-width: 7.5rem;
+}
+
+.ck-preview-picker .ck-select-trigger {
+	align-items: center;
 	background: var(--ck-surface);
 	border: 1px solid var(--ck-border);
 	border-radius: 9px;
 	color: var(--ck-text);
 	cursor: pointer;
+	display: flex;
 	font: inherit;
 	font-size: 0.875rem;
+	gap: 0.55rem;
 	height: 2.5rem;
-	padding-inline: 0.85rem 2rem;
+	justify-content: space-between;
+	padding-inline: 0.85rem 0.7rem;
+	width: 100%;
 }
 
-.ck-preview-picker::after {
-	border-bottom: 2px solid currentColor;
-	border-right: 2px solid currentColor;
-	content: "";
-	height: 0.42rem;
-	pointer-events: none;
-	position: absolute;
-	right: 0.95rem;
-	transform: translateY(-20%) rotate(45deg);
-	width: 0.42rem;
-}
-
-.ck-preview-picker select:hover {
+.ck-preview-picker .ck-select-trigger:hover {
 	border-color: var(--ck-border-strong);
+}
+
+.ck-preview-picker .ck-select-trigger:focus-visible {
+	outline: 2px solid var(--ck-cyan);
+	outline-offset: 2px;
+}
+
+.ck-preview-picker .ck-select-chevron {
+	flex: none;
+	transition: transform 150ms ease;
+}
+
+.ck-preview-picker .ck-select[data-open="true"] .ck-select-chevron {
+	transform: rotate(180deg);
+}
+
+.ck-preview-picker .ck-select-menu {
+	background: var(--ck-surface);
+	border: 1px solid var(--ck-border-strong);
+	border-radius: 10px;
+	box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+	left: 0;
+	max-height: 260px;
+	min-width: max(100%, 10rem);
+	overflow: auto;
+	padding: 0.35rem;
+	position: absolute;
+	top: calc(100% + 0.35rem);
+	z-index: 40;
+}
+
+.ck-preview-picker .ck-select-menu-up {
+	bottom: calc(100% + 0.35rem);
+	top: auto;
+}
+
+.ck-preview-picker .ck-select-option {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 7px;
+	color: var(--ck-text);
+	cursor: pointer;
+	display: flex;
+	font: inherit;
+	font-size: 0.875rem;
+	justify-content: space-between;
+	padding: 0.45rem 0.65rem;
+	text-align: left;
+	width: 100%;
+}
+
+.ck-preview-picker .ck-select-option:hover,
+.ck-preview-picker .ck-select-option[data-active="true"] {
+	background: rgba(120, 230, 223, 0.14);
+}
+
+.ck-preview-picker .ck-select-option[data-selected="true"] {
+	background: rgba(120, 230, 223, 0.2);
+	color: var(--ck-cyan);
+	font-weight: 600;
 }
 
 .ck-preview-topic {
 	display: none;
 }
 
-.ck-preview-picker select:focus-visible,
 .ck-pill-btn:focus-visible,
 .ck-copy-btn:focus-visible {
 	outline: 2px solid var(--ck-cyan);
@@ -818,14 +800,10 @@ h1#_top {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.ck-preview-picker::after {
-		bottom: 1.25rem;
-	}
-
-	.ck-preview-picker select {
+	.ck-preview-picker .ck-select-trigger {
 		font-size: 1rem;
 		height: 2.875rem;
-		padding-inline-start: 0.7rem;
+		padding-inline: 0.75rem;
 		width: 100%;
 	}
 }
@@ -960,6 +938,62 @@ h1#_top {
 	color: var(--ck-cyan);
 	text-decoration: underline;
 	text-underline-offset: 2px;
+}
+
+/* ============================================================================
+ * CRITICAL ISOLATION: neutralize Starlight's `.sl-markdown-content` lobotomized
+ * owl (`* + * { margin-top: 1rem }`) and `<details>/<summary>` prose styles
+ * inside all `.not-content` / `.ck-*` / `.zdc-*` interactive regions.
+ * ============================================================================ */
+.sl-markdown-content .ck-hero *,
+.sl-markdown-content .ck-arch-grid *,
+.sl-markdown-content .ck-stage *,
+.sl-markdown-content .ck-playground *,
+.sl-markdown-content .ck-showcase *,
+.sl-markdown-content .zdc-root,
+.sl-markdown-content .zdc-root *,
+.sl-markdown-content .zdc-components,
+.sl-markdown-content .zdc-components * {
+	margin-top: 0;
+}
+
+.sl-markdown-content .zdc-root p,
+.sl-markdown-content .zdc-root ul,
+.sl-markdown-content .zdc-root ol,
+.sl-markdown-content .ck-arch-cell p,
+.sl-markdown-content .ck-hero p {
+	max-width: none;
+}
+
+.sl-markdown-content .zdc-root img:not(.zdc-thumbnail, .zdc-gallery-image, .zdc-embed-image) {
+	display: inline-block;
+	margin: 0;
+}
+
+.sl-markdown-content .zdc-root a {
+	text-decoration: none;
+}
+
+/* Neutralize Starlight's <details> / <summary> border & left triangle inside CordKit Collapsible */
+.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary {
+	margin: 0;
+}
+.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary::before,
+.sl-markdown-content details.zdc-collapsible-item > summary.zdc-collapsible-summary::marker {
+	content: none;
+	display: none;
+}
+
+.sl-markdown-content .zdc-message + .zdc-message {
+	margin-top: 12px;
+}
+
+.sl-markdown-content .zdc-ephemeral-bar {
+	margin-top: 6px;
+}
+
+.sl-markdown-content .zdc-guild-popout-cta {
+	margin-top: 6px;
 }
 
 .ck-reference-table {
@@ -1250,12 +1284,6 @@ h1#_top {
 	.ck-playground .zdc-messages {
 		border: 0;
 		border-radius: 0;
-	}
-
-	.ck-stage .zdc-spoiler-thumbnail .zdc-spoiler-badge {
-		font-size: 0.48rem;
-		letter-spacing: 0;
-		padding-inline: 2px;
 	}
 
 	.ck-stage input:not([type="checkbox"], [type="radio"]),

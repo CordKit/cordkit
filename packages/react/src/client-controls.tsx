@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { formatHexColor, normalizeAudioUrl, normalizeLinkUrl, normalizeMediaUrl } from './safety';
+import { StaticRenderContext } from './static-context';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -118,6 +119,11 @@ function computeFloatingPosition(
 	};
 }
 
+function portalTarget(anchor: HTMLElement | null): HTMLElement | ShadowRoot {
+	const root = anchor?.getRootNode();
+	return root instanceof ShadowRoot ? root : (anchor?.ownerDocument ?? document).body;
+}
+
 interface FloatingPortalProps {
 	anchorRef: RefObject<HTMLElement | null>;
 	open: boolean;
@@ -126,6 +132,7 @@ interface FloatingPortalProps {
 	onClose?: (() => void) | undefined;
 	pointerEvents?: 'auto' | 'none';
 	ssrFallback?: boolean;
+	includeInStaticMarkup?: boolean;
 	children: ReactNode;
 }
 
@@ -137,8 +144,10 @@ function FloatingPortal({
 	onClose,
 	pointerEvents = 'auto',
 	ssrFallback = false,
+	includeInStaticMarkup = true,
 	children,
 }: FloatingPortalProps) {
+	const isStaticRender = useContext(StaticRenderContext);
 	const floatingRef = useRef<HTMLDivElement>(null);
 	const childPortalsRef = useRef<Set<HTMLElement>>(new Set());
 	const parentRegistry = useContext(PortalRegistryContext);
@@ -215,7 +224,7 @@ function FloatingPortal({
 	useEffect(() => {
 		if (!open || !onClose) return;
 		const onPointerDown = (event: PointerEvent) => {
-			const target = event.target as Node | null;
+			const target = event.composedPath()[0] as Node | undefined;
 			if (!target) return;
 			if (anchorRef.current?.contains(target)) return;
 			if (floatingRef.current?.contains(target)) return;
@@ -235,13 +244,34 @@ function FloatingPortal({
 		};
 	}, [open, onClose, anchorRef]);
 
+	if (isStaticRender && includeInStaticMarkup && mode !== 'tooltip-top') {
+		return (
+			<span
+				className="zdc-portal-layer"
+				data-archive-popover={mode}
+				data-match-width={matchAnchorWidth || undefined}
+				popover="auto"
+			>
+				{children}
+			</span>
+		);
+	}
+
 	if (!open) return null;
 
 	if (!mounted || typeof document === 'undefined') {
 		return ssrFallback ? children : null;
 	}
 
+	const custom = anchorRef.current?.closest<HTMLElement>('[data-theme]')?.style;
+	const variables: Record<string, string> = {};
+	if (custom)
+		for (let i = 0; i < custom.length; i++) {
+			const key = custom.item(i);
+			if (key.startsWith('--zdc-')) variables[key] = custom.getPropertyValue(key);
+		}
 	const style: CSSProperties = {
+		...variables,
 		left: `${position.left}px`,
 		pointerEvents,
 		top: `${position.top}px`,
@@ -255,7 +285,7 @@ function FloatingPortal({
 				{children}
 			</div>
 		</PortalRegistryContext.Provider>,
-		document.body,
+		portalTarget(anchorRef.current),
 	);
 }
 
@@ -278,6 +308,7 @@ export interface ColorPickerControlProps {
 	ariaLabelledBy: string | undefined;
 	ariaDescribedBy: string | undefined;
 	onChange: ChangeEventHandler<HTMLInputElement> | undefined;
+	onValueChange?: ((color: number | null) => void) | undefined;
 }
 
 export function ColorPickerControl({
@@ -289,6 +320,7 @@ export function ColorPickerControl({
 	ariaLabelledBy,
 	ariaDescribedBy,
 	onChange,
+	onValueChange,
 }: ColorPickerControlProps) {
 	const initialHex =
 		defaultColor !== undefined ? formatHexColor(defaultColor).toUpperCase() : '#5865F2';
@@ -302,6 +334,7 @@ export function ColorPickerControl({
 		setHex(next);
 		setCleared(false);
 		onChange?.(event);
+		onValueChange?.(Number.parseInt(next.slice(1), 16));
 	};
 
 	const handleHexInputChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -311,11 +344,13 @@ export function ColorPickerControl({
 		setCleared(false);
 		if (/^#[\dA-F]{6}$/u.test(normalized) && inputRef.current) {
 			inputRef.current.value = normalized.toLowerCase();
+			onValueChange?.(Number.parseInt(normalized.slice(1), 16));
 		}
 	};
 
 	const selectPreset = (preset: string) => {
 		setHex(preset);
+		onValueChange?.(Number.parseInt(preset.slice(1), 16));
 		setCleared(false);
 		if (inputRef.current) {
 			inputRef.current.value = preset.toLowerCase();
@@ -351,7 +386,10 @@ export function ColorPickerControl({
 						<button
 							aria-label="Clear color"
 							className="zdc-color-picker-clear"
-							onClick={() => setCleared(true)}
+							onClick={() => {
+								setCleared(true);
+								onValueChange?.(null);
+							}}
 							title="Clear"
 							type="button"
 						>
@@ -406,6 +444,7 @@ export function ColorPickerControl({
 }
 
 export interface FileUploadControlProps {
+	onFilesChange?: ((names: readonly string[]) => void) | undefined;
 	accept: string | undefined;
 	multiple: boolean;
 	maxValues: number | undefined;
@@ -436,6 +475,7 @@ function isPreviewableImageFile(file: File): boolean {
 }
 
 export function FileUploadControl({
+	onFilesChange,
 	accept,
 	multiple,
 	maxValues,
@@ -512,22 +552,27 @@ export function FileUploadControl({
 			}
 			filesRef.current = base;
 			setFiles(base);
+			onFilesChange?.(base.map((file) => file.name));
 		},
-		[limit],
+		[limit, onFilesChange],
 	);
 
-	const removeFile = useCallback((id: string) => {
-		const prev = filesRef.current;
-		const target = prev.find((item) => item.id === id);
-		if (target?.previewUrl !== undefined) {
-			URL.revokeObjectURL(target.previewUrl);
-			previewUrlsRef.current.delete(target.previewUrl);
-		}
-		const next = prev.filter((item) => item.id !== id);
-		filesRef.current = next;
-		setFiles(next);
-		setLightboxFile((current) => (current?.id === id ? null : current));
-	}, []);
+	const removeFile = useCallback(
+		(id: string) => {
+			const prev = filesRef.current;
+			const target = prev.find((item) => item.id === id);
+			if (target?.previewUrl !== undefined) {
+				URL.revokeObjectURL(target.previewUrl);
+				previewUrlsRef.current.delete(target.previewUrl);
+			}
+			const next = prev.filter((item) => item.id !== id);
+			filesRef.current = next;
+			setFiles(next);
+			onFilesChange?.(next.map((file) => file.name));
+			setLightboxFile((current) => (current?.id === id ? null : current));
+		},
+		[onFilesChange],
+	);
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const picked = Array.from(event.target.files ?? []);
@@ -662,7 +707,7 @@ export function FileUploadControl({
 							</figcaption>
 						</figure>
 					</div>,
-					document.body,
+					portalTarget(inputRef.current),
 				)}
 		</div>
 	);
@@ -1304,6 +1349,7 @@ export interface DiscordUserProfile {
 }
 
 export interface UserPopoutTriggerProps {
+	userId?: string;
 	profile: DiscordUserProfile;
 	trigger: ReactNode;
 	triggerClassName?: string;
@@ -1312,6 +1358,7 @@ export interface UserPopoutTriggerProps {
 }
 
 export function UserPopoutTrigger({
+	userId,
 	profile,
 	trigger,
 	triggerClassName,
@@ -1325,6 +1372,8 @@ export function UserPopoutTrigger({
 
 	const status = profile.status ?? 'online';
 	const displayName = profile.displayName ?? profile.username;
+	const showBottomInput =
+		profile.actionLabel === undefined || profile.onMessageSubmit !== undefined;
 	const bannerStyle: CSSProperties = {
 		backgroundColor: profile.bannerColor ?? '#5865f2',
 		...(profile.bannerImage !== undefined && {
@@ -1337,6 +1386,7 @@ export function UserPopoutTrigger({
 	return (
 		<span className="zdc-popout-anchor" ref={rootRef}>
 			<button
+				data-user-id={userId}
 				aria-expanded={open}
 				aria-haspopup="dialog"
 				className={
@@ -1351,13 +1401,15 @@ export function UserPopoutTrigger({
 			>
 				{trigger}
 			</button>
-			<FloatingPortal anchorRef={rootRef} mode="popout" onClose={close} open={open}>
+			<FloatingPortal
+				includeInStaticMarkup={userId !== undefined}
+				anchorRef={rootRef}
+				mode="popout"
+				onClose={close}
+				open={open}
+			>
 				<aside aria-label={`${displayName} profile`} className="zdc-user-popout">
-					<div className="zdc-user-popout-banner" style={bannerStyle}>
-						<span aria-hidden="true" className="zdc-user-popout-more">
-							•••
-						</span>
-					</div>
+					<div className="zdc-user-popout-banner" style={bannerStyle} />
 					<div className="zdc-user-popout-body">
 						<div className="zdc-user-popout-avatar-wrap">
 							<div className="zdc-user-popout-avatar">
@@ -1374,9 +1426,9 @@ export function UserPopoutTrigger({
 							/>
 						</div>
 						<div className="zdc-user-popout-identity">
-							<strong className="zdc-user-popout-displayname">{displayName}</strong>
-							{profile.bot && (
-								<div className="zdc-user-popout-badges">
+							<div className="zdc-user-popout-name-row">
+								<strong className="zdc-user-popout-displayname">{displayName}</strong>
+								{profile.bot && (
 									<span className="zdc-app-badge">
 										{profile.verified && (
 											<span aria-label="Verified" className="zdc-app-check" role="img">
@@ -1385,13 +1437,12 @@ export function UserPopoutTrigger({
 										)}
 										{profile.botBadgeLabel ?? 'APP'}
 									</span>
-								</div>
-							)}
+								)}
+							</div>
 							<div className="zdc-user-popout-handle-row">
 								<span className="zdc-user-popout-username">
 									{profile.tag ?? `@${profile.username}`}
 								</span>
-								{profile.guildTag !== undefined && <GuildTagTrigger tag={profile.guildTag} />}
 								{profile.supportsCommands && (
 									<span
 										aria-label="Supports slash commands"
@@ -1401,6 +1452,7 @@ export function UserPopoutTrigger({
 										&#123;/&#125;
 									</span>
 								)}
+								{profile.guildTag !== undefined && <GuildTagTrigger tag={profile.guildTag} />}
 							</div>
 							{profile.mutualServers && (
 								<div className="zdc-user-popout-mutual">{profile.mutualServers}</div>
@@ -1419,6 +1471,36 @@ export function UserPopoutTrigger({
 							</button>
 						)}
 
+						{profile.bio && (
+							<div className="zdc-user-popout-section">
+								<p className="zdc-user-popout-bio">
+									{(() => {
+										let offset = 0;
+										return profile.bio.split(/(https?:\/\/[^\s]+)/g).map((part) => {
+											const start = offset;
+											offset += part.length;
+											const safeUrl = /^https?:\/\//i.test(part)
+												? normalizeLinkUrl(part)
+												: undefined;
+											return safeUrl !== undefined ? (
+												<a
+													className="zdc-link"
+													href={safeUrl}
+													key={`${start}:${safeUrl}`}
+													rel="noopener noreferrer"
+													target="_blank"
+												>
+													{part}
+												</a>
+											) : (
+												part
+											);
+										});
+									})()}
+								</p>
+							</div>
+						)}
+
 						{profile.activity && (
 							<div className="zdc-user-popout-card">
 								<span className="zdc-user-popout-card-title">{profile.activity.header}</span>
@@ -1426,13 +1508,6 @@ export function UserPopoutTrigger({
 									{profile.activity.emoji && <span>{profile.activity.emoji}</span>}
 									<span>{profile.activity.text}</span>
 								</div>
-							</div>
-						)}
-
-						{profile.bio && (
-							<div className="zdc-user-popout-section">
-								<span className="zdc-user-popout-heading">About Me</span>
-								<p className="zdc-user-popout-bio">{profile.bio}</p>
 							</div>
 						)}
 
@@ -1461,25 +1536,27 @@ export function UserPopoutTrigger({
 							</div>
 						)}
 
-						<form
-							className="zdc-user-popout-message-box"
-							onSubmit={(event) => {
-								event.preventDefault();
-								const trimmed = draftMessage.trim();
-								if (trimmed.length === 0) return;
-								profile.onMessageSubmit?.(trimmed);
-								setDraftMessage('');
-							}}
-						>
-							<input
-								aria-label={profile.messagePlaceholder ?? `Message @${profile.username}`}
-								className="zdc-user-popout-input"
-								onChange={(event) => setDraftMessage(event.target.value)}
-								placeholder={profile.messagePlaceholder ?? `Message @${displayName}`}
-								type="text"
-								value={draftMessage}
-							/>
-						</form>
+						{showBottomInput && (
+							<form
+								className="zdc-user-popout-message-box"
+								onSubmit={(event) => {
+									event.preventDefault();
+									const trimmed = draftMessage.trim();
+									if (trimmed.length === 0) return;
+									profile.onMessageSubmit?.(trimmed);
+									setDraftMessage('');
+								}}
+							>
+								<input
+									aria-label={profile.messagePlaceholder ?? `Message @${profile.username}`}
+									className="zdc-user-popout-input"
+									onChange={(event) => setDraftMessage(event.target.value)}
+									placeholder={profile.messagePlaceholder ?? `Message @${displayName}`}
+									type="text"
+									value={draftMessage}
+								/>
+							</form>
+						)}
 					</div>
 				</aside>
 			</FloatingPortal>
@@ -2098,11 +2175,13 @@ export function VoiceMessageControl({
 
 const HIGHLIGHT_TIMERS = new WeakMap<HTMLElement, number>();
 
-function findMessageElement(targetId: string): HTMLElement | null {
-	if (typeof document === 'undefined') return null;
-	const byId = document.getElementById(targetId);
+function findMessageElement(
+	targetId: string,
+	root: Document | DocumentFragment,
+): HTMLElement | null {
+	const byId = root.getElementById(targetId);
 	if (byId instanceof HTMLElement) return byId;
-	const candidates = document.querySelectorAll<HTMLElement>('[data-zdc-message-id]');
+	const candidates = root.querySelectorAll<HTMLElement>('[data-zdc-message-id]');
 	for (const candidate of candidates) {
 		if (candidate.getAttribute('data-zdc-message-id') === targetId) {
 			return candidate;
@@ -2111,8 +2190,13 @@ function findMessageElement(targetId: string): HTMLElement | null {
 	return null;
 }
 
-export function jumpToDiscordMessage(targetMessageId: string, highlightDurationMs = 2000): boolean {
-	const element = findMessageElement(targetMessageId);
+export function jumpToDiscordMessage(
+	targetMessageId: string,
+	highlightDurationMs = 2000,
+	root?: Document | DocumentFragment,
+): boolean {
+	if (!root && typeof document === 'undefined') return false;
+	const element = findMessageElement(targetMessageId, root ?? document);
 	if (!element) return false;
 	const prefersReducedMotion =
 		typeof window !== 'undefined' &&
@@ -2160,9 +2244,14 @@ export function ReplyJumpControl({
 		<button
 			aria-label={ariaLabel}
 			className={className ? `zdc-reply-jump ${className}` : 'zdc-reply-jump'}
-			onClick={() => {
+			onClick={(event) => {
 				if (targetMessageId !== undefined) {
-					jumpToDiscordMessage(targetMessageId, highlightDurationMs);
+					const root = event.currentTarget.getRootNode();
+					jumpToDiscordMessage(
+						targetMessageId,
+						highlightDurationMs,
+						root instanceof ShadowRoot ? root : event.currentTarget.ownerDocument,
+					);
 					onJumpToMessage?.(targetMessageId);
 				}
 				onReplyClick?.();
@@ -2279,6 +2368,7 @@ export function ThreadCardControl({
 	onClick,
 	...props
 }: ThreadCardControlProps) {
+	const isStaticRender = useContext(StaticRenderContext);
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
 	const isOpen = controlledOpen ?? uncontrolledOpen;
 	const hasPanel = children !== undefined;
@@ -2356,10 +2446,11 @@ export function ThreadCardControl({
 			) : (
 				<div className="zdc-thread-card">{cardBody}</div>
 			)}
-			{hasPanel && isOpen && (
+			{hasPanel && (isOpen || isStaticRender) && (
 				<section
 					aria-label={typeof name === 'string' ? `${name} thread` : 'Thread'}
 					className="zdc-thread-panel"
+					hidden={!isOpen}
 				>
 					<header className="zdc-thread-panel-header">
 						<div className="zdc-thread-panel-title">
