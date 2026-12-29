@@ -3,6 +3,7 @@ import {
 	assertValidComponentEmbed,
 	componentEmbed,
 	container,
+	mediaGallery,
 	section,
 	separator,
 	textDisplay,
@@ -17,10 +18,12 @@ import '../studio/studio.css';
 const SITE_URL = 'https://cordkit.github.io';
 const STUDIO_URL = `${SITE_URL}/studio/`;
 const LOGO_URL = `${SITE_URL}/logo.png`;
+const PREVIEW_IMAGE_URL = `${SITE_URL}/studio-preview.png`;
 const REPO_URL = 'https://github.com/CordKit/cordkit';
 const TITLE = 'CordKit Studio';
 const DESCRIPTION =
 	'Visual drag-and-drop editor for Discord Components V2 and Modals V2 with live preview, templates, JSON import, embed migration, and code generation.';
+const PREVIEW_ALT = 'CordKit Studio visual editor for Discord Components V2';
 
 const embed = componentEmbed(
 	container({
@@ -32,6 +35,14 @@ const embed = componentEmbed(
 					media: { url: LOGO_URL },
 					description: 'CordKit logo',
 				}),
+			}),
+			mediaGallery({
+				items: [
+					{
+						media: { url: PREVIEW_IMAGE_URL },
+						description: PREVIEW_ALT,
+					},
+				],
 			}),
 			separator(),
 			textDisplay(
@@ -59,11 +70,14 @@ const safeEmbedJson = JSON.stringify(embed).replaceAll('<', '\\u003c');
 <meta property="og:title" content={TITLE} />
 <meta property="og:description" content={DESCRIPTION} />
 <meta property="og:url" content={STUDIO_URL} />
-<meta property="og:image" content={LOGO_URL} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content={PREVIEW_IMAGE_URL} />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="720" />
+<meta property="og:image:alt" content={PREVIEW_ALT} />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={TITLE} />
 <meta name="twitter:description" content={DESCRIPTION} />
-<meta name="twitter:image" content={LOGO_URL} />
+<meta name="twitter:image" content={PREVIEW_IMAGE_URL} />
 <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.png`} />
 <script id="discord:component-embed" type="application/json" set:html={safeEmbedJson} />
 </head>
