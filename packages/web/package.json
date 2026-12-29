@@ -1,6 +1,6 @@
 {
 	"name": "@cordkit/web",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Framework-agnostic Discord Components V2 preview Web Component (<cordkit-preview>) for HTML, Vue, Svelte, Astro, plus a ready-to-use React <CordKitPlayground />.",
 	"license": "MIT",
 	"author": "THEzombiePL",

@@ -1,5 +1,14 @@
 # @cordkit/web
 
+## 0.2.1
+
+### Patch Changes
+
+- Publish all four packages with npm OIDC Trusted Publishing provenance and refresh package documentation.
+- Updated dependencies
+  - @cordkit/core@0.2.1
+  - @cordkit/react@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

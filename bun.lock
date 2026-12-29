@@ -67,11 +67,11 @@
     },
     "packages/core": {
       "name": "@cordkit/core",
-      "version": "0.2.0",
+      "version": "0.2.1",
     },
     "packages/react": {
       "name": "@cordkit/react",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@cordkit/core": "workspace:*",
       },
@@ -82,7 +82,7 @@
     },
     "packages/transcripts": {
       "name": "@cordkit/transcripts",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@cordkit/core": "workspace:^",
         "@cordkit/react": "workspace:^",
@@ -112,7 +112,7 @@
     },
     "packages/web": {
       "name": "@cordkit/web",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@cordkit/core": "workspace:^",
         "@types/react": "^19.3.4",

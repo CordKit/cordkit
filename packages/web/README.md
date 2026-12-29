@@ -131,7 +131,7 @@ For the editor, import `renderPlaygroundToDom` from `@cordkit/web/playground` an
 Install the optional peers for this entry. Use matching React and React DOM versions.
 
 ```bash
-npm install @cordkit/web @cordkit/react@^0.2.0 react@19 react-dom@19
+npm install @cordkit/web @cordkit/react@^0.2.1 react@19 react-dom@19
 ```
 
 ```tsx

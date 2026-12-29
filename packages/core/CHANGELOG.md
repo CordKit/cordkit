@@ -1,5 +1,11 @@
 # @cordkit/core
 
+## 0.2.1
+
+### Patch Changes
+
+- Publish all four packages with npm OIDC Trusted Publishing provenance and refresh package documentation.
+
 ## 0.2.0
 
 ### Minor Changes

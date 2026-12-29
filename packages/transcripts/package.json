@@ -1,6 +1,6 @@
 {
 	"name": "@cordkit/transcripts",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Export Discord channels, threads and support tickets as searchable HTML archives with Components V2.",
 	"license": "MIT",
 	"type": "module",

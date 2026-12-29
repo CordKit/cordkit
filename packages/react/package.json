@@ -1,6 +1,6 @@
 {
 	"name": "@cordkit/react",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "React components for Discord Components V2. Create Discord messages with JSX, interactive previews, SSR and React Server Components.",
 	"license": "MIT",
 	"author": "THEzombiePL",
