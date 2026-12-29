@@ -39,7 +39,7 @@ export const onRequest = defineRouteMiddleware((context) => {
 				}),
 				separator(),
 				textDisplay(
-					`-# [Docs](${SITE_URL}/) · [Playground](${SITE_URL}/playground/) · [GitHub](${REPO_URL})`,
+					`-# [Docs](${SITE_URL}/) · [Studio](${SITE_URL}/studio/) · [Playground](${SITE_URL}/playground/) · [GitHub](${REPO_URL})`,
 				),
 			],
 		}),

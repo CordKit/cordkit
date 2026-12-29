@@ -1,9 +1,49 @@
 ---
+import {
+	assertValidComponentEmbed,
+	componentEmbed,
+	container,
+	section,
+	separator,
+	textDisplay,
+	thumbnail,
+} from '@cordkit/core';
 import Studio from '../studio/Studio';
 import '@fontsource/space-grotesk/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@cordkit/web/styles.css';
 import '../studio/studio.css';
+
+const SITE_URL = 'https://cordkit.github.io';
+const STUDIO_URL = `${SITE_URL}/studio/`;
+const LOGO_URL = `${SITE_URL}/logo.png`;
+const REPO_URL = 'https://github.com/CordKit/cordkit';
+const TITLE = 'CordKit Studio';
+const DESCRIPTION =
+	'Visual drag-and-drop editor for Discord Components V2 and Modals V2 with live preview, templates, JSON import, embed migration, and code generation.';
+
+const embed = componentEmbed(
+	container({
+		accentColor: 0x22d3ee,
+		components: [
+			section({
+				components: [textDisplay(`-# CordKit\n## ${TITLE}\n${DESCRIPTION}`)],
+				accessory: thumbnail({
+					media: { url: LOGO_URL },
+					description: 'CordKit logo',
+				}),
+			}),
+			separator(),
+			textDisplay(
+				`-# [Docs](${SITE_URL}/) · [Showcase](${SITE_URL}/showcase/) · [GitHub](${REPO_URL})`,
+			),
+		],
+	}),
+);
+
+assertValidComponentEmbed(embed);
+
+const safeEmbedJson = JSON.stringify(embed).replaceAll('<', '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
@@ -11,7 +51,21 @@ import '../studio/studio.css';
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CordKit Studio | Discord message editor</title>
+<meta name="description" content={DESCRIPTION} />
+<meta name="theme-color" content="#22d3ee" />
+<link rel="canonical" href={STUDIO_URL} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CordKit" />
+<meta property="og:title" content={TITLE} />
+<meta property="og:description" content={DESCRIPTION} />
+<meta property="og:url" content={STUDIO_URL} />
+<meta property="og:image" content={LOGO_URL} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={TITLE} />
+<meta name="twitter:description" content={DESCRIPTION} />
+<meta name="twitter:image" content={LOGO_URL} />
 <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.png`} />
+<script id="discord:component-embed" type="application/json" set:html={safeEmbedJson} />
 </head>
 <body><Studio client:only="react" /><noscript>Enable JavaScript to edit messages.</noscript></body>
 </html>
