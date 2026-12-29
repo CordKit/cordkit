@@ -6,9 +6,14 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,13 +48,18 @@ jobs:
       - name: Run tests
         run: bun test
 
-      - name: Test packed consumer and archive viewer
+      - name: Test packed consumer and size limits
         run: |
           bun run pack:local
           bun run test:packed
           bun run check:sizes
           bun run check:components
-          bun run --cwd tests browsers
+
+      - name: Install Playwright browsers
+        run: bun run --cwd tests browsers
+
+      - name: Run browser and accessibility tests
+        run: |
           bun run test:web
           bun run test:viewer
           bun run test:quality

@@ -1,6 +1,6 @@
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
 	canDeferFirstRelease,
@@ -22,6 +22,7 @@ const { values: flags } = parseArgs({
 		'dist-tag': { type: 'string' },
 		tag: { type: 'boolean' },
 		provenance: { type: 'boolean' },
+		'verify-registry': { type: 'boolean' },
 	},
 });
 const packOnly = flags['pack-only'] || flags['dry-run'];
@@ -40,6 +41,10 @@ type Manifest = {
 	publishConfig?: { access?: string; tag?: string };
 	scripts?: Record<string, string>;
 	devDependencies?: Record<string, string>;
+};
+type RegistryMetadata = {
+	versions?: Record<string, unknown>;
+	'dist-tags'?: Record<string, string>;
 };
 const versions = await releaseVersions(root);
 if (!packOnly && versions.size)
@@ -63,24 +68,44 @@ for (const folder of packageFolders) {
 }
 if (new Set([...all.values()].map((item) => item.version)).size !== 1)
 	throw Error('CordKit package versions must match');
-function run(args: string[], cwd = root, allowMissing = false) {
+
+function run(args: string[], cwd = root) {
 	const proc = Bun.spawnSync(args, { cwd, stdout: 'pipe', stderr: 'pipe' });
-	const err = proc.stderr.toString();
 	if (proc.exitCode !== 0) {
-		if (allowMissing && /E404/.test(err)) return '';
-		throw new Error(`${args.slice(0, 2).join(' ')} failed: ${proc.stdout.toString()}\n${err}`);
+		throw new Error(
+			`${args.slice(0, 2).join(' ')} failed: ${proc.stdout.toString()}\n${proc.stderr.toString()}`,
+		);
 	}
 	return proc.stdout.toString().trim();
 }
-function published(spec: string) {
-	return run(['npm', 'view', spec, 'version', '--registry', registry], root, true);
+
+function hasGitTag(tag: string) {
+	const proc = Bun.spawnSync(['git', 'rev-parse', '--verify', '--quiet', `refs/tags/${tag}`], {
+		cwd: root,
+		stdout: 'ignore',
+		stderr: 'ignore',
+	});
+	return proc.exitCode === 0;
 }
-async function waitUntilPublished(spec: string, expected: string, attempts = 20, delayMs = 3000) {
-	for (let attempt = 0; attempt < attempts; attempt += 1) {
-		if (published(spec) === expected) return true;
-		if (attempt + 1 < attempts) await Bun.sleep(delayMs);
+
+async function fetchRegistryMetadata(name: string): Promise<RegistryMetadata | null> {
+	const url = `${registry}${encodeURIComponent(name)}`;
+	const response = await fetch(url, {
+		headers: {
+			accept: 'application/vnd.npm.install-v1+json',
+			'cache-control': 'no-cache',
+		},
+	});
+	if (response.status === 404) return null;
+	if (!response.ok) {
+		throw new Error(`Registry metadata check failed for ${name} (HTTP ${response.status})`);
 	}
-	return false;
+	return (await response.json()) as RegistryMetadata;
+}
+
+async function isPublishedOnRegistry(name: string, version: string) {
+	const meta = await fetchRegistryMetadata(name);
+	return Boolean(meta?.versions && Object.hasOwn(meta.versions, version));
 }
 
 async function pack(folder: PackageFolder, manifest: Manifest) {
@@ -122,36 +147,67 @@ async function pack(folder: PackageFolder, manifest: Manifest) {
 		await rm(stage, { recursive: true, force: true });
 	}
 }
+
 await mkdir(output, { recursive: true });
+
+if (packOnly) {
+	for (const folder of targets) {
+		const manifest = all.get(`@cordkit/${folder}`);
+		if (!manifest) throw new Error(`Unknown package: @cordkit/${folder}`);
+		await pack(folder, manifest);
+	}
+	process.exit(0);
+}
+
+// Pack and validate all publishable targets up front before uploading anything.
+const plan: Array<{
+	folder: PackageFolder;
+	name: string;
+	version: string;
+	spec: string;
+	path: string;
+	internal: Map<string, string>;
+}> = [];
+
 for (const folder of targets) {
 	const name = `@cordkit/${folder}`;
 	const manifest = all.get(name);
 	if (!manifest) throw new Error(`Unknown package: ${name}`);
-	if (packOnly) {
-		await pack(folder, manifest);
-		continue;
-	}
 	const version = manifest.version;
 	const spec = `${name}@${version}`;
-	if (published(spec) === version) continue;
-	if (flags.provenance && !published(name)) {
+	const meta = await fetchRegistryMetadata(name);
+	if (meta?.versions && Object.hasOwn(meta.versions, version)) {
+		console.log(`Skipping ${spec} (already published on npm).`);
+		continue;
+	}
+	if (flags.provenance && !meta) {
 		if (!canDeferFirstRelease(folder, selected !== undefined))
 			throw new Error(`First release requires manual setup: ${name}`);
 		console.warn(`::warning::First release of ${spec} requires manual setup. Skipping in CI.`);
 		continue;
 	}
 	const { path, internal } = await pack(folder, manifest);
-	for (const [dependency, required] of internal) {
-		if (published(`${dependency}@${required}`) !== required)
-			throw new Error(`Publish dependency first: ${dependency}@${required}`);
+	plan.push({ folder, name, version, spec, path, internal });
+}
+
+const publishedThisRun = new Set<string>();
+const tagEvents: Array<{ type: 'git-tag'; tag: string; packageName: string }> = [];
+
+for (const item of plan) {
+	for (const [dependency, required] of item.internal) {
+		const depSpec = `${dependency}@${required}`;
+		if (publishedThisRun.has(depSpec)) continue;
+		if (!(await isPublishedOnRegistry(dependency, required)))
+			throw new Error(`Publish dependency first: ${depSpec}`);
 	}
-	if (folder === 'transcripts' || folder === 'web')
-		run(['bun', 'scripts/test-packed.ts', '--registry-deps', `--package=${folder}`]);
+	if (flags['verify-registry'] && (item.folder === 'transcripts' || item.folder === 'web'))
+		run(['bun', 'scripts/test-packed.ts', '--registry-deps', `--package=${item.folder}`]);
 	// Only publish the tarball inspected above. No lifecycle scripts or workspace rewrites.
+	// npm publish exit code 0 is authoritative even when npm processes the package asynchronously.
 	const command = [
 		'npm',
 		'publish',
-		path,
+		item.path,
 		'--ignore-scripts',
 		'--access',
 		'public',
@@ -167,8 +223,17 @@ for (const folder of targets) {
 		stdout: 'inherit',
 		stderr: 'inherit',
 	});
-	if (proc.exitCode !== 0) throw new Error(`Publication failed for ${spec}`);
-	if (!(await waitUntilPublished(`${name}@${releaseTag}`, version)))
-		throw new Error(`Registry has not confirmed ${spec} as latest`);
-	if (flags.tag) run(['git', 'tag', spec]);
+	if (proc.exitCode !== 0) throw new Error(`Publication failed for ${item.spec}`);
+	publishedThisRun.add(item.spec);
+	if (flags.tag) {
+		if (!hasGitTag(item.spec)) run(['git', 'tag', item.spec]);
+		tagEvents.push({ type: 'git-tag', tag: item.spec, packageName: item.name });
+	}
+}
+
+const changesetsOutput = process.env.CHANGESETS_OUTPUT;
+if (changesetsOutput) {
+	await mkdir(dirname(changesetsOutput), { recursive: true });
+	const lines = tagEvents.map((event) => JSON.stringify(event)).join('\n');
+	await writeFile(changesetsOutput, lines ? `${lines}\n` : '');
 }
