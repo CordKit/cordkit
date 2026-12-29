@@ -75,6 +75,13 @@ function run(args: string[], cwd = root, allowMissing = false) {
 function published(spec: string) {
 	return run(['npm', 'view', spec, 'version', '--registry', registry], root, true);
 }
+async function waitUntilPublished(spec: string, expected: string, attempts = 20, delayMs = 3000) {
+	for (let attempt = 0; attempt < attempts; attempt += 1) {
+		if (published(spec) === expected) return true;
+		if (attempt + 1 < attempts) await Bun.sleep(delayMs);
+	}
+	return false;
+}
 
 async function pack(folder: PackageFolder, manifest: Manifest) {
 	const stage = await mkdtemp(resolve(tmpdir(), 'cordkit-pack-'));
@@ -161,7 +168,7 @@ for (const folder of targets) {
 		stderr: 'inherit',
 	});
 	if (proc.exitCode !== 0) throw new Error(`Publication failed for ${spec}`);
-	if (published(`${name}@${releaseTag}`) !== version)
+	if (!(await waitUntilPublished(`${name}@${releaseTag}`, version)))
 		throw new Error(`Registry has not confirmed ${spec} as latest`);
 	if (flags.tag) run(['git', 'tag', spec]);
 }
